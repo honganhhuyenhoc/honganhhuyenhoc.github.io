@@ -87,7 +87,7 @@ function order_(p) {
   return list.filter(function (pv) { return !!p.getProperty(pv === 'claude' ? 'CLAUDE_API_KEY' : 'GEMINI_API_KEY'); });
 }
 function run_(pv, prompt, p, short) {
-  return pv === 'claude' ? callClaude_(prompt, p, short ? 30 : 3500) : callGemini_(prompt, p);
+  return pv === 'claude' ? callClaude_(prompt, p, short ? 30 : 6000) : callGemini_(prompt, p);
 }
 
 /* ---------- Gọi Gemini ---------- */
@@ -135,7 +135,8 @@ function callClaude_(prompt, p, maxTokens) {
     res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      payload: JSON.stringify({ model: model, max_tokens: maxTokens || 3500, messages: [{ role: 'user', content: prompt }] })
+      // thinking: tắt chế độ suy nghĩ ngầm – nếu bật, Haiku 5.5 có thể dùng hết token để nghĩ mà không viết được bài
+      payload: JSON.stringify({ model: model, max_tokens: maxTokens || 6000, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] })
     });
     st = res.getResponseCode(); body = parse_(res.getContentText());
     if (!(st === 429 || st === 529 || st >= 500)) break;
@@ -144,7 +145,7 @@ function callClaude_(prompt, p, maxTokens) {
   LAST_MODEL_ = model;
   LAST_USAGE_ = { inTok: (body.usage && body.usage.input_tokens) || 0, outTok: (body.usage && body.usage.output_tokens) || 0 };
   const text = (body.content || []).filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text; }).join('');
-  if (!text) throw new Error('Claude không trả lời. Thử lại sau.');
+  if (!text) throw new Error(body.stop_reason === 'max_tokens' ? 'Claude hết số token cho phép trước khi viết xong.' : 'Claude không trả lời. Thử lại sau.');
   return text;
 }
 
@@ -211,7 +212,7 @@ function initStats() {
   let sum = ss.getSheetByName('Tổng hợp') || ss.insertSheet('Tổng hợp', 0);
   sum.clear();
   sum.getRange('A1').setValue('HỒNG ANH HUYỀN HỌC – THỐNG KÊ LUẬN GIẢI AI').setFontWeight('bold').setFontSize(14);
-  sum.getRange('A3:B3').setValues([['Chỉ số', 'Số lượt']]).setFontWeight('bold').setBackground('#0b1738').setFontColor('#f0d28a');
+  sum.getRange('A3:B3').setValues([['Chỉ số', 'Giá trị']]).setFontWeight('bold').setBackground('#0b1738').setFontColor('#f0d28a');
   sum.getRange('A4:B16').setValues([
     ['Tổng lượt luận giải', "=COUNTA('Nhật ký'!C2:C)"],
     ['Gemini luận', "=COUNTIF('Nhật ký'!C2:C;\"Gemini\")"],
@@ -229,7 +230,7 @@ function initStats() {
   ]);
   sum.getRange('D3').setValue('Theo ngày').setFontWeight('bold');
   sum.getRange('D4').setFormula("=IFERROR(QUERY('Nhật ký'!B2:C;\"select B, count(B) where B is not null group by B pivot C order by B desc label B 'Ngày'\";0);\"Chưa có lượt nào\")");
-  sum.setColumnWidth(1, 230); sum.setColumnWidth(4, 110);
+  sum.setColumnWidth(1, 260); sum.setColumnWidth(4, 110);
   sum.getRange('D5:D1000').setNumberFormat('dd/MM/yyyy'); log.getRange('B2:B').setNumberFormat('dd/MM/yyyy');
   sum.getRange('B11:B16').setNumberFormat('#,##0'); log.getRange('J2:K').setNumberFormat('#,##0'); log.getRange('L2:L').setNumberFormat('0.000000'); log.getRange('M2:M').setNumberFormat('#,##0');
   sum.getRange('A18').setValue('Gemini dùng gói miễn phí nên tính 0 đ. Giá Claude: Haiku 5.5 = 0,10/0,50 USD, Sonnet 5.5 = 2/10 USD cho 1 triệu token vào/ra. Tỷ giá: thuộc tính USD_VND (mặc định 26.000).').setFontStyle('italic').setFontColor('#666666');
