@@ -9,7 +9,7 @@
  *  1. script.google.com → Dự án mới → xoá hết code mẫu → dán toàn bộ tệp này → Lưu.
  *  2. Chọn hàm "setup" ở thanh trên → Chạy → cấp quyền. Hàm này tạo sẵn các thuộc tính mẫu.
  *  3. Cài đặt dự án (bánh răng) → Thuộc tính tập lệnh (Script Properties) → điền:
- *       PROVIDER        gemini  hoặc  claude
+ *       PROVIDER        gemini (Gemini trước, Claude dự phòng) hoặc claude (Claude trước, Gemini dự phòng)
  *       GEMINI_API_KEY  khoá từ aistudio.google.com/apikey (nếu dùng Gemini)
  *       GEMINI_MODEL    gemini-3.5-flash   (nhanh, ổn định; đổi tên model khi Google ra bản mới)
  *       CLAUDE_API_KEY  khoá từ console.anthropic.com (nếu dùng Claude)
@@ -37,18 +37,30 @@ function doPost(e) {
     if (req.app !== 'hahh') throw new Error('Yêu cầu không đến từ app Hồng Anh Huyền Học.');
     const code = (p.getProperty('ACCESS_CODE') || '').trim();
     if (code && String(req.code || '').trim() !== code) throw new Error('Cần mã truy cập đúng. Vào “Cài đặt AI” trong app để nhập mã tác giả cấp.');
-    const provider = (p.getProperty('PROVIDER') || 'gemini').toLowerCase();
+    const order = order_(p);
+    if (!order.length) throw new Error('Máy chủ chưa có khoá AI nào (GEMINI_API_KEY hoặc CLAUDE_API_KEY).');
     if (req.ping) {
-      const t = provider === 'claude' ? callClaude_('Chỉ trả lời đúng một dòng: "Kết nối thành công".', p, 50)
-                                      : callGemini_('Chỉ trả lời đúng một dòng: "Kết nối thành công".', p);
-      return json_({ ok: true, text: t, provider: provider, left: left_(p) });
+      // thử từng nhà cung cấp có khoá, báo cái nào dùng được
+      const rep = order.map(function (pv) {
+        try { const t = run_(pv, 'Chỉ trả lời đúng hai chữ: "Sẵn sàng".', p, true); return NAME_[pv] + ': ✓ ' + String(t).trim().slice(0, 40); }
+        catch (e) { return NAME_[pv] + ': ✗ ' + e.message; }
+      });
+      ['gemini', 'claude'].forEach(function (pv) { if (order.indexOf(pv) < 0) rep.push(NAME_[pv] + ': chưa có khoá'); });
+      return json_({ ok: /✓/.test(rep.join()), text: 'Kết nối thành công. ' + rep.join(' · '), error: rep.join(' · '), order: order, left: left_(p) });
     }
     const prompt = String(req.prompt || '');
     if (!prompt) throw new Error('Không có nội dung lá số.');
     if (prompt.length > MAX_PROMPT) throw new Error('Lá số quá dài, hãy hỏi từng phần.');
     count_(p);
-    const text = provider === 'claude' ? callClaude_(prompt, p, 3500) : callGemini_(prompt, p);
-    out = { ok: true, text: text, provider: provider };
+    // gọi lần lượt: nhà cung cấp chính → dự phòng (chỉ những bên đã có khoá)
+    let text = '', used = '', errs = [];
+    for (let i = 0; i < order.length && !text; i++) {
+      try { text = run_(order[i], prompt, p, false); used = order[i]; }
+      catch (e) { errs.push(NAME_[order[i]] + ': ' + e.message); console.warn(errs[errs.length - 1]); }
+    }
+    if (!text) throw new Error(errs.join(' | '));
+    const provider = used;
+    out = { ok: true, text: text, provider: provider, fallback: used !== order[0] };
   } catch (err) {
     out = { ok: false, error: String((err && err.message) || err) };
   }
@@ -58,7 +70,19 @@ function doPost(e) {
 /** Mở link /exec trên trình duyệt để xem máy chủ còn sống không */
 function doGet() {
   const p = P();
-  return json_({ ok: true, app: 'Hồng Anh Huyền Học – máy chủ AI', provider: p.getProperty('PROVIDER') || 'gemini', left_today: left_(p) });
+  return json_({ ok: true, app: 'Hồng Anh Huyền Học – máy chủ AI', order: order_(p), left_today: left_(p) });
+}
+
+/* ---------- Chọn nhà cung cấp ---------- */
+const NAME_ = { gemini: 'Gemini', claude: 'Claude' };
+// PROVIDER = gemini (mặc định: Gemini trước, Claude dự phòng) | claude (Claude trước, Gemini dự phòng)
+function order_(p) {
+  const first = (p.getProperty('PROVIDER') || 'gemini').toLowerCase() === 'claude' ? 'claude' : 'gemini';
+  const list = first === 'claude' ? ['claude', 'gemini'] : ['gemini', 'claude'];
+  return list.filter(function (pv) { return !!p.getProperty(pv === 'claude' ? 'CLAUDE_API_KEY' : 'GEMINI_API_KEY'); });
+}
+function run_(pv, prompt, p, short) {
+  return pv === 'claude' ? callClaude_(prompt, p, short ? 30 : 3500) : callGemini_(prompt, p);
 }
 
 /* ---------- Gọi Gemini ---------- */
@@ -97,12 +121,17 @@ function callClaude_(prompt, p, maxTokens) {
   const key = p.getProperty('CLAUDE_API_KEY');
   if (!key) throw new Error('Máy chủ chưa có CLAUDE_API_KEY.');
   const model = p.getProperty('CLAUDE_MODEL') || 'claude-haiku-5-5';
-  const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    payload: JSON.stringify({ model: model, max_tokens: maxTokens || 3500, messages: [{ role: 'user', content: prompt }] })
-  });
-  const st = res.getResponseCode(), body = parse_(res.getContentText());
+  let res, st, body;
+  for (let i = 0; i < 2; i++) {
+    if (i) Utilities.sleep(1500);
+    res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: model, max_tokens: maxTokens || 3500, messages: [{ role: 'user', content: prompt }] })
+    });
+    st = res.getResponseCode(); body = parse_(res.getContentText());
+    if (!(st === 429 || st === 529 || st >= 500)) break;
+  }
   if (st !== 200) throw new Error(httpMsg_('Claude', st, body && body.error && body.error.message));
   const text = (body.content || []).filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text; }).join('');
   if (!text) throw new Error('Claude không trả lời. Thử lại sau.');
@@ -150,9 +179,11 @@ function setup() {
 
 /** Chạy thử khoá trước khi triển khai */
 function testAI() {
-  const p = P(), provider = (p.getProperty('PROVIDER') || 'gemini').toLowerCase();
-  const t = provider === 'claude' ? callClaude_('Chào bằng một câu tiếng Việt.', p, 60) : callGemini_('Chào bằng một câu tiếng Việt.', p);
-  Logger.log(provider + ' trả lời: ' + t);
+  const p = P();
+  order_(p).forEach(function (pv) {
+    try { Logger.log(NAME_[pv] + ' trả lời: ' + run_(pv, 'Chào bằng một câu tiếng Việt.', p, true)); }
+    catch (e) { Logger.log(NAME_[pv] + ' lỗi: ' + e.message); }
+  });
 }
 
 /** Đặt model Gemini đang dùng (chạy 1 lần khi muốn đổi model) */

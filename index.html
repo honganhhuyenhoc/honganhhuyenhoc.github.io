@@ -4536,7 +4536,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.0.2 · 09/12/2026';
+const APP_VER = 'v6.1 · 09/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -5837,18 +5837,19 @@ const aiCfg = () => Object.assign({}, AI_DEF, store.get('ai', {}));
 const aiProxyURL = (c) => (c.proxy || (typeof window.HAHH_AI_PROXY === 'string' ? window.HAHH_AI_PROXY : '') || '').trim();
 const inClaude = () => !!(window.claude && window.claude.use);
 
-// Chọn đường gọi AI đang dùng được: trả về { kind, label } hoặc null
-function aiRoute(c = aiCfg()) {
+// Các đường gọi AI đang dùng được, theo thứ tự thử: máy chủ tác giả → khoá Gemini riêng → khoá Claude riêng
+function aiRoutes(c = aiCfg()) {
   const px = aiProxyURL(c);
   const r = {
     proxy: px ? { kind: 'proxy', label: 'Máy chủ AI của tác giả' } : null,
     gemini: c.gkey ? { kind: 'gemini', label: 'Gemini (khoá của bạn)' } : null,
     claude: c.ckey ? { kind: 'claude', label: 'Claude (khoá của bạn)' } : null
   };
-  if (c.mode === 'copy') return null;
-  if (c.mode !== 'auto') return r[c.mode] || null;
-  return r.proxy || r.gemini || r.claude || null;
+  if (c.mode === 'copy') return [];
+  if (c.mode !== 'auto') return r[c.mode] ? [r[c.mode]] : [];
+  return [r.proxy, r.gemini, r.claude].filter(Boolean);
 }
+const aiRoute = (c = aiCfg()) => aiRoutes(c)[0] || null;
 
 // Đọc luồng SSE, gọi cb(objJSON) cho từng dòng data:
 async function aiSSE(res, cb) {
@@ -5911,14 +5912,26 @@ async function aiCallProxy(prompt, c, o, extra = {}) {
   let j = null; try { j = await res.json(); } catch (e) {}
   if (!j) throw aiErr('Máy chủ AI trả về dữ liệu lạ. Kiểm tra lại link (phải là link Web App kết thúc bằng /exec, quyền “Bất kỳ ai”).');
   if (!j.ok) throw aiErr(j.error || 'Máy chủ AI báo lỗi.');
-  if (o.onText) o.onText({ text: j.text || '' });
-  return { text: j.text || '' };
+  let t = j.text || '';
+  if (j.fallback && j.provider) t += `\n\n*(Gemini đang bận, bài này do ${j.provider === 'claude' ? 'Claude' : 'Gemini'} luận thay.)*`;
+  if (o.onText) o.onText({ text: t });
+  return { text: t };
 }
 // Hàm cùng dạng với window.claude.use('sample'): s(prompt, {signal, onText}) → {text}
 function aiExternal() {
-  const c = aiCfg(), r = aiRoute(c); if (!r) return null;
-  const f = { proxy: aiCallProxy, gemini: aiCallGemini, claude: aiCallClaude }[r.kind];
-  return (prompt, o = {}) => f(prompt, c, o);
+  const c = aiCfg(), rs = aiRoutes(c); if (!rs.length) return null;
+  const F = { proxy: aiCallProxy, gemini: aiCallGemini, claude: aiCallClaude };
+  // thử lần lượt; đường nào lỗi thì chuyển đường kế tiếp, báo cho người xem biết
+  return async (prompt, o = {}) => {
+    let last = null;
+    for (let i = 0; i < rs.length; i++) {
+      try {
+        if (i && o.onText) o.onText({ text: `*${rs[i - 1].label} chưa trả lời được, đang thử ${rs[i].label}…*` });
+        return await F[rs[i].kind](prompt, c, o);
+      } catch (e) { if (e && e.name === 'AbortError') throw e; last = e; }
+    }
+    throw last || aiErr('Chưa luận giải được. Thử lại sau, hoặc bấm “Sao chép lá số” để dán vào Claude.');
+  };
 }
 
 /* ---------- Trang Cài đặt AI ---------- */
@@ -5926,14 +5939,14 @@ V['cai-dat-ai'] = () => {
   const c = aiCfg(), cfgProxy = typeof window.HAHH_AI_PROXY === 'string' ? window.HAHH_AI_PROXY.trim() : '';
   const status = () => {
     if (inClaude()) return '✅ Đang mở trong claude.ai, AI luận giải có sẵn, không cần cài gì thêm. Phần dưới chỉ dùng cho bản đăng web.';
-    const r = aiRoute(); return r ? `✅ Đang dùng: <b>${r.label}</b>.` : 'Chưa nối AI. Nút “Luận giải” sẽ chép lá số để bạn dán vào trợ lý AI.';
+    const rs = aiRoutes(); return rs.length ? `✅ Thứ tự luận giải: <b>${rs.map(r => r.label).join(' → ')}</b>${rs.length > 1 ? ' (đường trước lỗi thì tự chuyển đường sau)' : ''}.` : 'Chưa nối AI. Nút “Luận giải” sẽ chép lá số để bạn dán vào trợ lý AI.';
   };
   const opt = (v, t) => `<option value="${v}" ${c.mode === v ? 'selected' : ''}>${t}</option>`;
   view.innerHTML = `<h2>Cài đặt AI luận giải</h2>
   <p class="lead">Lá số luôn do app tự tính. AI chỉ đọc kết quả rồi viết lời luận. Chọn cách nối AI phù hợp với bạn.</p>
   <div class="card"><p id="aist">${status()}</p>
   <label class="f" style="max-width:420px">Cách luận giải<select id="aimode">${opt('auto', 'Tự động (khuyên dùng)')}${opt('proxy', 'Máy chủ AI của tác giả')}${opt('gemini', 'Gemini – khoá của bạn')}${opt('claude', 'Claude – khoá của bạn')}${opt('copy', 'Chỉ chép lá số để tự dán')}</select></label>
-  <p class="muted" style="margin-top:6px">“Tự động” lần lượt thử máy chủ của tác giả, rồi khoá Gemini, rồi khoá Claude của bạn. Không có cái nào thì chép lá số để bạn dán.</p></div>
+  <p class="muted" style="margin-top:6px">“Tự động” lần lượt thử máy chủ của tác giả (bên trong máy chủ: Gemini trước, Claude dự phòng), rồi khoá Gemini, rồi khoá Claude của bạn. Đường nào lỗi thì tự chuyển đường sau. Không có cái nào thì chép lá số để bạn dán.</p></div>
 
   <div class="card"><h3>🌐 Máy chủ AI của tác giả</h3>
   <p class="muted">Không cần khoá. Mỗi ngày có giới hạn số lượt chung cho mọi người. ${cfgProxy ? 'Trang này đã có sẵn máy chủ.' : 'Trang này chưa gắn máy chủ.'}</p>
