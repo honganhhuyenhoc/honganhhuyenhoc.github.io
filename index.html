@@ -2590,7 +2590,7 @@ function readBirth(id) {
 function mdLite(t) {
   const lines = esc(t).split('\n'); let html = '', inList = false;
   for (let l of lines) {
-    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, '$1<i>$2</i>');
     if (/^\s*[-*•]\s+/.test(l)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + l.replace(/^\s*[-*•]\s+/, '') + '</li>'; continue; }
     if (inList) { html += '</ul>'; inList = false; }
     if (/^#{1,4}\s/.test(l)) html += '<h4>' + l.replace(/^#{1,4}\s/, '') + '</h4>';
@@ -2648,7 +2648,7 @@ function buildPrompt(role, data, question, opts) {
 Dữ liệu dưới đây đã được phần mềm tính chính xác. KHÔNG tự tính lại hay sửa can chi, ngày giờ, vị trí sao, quẻ; chỉ luận giải dựa trên đúng dữ liệu này. Khi dẫn một yếu tố, nêu tên yếu tố đó để người đọc đối chiếu.
 Trình bày bằng các tiêu đề ngắn (dùng "## "), gạch đầu dòng khi liệt kê, khoảng 400–650 từ: tổng quan, các điểm chính, lời khuyên thực tế. ${opts.extra || ''}
 Nguyên tắc luận giải: xấu nói xấu, tốt nói tốt – không né điểm xấu, nhưng mỗi điểm xấu phải kèm căn cứ (sao, cung, trang sách nếu dữ liệu có) và kèm việc cụ thể người xem tự làm được. Không hù dọa, không bảo người xem phải cúng lễ, mua vật phẩm hay "giải hạn" mất tiền. Nói theo tinh thần "số không đóng cứng – sửa mình thì vận đổi" (Liễu Phàm tứ huấn), khuyến khích tư duy phát triển.
-Tuyệt đối không nêu năm mất, tuổi mất, tuổi thọ; không luận "giờ xấu" của trẻ nhỏ; không chẩn đoán bệnh – nhắc đi khám khi có triệu chứng. Không quy bạo lực, lạm dụng, bị kiểm soát là "số" hay "nghiệp"; nếu câu hỏi có dấu hiệu bị bạo hành, khuyên tìm sự giúp đỡ (gọi 113 khi nguy hiểm). Không khuyên các quyết định tài chính, pháp lý, hôn nhân dứt khoát. Kết bằng một câu nhắc nhẹ đây là tham khảo.
+Tuyệt đối không nêu năm mất, tuổi mất, tuổi thọ; không luận "giờ xấu" của trẻ nhỏ; không chẩn đoán bệnh – nhắc đi khám khi có triệu chứng. Không quy bạo lực, lạm dụng, bị kiểm soát là "số" hay "nghiệp"; nếu câu hỏi có dấu hiệu bị bạo hành, khuyên tìm sự giúp đỡ (gọi 113 khi nguy hiểm). Không khuyên các quyết định tài chính, pháp lý, hôn nhân dứt khoát. Không bịa thơ, câu nói, điển tích hay số trang gán cho "cổ nhân"/sách vở nếu dữ liệu không có; muốn dẫn thì chỉ dẫn đúng nguồn có trong dữ liệu. Kết bằng một câu nhắc nhẹ đây là tham khảo.
 ${question ? 'Câu hỏi của người xem: ' + question + '\n' : ''}
 [DỮ LIỆU – bộ tính Hồng Anh Huyền Học ${typeof APP_VER !== 'undefined' ? APP_VER : ''}]
 ${data}`;
@@ -4536,7 +4536,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.0.1 · 09/12/2026';
+const APP_VER = 'v6.0.2 · 09/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {

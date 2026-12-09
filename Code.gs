@@ -62,21 +62,34 @@ function doGet() {
 }
 
 /* ---------- Gọi Gemini ---------- */
+// Thử model chính; nếu Google báo quá tải/hết hạn mức (429, 5xx) thì đợi chút rồi thử model dự phòng.
 function callGemini_(prompt, p) {
   const key = p.getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('Máy chủ chưa có GEMINI_API_KEY.');
-  const model = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-goog-api-key': key },
-    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
-  });
-  const st = res.getResponseCode(), body = parse_(res.getContentText());
-  if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
-  const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
-  const text = parts.filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
-  if (!text) throw new Error('Gemini không trả lời (có thể bị bộ lọc an toàn chặn). Thử đổi câu hỏi.');
-  return text;
+  const main = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
+  const backup = p.getProperty('GEMINI_FALLBACK') || 'gemini-3.5-flash-lite';
+  const plan = [main, main, backup, backup];
+  let last = '';
+  for (let i = 0; i < plan.length; i++) {
+    if (i) Utilities.sleep(i * 1200);
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(plan[i]) + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+    });
+    const st = res.getResponseCode(), body = parse_(res.getContentText());
+    if (st === 200) {
+      const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
+      const text = parts.filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
+      if (text) return text;
+      last = 'Gemini không trả lời (có thể bị bộ lọc an toàn chặn). Thử đổi câu hỏi.';
+      continue;
+    }
+    last = httpMsg_('Gemini', st, body && body.error && body.error.message);
+    console.warn('Gemini ' + plan[i] + ' HTTP ' + st + ': ' + ((body && body.error && body.error.message) || '').slice(0, 200));
+    if (!(st === 429 || st >= 500)) break;   // lỗi khoá/model thì không thử lại
+  }
+  throw new Error(last || 'Gemini đang quá tải, thử lại sau ít phút.');
 }
 
 /* ---------- Gọi Claude ---------- */
