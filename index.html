@@ -447,6 +447,27 @@ ol.flow .fl-t{font-weight:700;color:var(--ink,#1c2440)}ol.flow .fl-m{font-size:1
 @media(min-width:900px){ol.flow{grid-template-columns:1fr 1fr}}
 .aiseg{flex-wrap:wrap}.aiseg label{white-space:nowrap}
 input.secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
+/* ===== v6.3 – bố cục rộng: trải đều nội dung trên màn hình lớn ===== */
+.today h3{margin:0 0 10px;font-size:19px;color:var(--son)}
+.today .tdg{display:grid;gap:10px}
+.today .ti{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.today .tl{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.today .ti b{font-size:16px;line-height:1.35}.today .ti b.good{color:var(--ngoc,#1d6b3f)}.today .ti b.bad{color:#b3261e}
+.today .ti .muted{font-size:14px}
+.today .tlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.today .tlinks .btn{font-size:14px;min-height:38px;padding:0 12px}
+/* màn hình vừa (≤1399): thẻ luận nhanh nằm ngang hết hàng dưới bát tự + thiên bàn */
+.hero>.today{grid-column:1/-1}
+@media(min-width:700px) and (max-width:1399px){.hero>.today .tdg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+/* màn hình lớn (≥1400): nới vùng nội dung, trang chủ chia 3 cột cân nhau */
+@media(min-width:1400px){
+ main{max-width:min(1680px,100%)}
+ .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(300px,.8fr);gap:28px;align-items:start}
+ .hero>.today{grid-column:auto}
+ #skyHome .wheel{max-width:min(440px,100%)}
+ .mods{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+}
+@media(min-width:1800px){main{padding-left:3vw;padding-right:3vw}}
+/* ===== hết v6.3 ===== */
 /* ===== v6.2 – hoạ tiết chìm chuyển động nhẹ (la bàn – núi thuỷ mặc – sen – sương) ===== */
 body::before{display:none!important}
 .deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
@@ -495,7 +516,7 @@ body::before{display:none!important}
 .skywrap .wheel{position:relative}.w-sp{position:absolute;z-index:2;width:calc(var(--z) * 1.7);height:calc(var(--z) * 1.7);translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10C.8-2.5 2.5-.8 10 0C2.5.8.8 2.5 0 10C-.8 2.5-2.5.8-10 0C-2.5-.8-.8-2.5 0-10Z' fill='%23e2b54a'/%3E%3Ccircle r='1.6' fill='%23fffbe8'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(240,200,100,1));opacity:0;pointer-events:none;animation:dTw2 var(--t) ease-in-out var(--w) infinite}
 @keyframes dTw2{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
 .skDust{transform-origin:200px 200px;animation:dRot 300s linear infinite}
-@media(max-width:900px){#skyHome .wheel{max-width:min(340px,86vw)}}
+@media(max-width:900px){#skyHome .wheel{max-width:min(340px,78vw)}#skyHome .wheel::before{inset:-6%}}
 @media (prefers-reduced-motion:reduce){.w-sp,.d-sp,.skDust,#skyHome .wheel::before{animation:none!important}.d-sp{opacity:.5}}
 @media print{.deco{display:none}}
 /* ===== hết v6.2 ===== */
@@ -2817,7 +2838,15 @@ V.home = () => {
     ${pillarsHTML(b.pillars)}
     <p style="margin:12px 0 0">Hôm nay ngày <b>${a.dayG.name}</b>, ${a.hoangDao ? '<span class="chip good">Hoàng đạo – ' + a.than + '</span>' : '<span class="chip bad">Hắc đạo – ' + a.than + '</span>'} <span class="chip">Trực ${a.truc}</span> <span class="chip">Tiết ${a.term}</span></p>
     <p class="muted" style="margin:6px 0 0">Giờ hoàng đạo: ${a.gio.map(g => g.chi + ' (' + pad(g.from) + '–' + pad(g.to) + 'h)').join(', ')}</p></div>
-  </div><div id="skyHome"></div></section>
+  </div><div id="skyHome"></div>
+  <aside class="card today"><h3>Luận nhanh hôm nay</h3>
+    <div class="tdg"><div class="ti"><span class="tl">Ngày</span><b>${a.dayG.name}</b><span class="muted">Nạp âm ${a.napAm}</span></div>
+    <div class="ti"><span class="tl">Thần trực</span><b class="${a.hoangDao ? 'good' : 'bad'}">${a.hoangDao ? 'Hoàng đạo' : 'Hắc đạo'} – ${a.than}</b><span class="muted">${a.hoangDao ? 'Ngày sáng, việc lớn dễ thuận.' : 'Ngày tối, việc lớn nên chọn giờ tốt.'}</span></div>
+    <div class="ti"><span class="tl">Trực ${a.truc}</span><b>${a.trucY}</b></div>
+    <div class="ti"><span class="tl">Xung tuổi</span><b>${a.xungTuoi}</b><span class="muted">Người tuổi ${a.xungTuoi} nên cẩn trọng việc lớn hôm nay.</span></div>
+    ${a.bad.length ? `<div class="ti"><span class="tl">Lưu ý</span><b class="bad">${a.bad.join(', ')}</b><span class="muted">Dân gian kiêng khởi sự việc lớn.</span></div>` : ''}</div>
+    <div class="tlinks"><a class="btn" href="#chon-ngay">Chọn ngày theo việc</a><a class="btn" href="#xem-ngay">Lịch vạn niên</a><a class="btn" href="#van-han">Vận hạn của tôi</a></div>
+  </aside></section>
   <div class="mods">${MODS.slice(1).map(m => `<a href="#${m[0]}"><span class="g">${m[1]}</span><b>${m[2]}</b><span>${m[3]}</span></a>`).join('')}</div>`;
   mountSky($('#skyHome'));
 };
@@ -4590,7 +4619,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.2.1 · 10/12/2026';
+const APP_VER = 'v6.3 · 10/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
