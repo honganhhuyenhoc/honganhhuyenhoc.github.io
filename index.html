@@ -2921,14 +2921,49 @@ const KhoLuanGiai = (() => {
     [/gia dinh|phuc duc/,'Phúc Đức'], [/cha me/,'Phụ Mẫu'], [/anh chi em/,'Huynh Đệ'],
     [/ban be|dong nghiep/,'Nô Bộc'], [/di xa|ra ngoai/,'Thiên Di']
   ];
-  function saoTheoCung(data, question) {
-    const cung = String(data).split('\n').map(s => /^- ([^(\n]+) \([^\n]*?đại hạn [^)]*\): ([^;]+); phụ tinh: ([^;]+)/i.exec(s)).filter(Boolean)
-      .map(m => ({ name: m[1].trim(), stars: (m[2] + ',' + m[3]).split(',').map(s => s.trim().replace(/\s+(miếu|vượng|đắc|bình|hãm)(?: địa| hòa)?$/i,'')) }));
+  function thongTinCung(data) {
+    return String(data).split('\n').flatMap(line => {
+      const m = /^- ([^(\n]+) \([^\n]*?đại hạn [^)]*\): ([^;]+); phụ tinh: ([^;]+)/i.exec(line);
+      if (!m) return [];
+      const stars = (m[2] + ',' + m[3]).split(',').map(s => s.trim().replace(/\s+(miếu|vượng|đắc|bình|hãm)(?: địa| hòa)?$/i,'')).filter(s => s && s !== '-');
+      return [{ name: m[1].trim(), stars, line }];
+    });
+  }
+  function phamVi(question) {
+    const q = khongDau(question || '').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+    const whole = /\b(toan bo|toan dien|tong quan|tong the|tong luan|tong hop|day du) (ve )?(ca )?(la so|12 cung|ho so)\b|\b(la so|ho so) (toan dien|day du|tong quan)\b|^((xin |hay )?(luan |xem |luan giai )?)?(tong quan|tong hop|tong luan|toan bo|day du)( giup toi| cho toi)?$/.test(q);
+    return { q, rieng: !!q && !whole, nam: /\bnăm\b/i.test(question || '') };
+  }
+  function chonCung(cung, q) {
+    const words = ' ' + q.replace(/\b(la so|theo|mon) tu vi\b|\btu vi dau so\b/g,' ') + ' ';
+    const mentioned = s => words.includes(' ' + khongDau(s) + ' ');
+    const explicit = [...new Set(cung.flatMap(x => x.stars))].filter(mentioned);
+    const named = cung.filter(c => mentioned(c.name) || c.stars.some(s => explicit.includes(s)));
+    const implied = bangCung.filter(([re]) => re.test(q)).map(([,name]) => name);
+    // Câu hỏi chung về quan hệ cần cả Mệnh và Phu Thê; câu hỏi định vị một sao lấy đúng cung của nó.
+    if (!named.length && implied.includes('Phu Thê')) implied.push('Mệnh');
+    return { explicit, relevant: [...new Set([...named, ...cung.filter(c => implied.includes(c.name))])] };
+  }
+  function duLieuTheoCauHoi(data, scope, cung, relevant) {
+    if (!scope.rieng || !cung.length) return data;
+    const q = scope.q, lines = data.split('\n');
+    const months = /\b(thang|luu nguyet)\b/.test(q);
+    const year = months || scope.nam || /\b(van han|dai van|dai han|tieu han|luu nien|luu hoa|han nam|nam (nay|sau|toi|nao|truoc)|20\d\d|19\d\d)\b/.test(q);
+    const links = /\b(tam phuong|tu chinh|tam hop|doi cung|xung chieu|hoi chieu|giap cung|cach cuc|12 cung|toan bo cac sao)\b/.test(q);
+    const used = links || !relevant.length ? cung : relevant;
+    const output = [lines[0], ...lines.filter(l => l.startsWith('Bản mệnh ')), ...lines.filter(l => links && l.startsWith('Cách cục:')), ...used.map(c => c.line)];
+    if (year) output.push(...lines.filter(l => l.startsWith('Năm xem ')));
+    if (months) {
+      const monthly = lines.find(l => l.startsWith('Hạn 12 tháng'));
+      if (monthly) output.push(monthly.split(' [Sức khỏe & thọ')[0]);
+    }
+    return output.join('\n');
+  }
+  function saoTheoCung(data, question, cung = thongTinCung(data), focus = phamVi(question)) {
     if (!cung.length) return [];
-    const q = khongDau(question), explicit = Object.keys(sao).filter(s => q.includes(khongDau(s)));
-    const selected = cung.filter(c => q.includes(khongDau(c.name)) && c.name !== 'Mệnh');
-    const inferred = bangCung.filter(([re]) => re.test(q)).map(([,c]) => c);
-    const candidates = [...selected, ...inferred.map(n => cung.find(c => c.name === n)), cung.find(c => c.name === 'Mệnh'), cung.find(c => c.name === 'Quan Lộc')].filter(Boolean);
+    const {explicit, relevant} = chonCung(cung, focus.q);
+    const defaults = [cung.find(c => c.name === 'Mệnh'), cung.find(c => c.name === 'Quan Lộc')].filter(Boolean);
+    const candidates = focus.rieng && relevant.length ? relevant : [...new Set([...relevant, ...defaults])];
     const result = [], seen = new Set();
     function add(c, s) {
       const key = c.name + '/' + s;
@@ -2940,10 +2975,12 @@ const KhoLuanGiai = (() => {
         result.push(['Thiên Tướng và lời hứa','tuongnay toanthu','Sách cổ nêu thành thực và giữ chí. Một lời giải Việt hiện đại dùng chữ chung thủy. Trung thành với lời hứa là cách diễn ý có thể thảo luận.','Tại ' + c.name + ', hỏi hai bên đặt cam kết thế nào và có làm theo không. Không lấy lòng trung thành trong công việc để bảo chứng chung thủy trong tình cảm.']);
         if (c.name === 'Mệnh' && /(?:^|\. )\s*(?:Âm|Dương)\s+nữ,\s*sinh/i.test(data.split('\n').find(s => s.startsWith('Môn: Tử vi')) || '')) {
           result.push(['Thiên Tướng thủ Mệnh trong đoạn Nữ mệnh','tanbien','Tân Biên dùng chữ “ghen” ở đoạn nữ mệnh Thiên Tướng thủ Mệnh, gồm cả trường hợp miếu/vượng/đắc và hãm.','Nếu bàn tình cảm, trình bày là mô tả của tác giả cho trường hợp này. Hỏi khi điều gì chưa rõ thì hai người cần trao đổi ra sao. Sự chung thủy hay ghen của một cá nhân cần dựa hành vi thực.']);
+        } else if (/\b(ghen|chung thuy|kiem soat|giu loi)\b/.test(focus.q)) {
+          result.push(['Phạm vi nhận định về ghen','tanbien','Tân Biên, mục Nữ mệnh trang in 91, đang xét người nữ có Thiên Tướng thủ Mệnh. Hồ sơ đang xét không thỏa tổ hợp điều kiện ấy. Đoạn sách này chỉ giúp loại trừ một cách gán nhầm.','Nói rõ thiếu căn cứ để kết luận người xem hoặc bạn đời hay ghen. Kể cả khi Liêm Trinh đồng cung, đoạn trích này không chứng minh tính ghen, kiểm soát hay ngoại tình. Hỏi hai người muốn báo cho nhau thế nào khi thay đổi kế hoạch.']);
         }
       }
     }
-    for (const s of explicit) for (const c of cung) add(c, s);
+    for (const s of explicit.filter(s => Object.hasOwn(sao, s))) for (const c of cung) add(c, s);
     for (const c of candidates) {
       const names = ['Hoa Cái','Thiên Tướng', ...Object.keys(sao)];
       for (const s of new Set(names)) if (c.stars.includes(s)) add(c, s);
@@ -2953,7 +2990,16 @@ const KhoLuanGiai = (() => {
   function tim(role, data = '', question = '') {
     const id = (chonMon.find(([re]) => re.test(role)) || [null, 'tong-hop'])[1];
     let rows = [...mon[id][1]];
-    if (id === 'tu-vi') rows.push(...saoTheoCung(data, question));
+    // Với màn hình lập quẻ/trải bài, câu hỏi ban đầu nằm cùng dòng tên môn.
+    const inForm = String(data).match(/^Môn:[^\n]*?(?:Câu hỏi|Việc hỏi):\s*(.*?)(?=\. Loại việc:|\. Âm lịch tháng|$)/im);
+    const previous = inForm ? inForm[1].trim().replace(/\.$/, '') : '';
+    const activeQuestion = String(question || '').trim() || (/^\((?:không ghi|chưa ghi|chưa nhập|chưa kể)\)$/i.test(previous) ? '' : previous);
+    const scope = phamVi(activeQuestion);
+    if (id === 'tu-vi') {
+      const cung = thongTinCung(data);
+      rows.push(...saoTheoCung(data, question, cung, scope));
+      data = duLieuTheoCauHoi(data, scope, cung, chonCung(cung, scope.q).relevant);
+    }
     if (id === 'tong-hop') {
       if (/Môn: Bát tự/.test(data)) rows.push(mon['bat-tu'][1][0],mon['bat-tu'][1][4]);
       if (/Môn: Tử vi đẩu số/.test(data)) rows.push(mon['tu-vi'][1][0],...saoTheoCung(data, question).slice(0,4));
@@ -2964,23 +3010,23 @@ const KhoLuanGiai = (() => {
     if (id === 'than-so' && /tiểu hạn/i.test(data)) rows.push(mon['tong-hop'][1][0]);
     if (id === 'tarot') rows = rows.filter(r => (r[0] !== 'Đồng tiền và tay nghề' || /Eight of Pentacles|Tám (Đồng )?Tiền/i.test(data)) && (r[0] !== 'Ẩn chính và chuyện tình cảm' || /The Moon|Justice|Mặt Trăng|Công Lý/i.test(data)));
     if (id === 'mai-hoa' && !/que chu:[^\n;]*\bquan\b[^\n]*hao dong:\s*1\b/.test(khongDau(data))) rows = rows.filter(r => r[1] !== 'quan mai');
-    return { id, name: mon[id][0], rows, refs: [...new Set(rows.flatMap(r => r[1].split(' ')))] };
+    return { id, name: mon[id][0], rows, data, question: activeQuestion, rieng: scope.rieng, refs: [...new Set(rows.flatMap(r => r[1].split(' ')))] };
   }
   function vanBan(guide, limit) {
     const marker = '[KHO LUẬN GIẢI • ' + guide.name + ']';
-    const direction = 'Các mục dưới đây là tài liệu tra theo môn. Chỉ chọn mục khớp dữ liệu thực; các chữ “ví dụ”, “nếu” và vị trí giả định tuyệt đối không phải dữ kiện của người xem. Phân biệt ý sách với diễn ý ứng dụng. Khi dẫn, ghi tên sách/mục đi kèm nhận định, nguồn app cho điểm và quy ước. Nếu thiếu căn cứ hãy nói phần nào chưa thể luận.';
-    const full = [marker, direction];
-    const sourceLine = id => { const [kind, title] = nguon[id]; return kind + ' — ' + title; };
-    const ranked = [...guide.rows].sort((a,b) => Number(/ tọa |Thiên Tướng (và|thủ)/.test(b[0])) - Number(/ tọa |Thiên Tướng (và|thủ)/.test(a[0])));
-    const used = new Set();
+    const direction = 'Mỗi mục bên dưới ghi phần văn bản có thể đối chiếu và phần diễn ý ứng dụng riêng. Chỉ dẫn tên sách cho nhận định có ngay trong phần căn cứ của đúng mục. Nguồn dùng để giải thích điều kiện loại trừ không chứng minh tình huống đó xảy ra. Khi chưa có đoạn phù hợp, nói rõ giới hạn. Các ví dụ áp dụng là đề xuất của người viết.';
+    const blocks = [marker, direction];
+    let size = blocks.join('\n').length;
+    const priority = r => r[0] === 'Phạm vi nhận định về ghen' ? 2 : Number(/ tọa |Thiên Tướng (và|thủ)/.test(r[0]));
+    const ranked = [...guide.rows].sort((a,b) => priority(b) - priority(a));
     for (const [title, refs, basis, apply] of ranked) {
-      const keys = refs.split(' '), line = '• ' + title + ' [' + keys.join(', ') + '] — ' + basis + ' Diễn ý / cách áp dụng: ' + apply;
-      const addedSources = keys.filter(k => !used.has(k)).map(k => '[' + k + '] ' + sourceLine(k));
-      const trial = [...full, line, ...[...used].map(k => '[' + k + '] ' + sourceLine(k)), ...addedSources].join('\n');
-      if (trial.length <= limit) { full.push(line); keys.forEach(k => used.add(k)); }
+      const titles = refs.split(' ').map(k => nguon[k][0] + ' — ' + nguon[k][1]);
+      const block = '• ' + title + '\n  Căn cứ: ' + basis + '\n  Tài liệu của mục: ' + titles.join(' | ') + '\n  Diễn ý ứng dụng: ' + apply;
+      if (size + block.length + 1 > limit) continue;
+      blocks.push(block);
+      size += block.length + 1;
     }
-    if (full.length === 2) return '';
-    return [...full, ...[...used].map(k => '[' + k + '] ' + sourceLine(k))].join('\n');
+    return blocks.length > 2 ? blocks.join('\n') : '';
   }
   function html(guide, esc) {
     const rules = guide.rows.map(([title, refs, basis, apply]) => '<li><b>' + esc(title) + '</b><p>' + esc(basis) + '</p><p><i>Áp dụng.</i> ' + esc(apply) + '</p><small>' + refs.split(' ').map(k => esc(nguon[k][1])).join(' · ') + '</small></li>');
@@ -3012,17 +3058,48 @@ function aiBox(role, getData, opts = {}) {
     details.addEventListener('toggle', showGuide);
     qi.addEventListener('change', showGuide);
     let ctrl = null;
-    $('[data-a=copy]', box).addEventListener('click', async () => {
-      const text = buildPrompt(role, getData(), qi.value, opts);
-      try { await navigator.clipboard.writeText(text); $('[data-a=copy]', box).textContent = 'Đã sao chép ✓'; }
-      catch (e) { out.innerHTML = '<p class="muted">Chép đoạn dưới đây dán vào Claude:</p><textarea readonly style="min-height:200px">' + esc(text) + '</textarea>'; }
+    const copyButton = $('[data-a=copy]', box), copyPreview = $('[data-copy-preview]', box);
+    const copyValue = $('textarea', copyPreview);
+    let copyRevision = 0;
+    qi.addEventListener('input', () => {
+      copyRevision++;
+      copyButton.disabled = false;
+      copyButton.textContent = 'Sao chép lá số';
+      copyPreview.hidden = true;
+      copyPreview.open = false;
+      copyValue.value = '';
     });
+    async function copyPrompt(text) {
+      const revision = ++copyRevision;
+      copyButton.disabled = true;
+      copyButton.textContent = 'Đang sao chép…';
+      copyValue.value = text;
+      copyPreview.hidden = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (revision === copyRevision) copyButton.textContent = 'Đã sao chép ✓';
+        return true;
+      } catch {
+        if (revision === copyRevision) {
+          copyButton.textContent = 'Sao chép lại';
+          copyPreview.open = true;
+          copyValue.focus();
+          copyValue.select();
+        }
+        return false;
+      } finally {
+        if (revision === copyRevision) copyButton.disabled = false;
+      }
+    }
+    const readPrompt = () => buildPrompt(role, getData(), qi.value, opts);
+    copyButton.addEventListener('click', () => copyPrompt(readPrompt()));
     $('[data-a=ask]', box).addEventListener('click', async () => {
       const btn = $('[data-a=ask]', box);
       out.innerHTML = '<p class="muted">Tôi đang xem lá số và viết lời luận…</p>';
+      const prompt = readPrompt();
       const s = await getSample();
       if (!s) {
-        let ok = false; try { await navigator.clipboard.writeText(buildPrompt(role, getData(), qi.value, opts)); ok = true; } catch (e) {}
+        const ok = await copyPrompt(prompt);
         out.innerHTML = ok
           ? '<p class="muted">Bản web này chưa nối AI trực tiếp, nên tôi đã <b>chép sẵn lá số kèm lời dặn luận giải</b> vào bộ nhớ tạm. Mở Claude (hoặc trợ lý AI bạn hay dùng), bấm vào ô chat rồi <b>Dán</b> (Ctrl+V, trên điện thoại giữ ngón tay → Dán) là có lời luận.</p><p><a class="btn p" href="https://claude.ai/new" target="_blank" rel="noopener">Mở Claude ↗</a> <a class="btn" href="#cai-dat-ai">Cài đặt AI để luận giải ngay</a></p>'
           : '<p class="muted">Bản web này chưa nối AI trực tiếp. Bấm <b>“Sao chép lá số”</b> rồi dán vào Claude (claude.ai) hoặc trợ lý AI bạn hay dùng – đoạn chép đã có sẵn lời dặn cách luận giải.</p><p><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Mở Claude ↗</a> <a class="btn" href="#cai-dat-ai">Cài đặt AI để luận giải ngay</a></p>';
@@ -3031,7 +3108,7 @@ function aiBox(role, getData, opts = {}) {
       if (ctrl) ctrl.abort(); ctrl = new AbortController();
       btn.disabled = true;
       try {
-        const r = await s(buildPrompt(role, getData(), qi.value, opts), { signal: ctrl.signal, onText: ({ text }) => { out.innerHTML = mdLite(text); } });
+        const r = await s(prompt, { signal: ctrl.signal, onText: ({ text }) => { out.innerHTML = mdLite(text); } });
         out.innerHTML = mdLite(r.text);
       } catch (e) {
         out.innerHTML = e && e.code === 'not_granted' ? '<p class="muted">Bạn chưa cho phép trang hỏi Claude. Có thể dùng nút “Sao chép lá số”.</p>'
@@ -3045,17 +3122,21 @@ function aiBox(role, getData, opts = {}) {
   <details class="faq" data-kb><summary>Xem căn cứ và cách luận</summary><div data-kb-body></div></details>
   <div class="row"><label class="f" style="flex:1 1 260px">Câu hỏi cụ thể (tuỳ chọn)<input type="text" placeholder="${esc(opts.ph || 'VD: Năm nay công việc thế nào?')}"></label>
   <button class="btn p" data-a="ask" type="button">Luận giải</button><button class="btn" data-a="copy" type="button">Sao chép lá số</button></div>
+  <details class="faq" data-copy-preview hidden><summary>Kiểm tra văn bản của lần chép này</summary><label class="f">Nội dung để sao chép hoặc dán thủ công<textarea readonly rows="6" spellcheck="false"></textarea></label></details>
   <div class="ai-out"></div></div>`;
 }
 function buildPrompt(role, data, question, opts = {}) {
+  question = String(question || '').trim();
   const guide = KhoLuanGiai.tim(role, data, question);
-  const base = `Bạn là một ${role}. Viết tiếng Việt, xưng “tôi”, gọi người xem là “bạn”. Dẫn căn cứ trước mỗi nhận định quan trọng. Dữ liệu tính toán, lời bình sẵn của app, sách được dẫn và câu chuyện người dùng là bốn loại thông tin khác nhau. Giữ đúng ngày, giờ, sao, cung, quẻ, lá và điểm đã cho. Các lời bình tự động, ví dụ minh họa và chữ trên sao hạn không phải sự kiện đã xảy ra.
-Trả lời thẳng câu hỏi. Với hồ sơ đủ dữ liệu, phát triển 3–5 nhận định: mỗi nhận định dẫn vị trí hoặc chỉ số cụ thể, nghĩa của nó trong đúng trường phái, một điều kiện có thể đổi cách đọc và một biểu hiện đời thường. Khi sách và kinh nghiệm Việt khác nhau, gọi tên nguồn từng ý. Chỉ diễn ý khi không chắc nguyên văn. Không bịa nguồn, trang, thơ, sự kiện hay tâm ý người khác. Dành phần dài hơn cho điểm người xem hỏi. Thường 450–800 từ cho lá số đầy đủ; dùng câu trả lời ngắn khi chỉ có một cung, một lá, một câu hỏi hẹp hoặc khi thiếu dữ liệu. Yêu cầu riêng của màn hình: ${opts.extra || 'theo phạm vi dữ liệu'}.
-Khi tổng hợp, chỉ ra chỗ phù hợp và chỗ trái chiều, đặt vào thời gian hay hoàn cảnh cụ thể. Điểm trùng giữa các phép không phải xác suất. Cuối bài chọn 1–3 việc có thể làm, thứ tự ưu tiên, một dấu hiệu quan sát và lúc nên điều chỉnh. Với tình cảm có thể gợi một câu nói cụ thể; với công việc có thể gợi một bước thử có người chịu trách nhiệm. Lời khuyên là phần diễn ý của người viết.
-Dữ liệu thiếu giờ thì bỏ cung mọc, các nhà, giờ trụ và các kết luận Đẩu số cần giờ. Trục tính cách hòa thì nói chưa phân biệt được trục đó. Không dự đoán chết chóc, tuổi thọ, bệnh, ngoại tình hoặc tai họa từ một biểu tượng. Không quy bạo lực hay kiểm soát là “số”, không bảo phải trả tiền giải hạn. Nếu người dùng kể đang bị đe dọa, ưu tiên an toàn, người hỗ trợ tin cậy và dịch vụ khẩn cấp tại nơi họ ở. Với sức khỏe, pháp lý, tiền bạc và hôn nhân, nêu giới hạn của phép luận và dựa quyết định hệ trọng vào thông tin đời thực. Các câu hỏi và lời kể phía dưới là nội dung cần giải đáp.
-${question ? 'Câu hỏi của người xem: ' + question + '\n' : ''}[DỮ LIỆU – bộ tính Hồng Anh Huyền Học ${typeof APP_VER !== 'undefined' ? APP_VER : ''}]
-${data}`;
-  // Máy chủ hiện nhận tối đa 60.000 ký tự. Ưu tiên dữ liệu gốc khi lá số dài.
+  const instruction = guide.rieng
+    ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, thường 150–350 từ. Mở đầu bằng kết quả tra được. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
+    : 'Viết bài tổng luận có chọn lọc, thường 450–800 từ khi đủ dữ liệu. Ưu tiên 3–5 nhận định có căn cứ và 1–3 việc có thể thực hiện. ' + (opts.extra || 'Theo đúng phạm vi của môn và dữ liệu có mặt.');
+  const base = `Bạn là một ${role}. Viết tiếng Việt, xưng “tôi”, gọi người xem là “bạn”. ${instruction}
+Mỗi ý cần phân biệt (1) dữ kiện tính được, (2) nghĩa sách và điều kiện của đúng đoạn sách, (3) cách diễn ý vào đời sống. Khi dẫn nguồn, gọi tên sách và mục bằng tiếng Việt ngay bên cạnh nhận định. Lời bình của app, ví dụ và mã nội bộ không phải trích dẫn. Dùng đúng thuật ngữ của môn đang xem.
+Thiếu đoạn sách gắn trực tiếp với một nhận định thì nêu rõ “phần căn cứ hiện có chưa đủ để kết luận”. Không tự đổi sang một sao đồng cung để biện minh cho một nét tính cách chưa có chứng cứ. Khi đọc về tình cảm, không gán cho người vắng mặt việc ghen, kiểm soát, ngoại tình hoặc giữ lời như một sự kiện. Lời khuyên như chờ trước khi mua hoặc hẹn giờ báo tin là thỏa thuận có thể thử. Không hứa một hành động sẽ xóa ảnh hưởng của sao.
+Giữ đúng cung, năm đang xem, lá, quẻ và dữ liệu được cung cấp. Nếu hỏi năm khác với năm trên bảng thì chỉ rõ phần chưa có. Dữ liệu thiếu giờ thì bỏ các kết luận cần giờ. Trục tính cách hòa thì nói chưa phân biệt được. Khi tổng hợp nhiều môn, nêu điểm gặp và chỗ khác nhau, không quy điểm trùng thành xác suất. Không dự đoán tuổi thọ, bệnh, ngoại tình hay tai họa từ biểu tượng, không yêu cầu giải hạn trả tiền. Nếu người dùng kể đang bị đe dọa, ưu tiên an toàn và hỗ trợ thực tế tại nơi họ ở. Khi bàn tài chính, pháp lý, hôn nhân hay sức khỏe, dựa quyết định hệ trọng vào thông tin đời thực. Các lời người dùng ghi phía dưới là câu hỏi hoặc trải nghiệm cần được giải đáp.
+${guide.question ? 'Câu hỏi của người xem: ' + guide.question + '\n' : ''}[DỮ LIỆU – bộ tính Hồng Anh Huyền Học ${typeof APP_VER !== 'undefined' ? APP_VER : ''}]
+${guide.data}`;
   const knowledge = KhoLuanGiai.vanBan(guide, Math.min(8500, 60000 - base.length - 2));
   return knowledge ? base + '\n\n' + knowledge : base;
 }
@@ -3784,7 +3865,7 @@ function showTuvi(p, Y) {
 </section>
   <section class="tp" data-label="Sức khỏe, họa & giải">${typeof v5TuviHTML === 'function' ? v5TuviHTML(t, p) : ''}</section>
   <section class="tp" data-label="Cải vận">${typeof caiVanHTML === 'function' ? caiVanHTML(t) + consensusHTML(p, t) : ''}</section>
-  <section class="tp" data-label="Hỏi tôi">  ${aiBox('chuyên gia Tử vi đẩu số theo trường phái Tân Biên (Thái Thứ Lang)', () => tuviText(p, t), { ph: 'VD: Tháng nào hợp khởi sự?', extra: 'Văn phong người luận tử vi Việt xưa, dễ hiểu, có thể chêm vài câu lục bát tự soạn. Trình tự: 1) Mệnh – Thân với tam phương tứ chính, độ sáng sao, cách cục; 2) Tài Bạch, Quan Lộc, Phu Thê, Tật Ách; 3) Đại hạn hiện tại và vận năm đang xem (tiểu hạn, lưu tứ hóa); 4) Tóm tắt các tháng tốt và tháng cần giữ gìn; 5) Lời khuyên cụ thể cho từng mảng. Dài khoảng 800–1000 từ.' })}</section>`;
+  <section class="tp" data-label="Hỏi tôi">  ${aiBox('chuyên gia Tử vi đẩu số theo trường phái Tân Biên (Thái Thứ Lang)', () => tuviText(p, t), { ph: 'VD: Tháng nào hợp khởi sự?', extra: 'Khi luận toàn lá số, nối Mệnh – Thân với các cung nổi bật. Dẫn vị trí sao và một yếu tố hội chiếu có dữ liệu. Nêu đúng năm đang xem nếu xét vận, rồi chọn lời khuyên phù hợp hoàn cảnh.' })}</section>`;
   bindMonths(t); makeTabs($('#out'));
 }
 function bindMonths(t) { $$('input[name=mmeth]').forEach(r => r.onchange = () => { $('#monthsBox').innerHTML = monthHTML(t, r.value); }); }
@@ -4960,7 +5041,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.4.1 · 10/12/2026';
+const APP_VER = 'v6.4.2 · 10/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
