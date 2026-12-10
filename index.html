@@ -2742,6 +2742,8 @@ const getSample = () => (window.claude && window.claude.use)
 const KhoLuanGiai = (() => {
   const nguon = {
     toanthu: ['Cổ thư', 'Tử Vi Đẩu Số Toàn Thư, quyển I, Chư tinh vấn đáp luận', 'https://zh.wikisource.org/wiki/紫微斗數全書/卷一'],
+    toanthu2: ['Cổ thư', 'Tử Vi Đẩu Số Toàn Thư, quyển II, mục Thê thiếp, điều Thiên Tướng', 'https://zh.wikisource.org/wiki/紫微斗數全書/卷二'],
+    tanbienpt: ['Sách Tử vi Việt', 'Vân Đằng Thái Thứ Lang, Tử Vi Đẩu Số Tân Biên, mục 14.2 Liêm Trinh (trang in 208) và 14.11 Thiên Tướng (trang in 212)', 'https://tuvithuchanh.com/wp-content/uploads/2022/11/Tu-vi-dau-so.pdf'],
     tanbien: ['Sách Tử vi Việt', 'Vân Đằng Thái Thứ Lang, Tử Vi Đẩu Số Tân Biên, Thiên Tướng, mục Nữ mệnh (trang in 91)', 'https://tuvithuchanh.com/wp-content/uploads/2022/11/Tu-vi-dau-so.pdf'],
     hamso: ['Sách Tử vi Việt', 'Nguyễn Phát Lộc, Tử Vi Hàm Số, phụ tinh Hoa Cái, phần Ý nghĩa tính tình', 'https://www4.xemtuong.net/show.php?id=tu_vi_ham_so'],
     tammenh: ['Cổ thư Bát tự', 'Tam Mệnh Thông Hội, quyển II, Luận Tướng tinh Hoa Cái', 'https://zh.wikisource.org/wiki/三命通會/卷二'],
@@ -2914,6 +2916,7 @@ const KhoLuanGiai = (() => {
     [/mbti/i,'mbti'], [/big five|tâm lý học tính cách/i,'big-five']
   ];
   const khongDau = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+  const liemTuongPhuThe = ['Liêm Trinh và Thiên Tướng đồng cung Phu Thê','tanbienpt toanthu2','Tân Biên, mục 14.2 và 14.11, bàn về bất hòa của tổ hợp này. Toàn Thư, quyển II, mục Thê thiếp, lại xét trường hợp Liêm Trinh đồng cung Thiên Tướng và nhập miếu khi luận sự giảm hình khắc. Hai chỗ này không xác định người nào hay ghen hoặc thích kiểm soát.','Đối chiếu độ sáng in trên lá số. Vượng và miếu là hai nhãn khác nhau; chỉ viện điều kiện nhập miếu khi dữ liệu đáp ứng. Các lời cổ về hình khắc thuộc ngôn ngữ của sách. Trong đời sống có thể hỏi hai người giải quyết bất đồng thế nào.'];
   const bangCung = [
     [/tinh cam|hon nhan|vo chong|nguoi yeu|chung thuy|ghen/,'Phu Thê'],
     [/con cai|sinh con/,'Tử Tức'], [/cong viec|su nghiep|nghe|thang chuc/,'Quan Lộc'],
@@ -2971,6 +2974,7 @@ const KhoLuanGiai = (() => {
       seen.add(key);
       const [refs, meaning, application] = sao[s];
       result.push([s + ' tọa ' + c.name,refs,meaning,'Vị trí đã ghi là cung ' + c.name + '. Chỉ vận dụng phần đúng cung. ' + application]);
+      if (s === 'Thiên Tướng' && c.name === 'Phu Thê' && c.stars.includes('Liêm Trinh')) result.push(liemTuongPhuThe);
       if (s === 'Thiên Tướng' && (c.name === 'Mệnh' || c.name === 'Phu Thê')) {
         result.push(['Thiên Tướng và lời hứa','tuongnay toanthu','Sách cổ nêu thành thực và giữ chí. Một lời giải Việt hiện đại dùng chữ chung thủy. Trung thành với lời hứa là cách diễn ý có thể thảo luận.','Tại ' + c.name + ', hỏi hai bên đặt cam kết thế nào và có làm theo không. Không lấy lòng trung thành trong công việc để bảo chứng chung thủy trong tình cảm.']);
         if (c.name === 'Mệnh' && /(?:^|\. )\s*(?:Âm|Dương)\s+nữ,\s*sinh/i.test(data.split('\n').find(s => s.startsWith('Môn: Tử vi')) || '')) {
@@ -3017,7 +3021,7 @@ const KhoLuanGiai = (() => {
     const direction = 'Mỗi mục bên dưới ghi phần văn bản có thể đối chiếu và phần diễn ý ứng dụng riêng. Chỉ dẫn tên sách cho nhận định có ngay trong phần căn cứ của đúng mục. Nguồn dùng để giải thích điều kiện loại trừ không chứng minh tình huống đó xảy ra. Khi chưa có đoạn phù hợp, nói rõ giới hạn. Các ví dụ áp dụng là đề xuất của người viết.';
     const blocks = [marker, direction];
     let size = blocks.join('\n').length;
-    const priority = r => r[0] === 'Phạm vi nhận định về ghen' ? 2 : Number(/ tọa |Thiên Tướng (và|thủ)/.test(r[0]));
+    const priority = r => r === liemTuongPhuThe || r[0] === 'Phạm vi nhận định về ghen' ? 2 : Number(/ tọa |Thiên Tướng (và|thủ)/.test(r[0]));
     const ranked = [...guide.rows].sort((a,b) => priority(b) - priority(a));
     for (const [title, refs, basis, apply] of ranked) {
       const titles = refs.split(' ').map(k => nguon[k][0] + ' — ' + nguon[k][1]);
@@ -3038,6 +3042,7 @@ const KhoLuanGiai = (() => {
     const rows = [...base];
     if (id === 'tu-vi') {
       Object.entries(sao).forEach(([star,[refs,meaning,application]]) => rows.push([star,refs,meaning,application]));
+      rows.push(liemTuongPhuThe);
       rows.push(['Thiên Tướng trong tình cảm','toanthu tuongnay tanbien','Toàn Thư nêu thành thực, lòng trắc ẩn và trọng nghĩa. Tài liệu Việt hiện đại dùng chữ chung thủy. Tân Biên có chữ ghen riêng trong mục Nữ mệnh, khi Thiên Tướng thủ Mệnh.','Xem đúng cung trước khi dẫn. Nếu ở Phu Thê, có thể hỏi hai người coi trọng cam kết nào. Nếu chỉ thấy Tướng Quân, không dùng mục Thiên Tướng.']);
     }
     return { id, name, rows, refs: [...new Set(rows.flatMap(r => r[1].split(' ')))] };
