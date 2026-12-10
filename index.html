@@ -520,6 +520,67 @@ body::before{display:none!important}
 @media (prefers-reduced-motion:reduce){.w-sp,.d-sp,.skDust,#skyHome .wheel::before{animation:none!important}.d-sp{opacity:.5}}
 @media print{.deco{display:none}}
 /* ===== hết v6.2 ===== */
+/* ===== v6.4 – điều hướng mới ===== */
+/* 6 câu hỏi đầu trang chủ */
+.qhome{margin:0 0 22px}
+.qh{margin:0 0 10px;font-size:20px;color:var(--son)}
+.qgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:1399px){.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.qb{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;box-shadow:inset 0 2px 0 rgba(201,162,74,.45);transition:transform .15s,border-color .15s,box-shadow .15s;min-height:72px}
+.qb:hover{transform:translateY(-2px);border-color:var(--gold)}
+.qb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qb.on{background:linear-gradient(135deg,#13275c,#0b1738);color:#ebe4d2;border-color:var(--gold)}
+.qb b{display:block;font-size:15px;line-height:1.3}
+.qb small{display:block;color:var(--soft);font-size:13px;margin-top:2px;line-height:1.35}
+.qb.on small{color:#c9cfe2}.qb.on b{color:#f0d28a}
+.qi{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);color:var(--son);background:var(--bg);font-size:15px}
+.qb.on .qi{background:#f0d28a;color:#0b1738}
+.qpanel{margin-top:12px;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+.qph b{display:block;font-size:17px;color:var(--son)}.qph span{color:var(--soft);font-size:14px}
+.qsteps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.qsteps a{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:56px}
+.qsteps a:hover{border-color:var(--gold)}
+.qn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center}
+.qt{min-width:0}.qt b{display:block}.qt small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.qgo{margin-left:auto;color:var(--son);font-weight:700}
+/* nút tìm trên thanh đầu */
+.qsearch{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(240,210,138,.55);background:rgba(255,255,255,.07);color:#e6dcc0;font:inherit;font-size:14px;cursor:pointer;min-width:0}
+.qsearch:hover{background:rgba(255,255,255,.13)}
+.qsearch kbd{font:11px/1 ui-monospace,monospace;border:1px solid rgba(240,210,138,.5);border-radius:5px;padding:3px 5px;color:#f0d28a}
+.qsearch .qst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .now{margin-left:0}
+@media(max-width:1180px){.qsearch .qst{display:none}}
+@media(max-width:900px){.qsearch{display:none}}
+/* bảng tìm nhanh */
+.qpal{position:fixed;inset:0;z-index:90;background:rgba(7,13,32,.5);display:grid;place-items:start center;padding:12vh 16px 16px}
+.qpal[hidden]{display:none}
+body.qpal-open{overflow:hidden}
+.qbox{width:min(600px,100%);background:var(--panel);border:1px solid var(--gold);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.qin{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.qin input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;color:var(--ink);outline:none;min-height:36px}
+.qin kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--soft)}
+.qres{max-height:min(52vh,420px);overflow:auto;padding:6px}
+.qres a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;min-height:48px}
+.qres a.on{background:var(--sub,#f1e8d2)}
+.qres a small{margin-left:auto;color:var(--soft);font-size:13px;text-align:right;max-width:45%}
+.qnone{padding:14px;color:var(--soft);margin:0}
+.qfoot{border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--soft)}
+@media(max-width:600px){.qpal{padding-top:10px}.qfoot{display:none}.qres a small{display:none}}
+/* thanh tab đáy điện thoại */
+.bnav{display:none}
+@media(max-width:900px){
+ .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(100deg,#070f2a,#13275c 55%,#0a1536);border-top:1px solid var(--gold);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .bnav a,.bnav button{display:grid;justify-items:center;gap:1px;font:inherit;font-size:11px;color:#b7bfd6;background:none;border:0;text-decoration:none;padding:6px 0;min-height:52px;cursor:pointer}
+ .bnav .bi{font-size:18px;line-height:24px}
+ .bnav a.on{color:#f0d28a;font-weight:700}
+ .bnav .mid .bi{width:42px;height:42px;line-height:40px;border-radius:50%;background:#f0d28a;color:#0b1738;border:2px solid var(--gold);margin-top:-18px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ body.nav-open .bnav{display:none}
+ .insttip{bottom:84px}
+}
+@media print{.bnav,.qsearch,.qpal,.qhome{display:none!important}}
+/* ===== hết v6.4 ===== */
 </style>
 <script>
 /* Thái Bốc – engine tính toán thuần JS (không AI). Lịch âm theo thuật toán Hồ Ngọc Đức, tiết khí theo kinh độ Mặt Trời. */
@@ -4619,7 +4680,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.3 · 10/12/2026';
+const APP_VER = 'v6.4 · 10/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6069,6 +6130,131 @@ V['cai-dat-ai'] = () => {
   };
 };
 (() => { if (!MODS.some(m => m[0] === 'cai-dat-ai')) { const i = MODS.findIndex(m => m[0] === 'huong-dan'); MODS.splice(i + 1, 0, ['cai-dat-ai', '智', 'Cài đặt AI', 'Nối Gemini, Claude hoặc máy chủ của tác giả để luận giải', 'Tổng quan']); } })();
+
+/* ===== v6.4 – Điều hướng mới: 6 câu hỏi ở trang chủ · ô tìm nhanh (Ctrl K) · thanh tab đáy điện thoại ===== */
+(() => {
+  const modName = id => (MODS.find(m => m[0] === id) || [])[2] || id;
+  const modIcon = id => (MODS.find(m => m[0] === id) || [])[1] || '·';
+  const has = id => MODS.some(m => m[0] === id);
+
+  /* ---------- 1. Sáu câu hỏi đời thường ---------- */
+  const QS = [
+    ['toi-la-ai', '我', 'Tôi là người thế nào?', 'Tính cách, điểm mạnh, nghề hợp',
+      [['ho-so-360', 'Toàn cảnh một lần: mệnh, tính cách, mức đồng thuận các môn'], ['bat-tu', 'Ngũ hành, thập thần – bản chất gốc'], ['tu-vi', '12 cung đời người'], ['mbti', 'Đối chiếu tâm lý học hiện đại'], ['than-so', 'Con số chủ đạo']]],
+    ['nam-nay', '年', 'Năm nay tôi thế nào?', 'Công việc, tiền bạc, sức khoẻ',
+      [['van-han', 'Sao chiếu, hạn, Thái Tuế, Tam tai'], ['van-trinh', 'Vận theo tháng, theo ngày'], ['bat-tu', 'Đại vận và lưu niên']]],
+    ['nen-lam', '問', 'Việc này có nên làm?', 'Đổi việc, mua nhà, đầu tư, đi xa',
+      [['luc-hao', 'Gieo quẻ hỏi đúng một việc'], ['mai-hoa', 'Lập quẻ theo thời điểm'], ['ky-mon', 'Thời cơ và phương hướng'], ['luc-nham', 'Hỏi nhanh trong ngày']]],
+    ['hop-nhau', '合', 'Hai người có hợp?', 'Vợ chồng, người yêu, đối tác, sếp',
+      [['hop-doi', 'Chấm điểm 4 phép'], ['duyen-phan', 'Hai lá số tử vi đối chiếu'], ['gia-dinh', 'Cả nhà một bảng']]],
+    ['ngay-tot', '擇', 'Ngày nào tốt?', 'Cưới hỏi, khai trương, nhập trạch',
+      [['chon-ngay', 'Lọc ngày theo việc và tuổi'], ['xem-ngay', 'Hoàng đạo, trực, giờ tốt từng ngày']]],
+    ['diem-bao', '夢', 'Tôi vừa mơ / gặp điềm', 'Giấc mơ, điềm lạ, linh cảm',
+      [['giai-mong', 'Chu Công giải mộng + tâm lý học'], ['luc-nham', 'Đoán nhanh việc trong ngày'], ['tarot', 'Trải bài soi tâm trạng']]]
+  ];
+  let openQ = '';
+  const qPanel = q => `<div class="qpanel"><div class="qph"><b>${q[2]}</b><span>Nên xem theo thứ tự dưới đây. Hồ sơ đã lưu sẽ được điền sẵn.</span></div>
+    <ol class="qsteps">${q[4].filter(s => has(s[0])).map((s, i) => `<li><a href="#${s[0]}"><span class="qn">${i + 1}</span><span class="qi">${modIcon(s[0])}</span><span class="qt"><b>${modName(s[0])}</b><small>${s[1]}</small></span><span class="qgo">→</span></a></li>`).join('')}</ol></div>`;
+  const qHTML = () => `<section class="qhome" aria-label="Bạn muốn biết điều gì?"><h2 class="qh">Hôm nay bạn muốn biết điều gì?</h2>
+    <div class="qgrid">${QS.map(q => `<button type="button" class="qb ${openQ === q[0] ? 'on' : ''}" data-q="${q[0]}" aria-expanded="${openQ === q[0]}"><span class="qi">${q[1]}</span><span><b>${q[2]}</b><small>${q[3]}</small></span></button>`).join('')}</div>
+    ${openQ ? qPanel(QS.find(q => q[0] === openQ)) : ''}</section>`;
+  const bindQ = root => root.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    openQ = openQ === b.dataset.q ? '' : b.dataset.q;
+    const sec = root.querySelector('.qhome'); sec.outerHTML = qHTML(); bindQ(root);
+    if (openQ) root.querySelector('.qpanel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  const home0 = V.home;
+  V.home = () => {
+    home0();
+    openQ = '';
+    const hero = view.querySelector('.hero');
+    if (hero) { hero.insertAdjacentHTML('beforebegin', qHTML()); bindQ(view); }
+  };
+
+  /* ---------- 2. Ô tìm nhanh ---------- */
+  const KW = [
+    [['cưới', 'hỏi vợ', 'lấy chồng', 'đám cưới', 'ăn hỏi'], ['chon-ngay', 'hop-doi', 'duyen-phan']],
+    [['khai trương', 'mở hàng', 'nhập trạch', 'chuyển nhà', 'động thổ', 'xuất hành', 'ký hợp đồng'], ['chon-ngay', 'xem-ngay']],
+    [['mơ', 'giấc mơ', 'nằm mơ', 'chiêm bao', 'điềm'], ['giai-mong']],
+    [['hợp', 'người yêu', 'vợ', 'chồng', 'đối tác', 'sếp'], ['hop-doi', 'duyen-phan', 'gia-dinh']],
+    [['con', 'gia đình', 'bố mẹ', 'cả nhà'], ['gia-dinh']],
+    [['năm nay', 'sao hạn', 'hạn', 'thái tuế', 'tam tai', 'kim lâu', 'tuổi'], ['van-han', 'van-trinh']],
+    [['tiền', 'tài lộc', 'đầu tư', 'kinh doanh', 'mua nhà'], ['luc-hao', 'van-trinh', 'ky-mon']],
+    [['công việc', 'đổi việc', 'nghề', 'thăng chức', 'phỏng vấn'], ['luc-hao', 'bat-tu', 'mbti']],
+    [['tính cách', 'tôi là ai', 'bản thân'], ['ho-so-360', 'mbti', 'big-five', 'bat-tu']],
+    [['giờ sinh', 'không nhớ giờ'], ['do-gio']],
+    [['ngày tốt', 'giờ tốt', 'hoàng đạo', 'lịch âm', 'âm lịch', 'hôm nay'], ['xem-ngay', 'chon-ngay']],
+    [['gieo quẻ', 'quẻ', 'bói'], ['luc-hao', 'mai-hoa', 'luc-nham', 'tarot']],
+    [['lừa', 'thầy bói', 'cúng giải hạn'], ['canh-giac']],
+    [['ai', 'gemini', 'claude', 'khoá'], ['cai-dat-ai']],
+    [['làm việc thiện', 'cải vận', 'công quá'], ['cai-van']]
+  ];
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  function search(q) {
+    const f = fold(q.trim()); const out = new Map();
+    const add = (id, why, sc) => { if (!has(id) || id === 'home') return; const o = out.get(id); if (!o || o.sc < sc) out.set(id, { id, why, sc }); };
+    if (!f) { ['ho-so-360', 'bat-tu', 'tu-vi', 'hop-doi', 'xem-ngay', 'chon-ngay', 'van-han', 'luc-hao'].forEach((id, i) => add(id, 'hay dùng', 50 - i)); }
+    else {
+      KW.forEach(([ks, ids]) => ks.forEach(k => { if (f.includes(fold(k)) || fold(k).startsWith(f) && f.length >= 3) ids.forEach((id, i) => add(id, 'gợi ý cho “' + k + '”', 80 - i)); }));
+      MODS.forEach(m => { const n = fold(m[2]), d = fold(m[3] || ''); if (n.startsWith(f)) add(m[0], m[4], 100); else if (n.includes(f)) add(m[0], m[4], 90); else if (f.length >= 3 && d.includes(f)) add(m[0], m[3], 60); });
+    }
+    return [...out.values()].sort((a, b) => b.sc - a.sc).slice(0, 9);
+  }
+  const pal = document.createElement('div');
+  pal.className = 'qpal'; pal.hidden = true;
+  pal.innerHTML = `<div class="qbox" role="dialog" aria-modal="true" aria-label="Tìm môn"><div class="qin"><span aria-hidden="true">🔍</span><input type="search" id="qInput" autocomplete="off" placeholder="Gõ tên môn hoặc việc cần xem: cưới, mơ thấy rắn, hợp tuổi…"><kbd>Esc</kbd></div><div class="qres" id="qRes" role="listbox"></div><div class="qfoot">↑ ↓ chọn · Enter mở · Esc đóng</div></div>`;
+  document.body.appendChild(pal);
+  const inp = pal.querySelector('#qInput'), res = pal.querySelector('#qRes');
+  let sel = 0, items = [];
+  const paint = () => {
+    items = search(inp.value);
+    res.innerHTML = items.length ? items.map((it, i) => `<a href="#${it.id}" class="${i === sel ? 'on' : ''}" role="option" aria-selected="${i === sel}" data-i="${i}"><span class="qi">${modIcon(it.id)}</span><b>${modName(it.id)}</b><small>${it.why}</small></a>`).join('')
+      : '<p class="qnone">Chưa thấy môn phù hợp. Thử gõ ngắn hơn, ví dụ “hợp”, “ngày”, “mơ”.</p>';
+    res.querySelectorAll('a').forEach(a => { a.onmouseenter = () => { sel = +a.dataset.i; mark(); }; a.onclick = () => closePal(); });
+  };
+  const mark = () => res.querySelectorAll('a').forEach((a, i) => { a.classList.toggle('on', i === sel); a.setAttribute('aria-selected', i === sel); if (i === sel) a.scrollIntoView({ block: 'nearest' }); });
+  function openPal() { pal.hidden = false; document.body.classList.add('qpal-open'); inp.value = ''; sel = 0; paint(); setTimeout(() => inp.focus(), 30); }
+  function closePal() { pal.hidden = true; document.body.classList.remove('qpal-open'); }
+  window.hahhOpenSearch = openPal;
+  inp.addEventListener('input', () => { sel = 0; paint(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, items.length - 1); mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
+    else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); location.hash = '#' + items[sel].id; closePal(); }
+    else if (e.key === 'Escape') closePal();
+  });
+  pal.addEventListener('click', e => { if (e.target === pal) closePal(); });
+  document.addEventListener('keydown', e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || (document.activeElement || {}).isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPal() : closePal(); }
+    else if (e.key === '/' && !typing && pal.hidden) { e.preventDefault(); openPal(); }
+    else if (e.key === 'Escape' && !pal.hidden) closePal();
+  });
+  // nút tìm trên thanh đầu
+  const top = document.querySelector('header.top');
+  if (top && !top.querySelector('.qsearch')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'qsearch'; b.setAttribute('aria-label', 'Tìm môn (Ctrl K)');
+    b.innerHTML = '<span aria-hidden="true">🔍</span><span class="qst">Tìm môn hoặc việc cần xem…</span><kbd>Ctrl K</kbd>';
+    b.onclick = openPal;
+    const now = top.querySelector('#topNow'); top.insertBefore(b, now || top.lastChild);
+  }
+
+  /* ---------- 3. Thanh tab đáy cho điện thoại ---------- */
+  if (!document.querySelector('.bnav')) {
+    const bn = document.createElement('div');
+    bn.className = 'bnav'; bn.setAttribute('role', 'navigation'); bn.setAttribute('aria-label', 'Điều hướng nhanh');
+    const T = [['home', '太', 'Trang chủ'], ['ho-so-360', '全', 'Hồ sơ'], ['__search', '🔍', 'Tìm'], ['xem-ngay', '曆', 'Lịch'], ['__menu', '☰', 'Các môn']];
+    bn.innerHTML = T.filter(t => t[0].startsWith('__') || has(t[0])).map(t => t[0].startsWith('__')
+      ? `<button type="button" data-a="${t[0]}" class="${t[0] === '__search' ? 'mid' : ''}"><span class="bi">${t[1]}</span>${t[2]}</button>`
+      : `<a href="#${t[0]}" data-r="${t[0]}"><span class="bi">${t[1]}</span>${t[2]}</a>`).join('');
+    document.body.appendChild(bn);
+    bn.querySelector('[data-a="__search"]').onclick = openPal;
+    bn.querySelector('[data-a="__menu"]').onclick = () => $('#menuBtn')?.click();
+    const sync = () => { const h = (location.hash || '#home').slice(1).split('?')[0] || 'home'; bn.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === h)); };
+    window.addEventListener('hashchange', sync); sync();
+  }
+})();
 
 /* ---------- Điều hướng ---------- */
 function route() {
