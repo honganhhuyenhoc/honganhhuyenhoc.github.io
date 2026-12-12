@@ -582,6 +582,71 @@ body.qpal-open{overflow:hidden}
 @media print{.bnav,.qsearch,.qpal,.qhome{display:none!important}}
 /* ===== hết v6.4 ===== */
 </style>
+<style>
+/* Unified reading and printable chart */
+.ha-nav,.ha-guide,.ha-path,.ha-ref,.ha-star {overflow-wrap:anywhere;line-height:1.65}
+.ha-nav{font-size:.94em;padding:9px 15px;border-left:3px solid var(--gold);margin:0 0 18px;background:var(--sub);border-radius:0 9px 9px 0}
+.ha-guide,.ha-path{position:relative;border:1px solid var(--line);border-left:3px solid var(--gold);padding:clamp(14px,2vw,22px);background:var(--panel);border-radius:12px;margin:16px 0}
+.ha-path{background:var(--sub)}
+.ha-guide h3,.ha-path h4{color:var(--navy);font-size:1.14em;margin:0 0 9px}
+.ha-guide p,.ha-path p,.ha-star p{margin:7px 0}.ha-guide a,.ha-go,.ha-ref a{display:inline-block;font-weight:600;color:var(--son);text-decoration:underline;text-underline-offset:3px}.ha-guide a{margin-top:10px}
+.ha-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.ha-tools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ha-tools select{width:auto;min-height:42px}
+.ha-board{width:100%;max-width:100%;overflow:auto;background:#172c49;scrollbar-color:#cdb27a #10203e;border-radius:5px}
+.ha-svg{display:block;width:100%;max-width:none;height:auto;line-height:1;user-select:none}
+.ha-zoom .ha-board{max-height:78vh;overscroll-behavior:contain}
+.ha-zoom .ha-svg{width:max(165%,1450px);max-width:none}
+.ha-p{cursor:pointer}.ha-p:hover .ha-bg,.ha-p:focus-visible .ha-bg,.ha-related .ha-bg{fill:#f1efd2;stroke:#8d6b24;stroke-width:3px}
+.ha-active .ha-bg{fill:#ffebbf;stroke:#a15b1e;stroke-width:5px}
+.ha-go{background:none;border:0;font:inherit;color:var(--son);padding:1px 4px;cursor:pointer}
+.ha-drawer,.cd,.r360part{scroll-margin-top:calc(var(--hh,70px) + 62px)}
+.ha-drawer .row{justify-content:space-between}.ha-drawer .row h3{margin:0}
+.ha-drawer[hidden]{display:none}.ha-drawer ul{padding-left:22px}
+.ha-star,.ha-ref{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:7px 0}
+.ha-star summary,.ha-ref summary{cursor:pointer;color:var(--navy)}
+.ha-glossary>h4{margin:22px 0 8px}.ha-solo{display:none}
+@media(max-width:620px){.ha-tools .btn{padding:9px 12px}.ha-nav{font-size:14px}.ha-path{padding:12px}.ha-guide{font-size:15px}.ha-path ol{padding-left:21px}.ha-tools label{width:100%}.ha-tools select{flex:1}.ha-board{border-radius:0}}
+@media print{
+ @page{size:A4 portrait;margin:12mm 11mm 15mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt serif;color:#655323}}
+ html,html:root[data-theme]{color-scheme:light!important}
+ body,main,#view,.out{display:block!important;overflow:visible!important;padding:0!important;margin:0!important;width:auto!important;max-width:none!important;background:white!important;color:#101b32!important}
+ body{font-size:10.5pt!important;line-height:1.48}
+ .ha-interactive,.ha-no-print,.ha-nav,.ha-tap,.ha-drawer,.pmark .sig,.pmark .wm,.pmark .wml,.pmark,#out section[data-label="Hỏi tôi"],#view>h2:has(~#out),.tp[data-label="Lá số"]::before{display:none!important}
+ .ha-wrap,.ha-board,.ha-svg,.ha-zoom .ha-board,.ha-zoom .ha-svg{display:block;max-height:none!important;overflow:visible!important;width:100%!important;margin:0 auto!important;border-radius:0;break-inside:avoid!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .ha-board,.ha-zoom .ha-board{width:179mm!important;max-width:100%!important}
+ .ha-svg .ha-bg{stroke:#816336!important;stroke-width:1!important;fill:#fffaf0!important}
+ .ha-p{outline:0!important}
+ .ha-guide,.ha-path,.ha-star,.ha-ref,.mo,.concl,.r360toc,.r360cover{break-inside:avoid;padding:9px 12px;margin:8px 0}
+ .cd,.card,.cds,.months,.scroll,.r360s{max-height:none!important;overflow:visible!important;break-inside:auto}
+ .ha-glossary,.months,.grid2,.cds,.gb{display:block!important}
+ .gb>div{break-inside:auto}.cd summary,.ha-star summary,h2,h3,h4,thead,.r360p,.r360h{break-after:avoid}
+ h3,h4,p,li{orphans:2;widows:2}
+ .r360part[data-part=r360-tuvi]>.r360p{font-size:15pt;margin:0 0 2mm;line-height:1.2}
+ .ha-board{break-after:page}
+ .ha-ref,.ha-path,.ha-guide{background:white!important}
+ .r360toc a{color:#72531b!important;text-decoration:underline!important}
+ body:has(.ha-solo)>*:not(.ha-solo){display:none!important}
+ body:has(.ha-solo)>.ha-solo{display:block!important;width:187mm!important;break-after:auto}
+}
+#skyBig{overflow:clip;padding-block:6px}
+@media screen and (max-width:480px){.ha-zoom .ha-svg{width:1270px}.ha-tools .btn{flex:1}}
+@media print{
+ .ha-wrap:has(.ha-board){break-after:page}
+ #out .tp[data-label="Lá số"]>div:first-child, .r360part .r360s>.sec:first-child{margin-top:0}
+ .rtabs,.ha-solo .ha-tap,.ha-paper,.ha-interactive{display:none!important}
+ #view>div#det,.ha-print-extras{display:block!important}
+}
+#lfr>.chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.ha-switch{display:flex;gap:4px 11px;flex-wrap:wrap;align-items:center;padding:10px 0;font-size:.95em}
+.ha-switch button{padding:4px 7px;min-height:36px;border-radius:5px}
+.ha-switch button:hover{background:var(--sub)}
+.ha-calendar .ha-pick{width:auto;margin:0 5px 12px}.ha-calendar .ha-label{font-size:.95em;color:var(--son)}
+.ha-calendar:has(.ha-pick) .ha-label{display:none}
+@media print{.ha-calendar:has(.ha-pick) .ha-label{display:inline}}
+#out table td{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.w-sp,.deco *, .ha-board *{animation:none!important;transition:none!important}}
+
+</style>
 <script>
 /* Thái Bốc – engine tính toán thuần JS (không AI). Lịch âm theo thuật toán Hồ Ngọc Đức, tiết khí theo kinh độ Mặt Trời. */
 const TB = (() => {
@@ -1353,6 +1418,9 @@ const TB2 = (() => {
     add(t.menh - 7, 'Thiên Thương'); add(t.menh - 5, 'Thiên Sứ');
     add(4, 'Thiên La'); add(10, 'Địa Võng');
     // ba vòng: Lộc Tồn (Bác sĩ), Tràng sinh, Thái tuế
+    add([5,6,0,5,6,8,2,6,9,10][yc], 'Thiên Trù');
+    add(LOCTON[yc]+3, 'LN Văn Tinh'); add(LOCTON[yc]+8, 'Quốc Ấn'); add(LOCTON[yc]-7, 'Đường Phù');
+    add(yz - (M - 1) + hz, 'Đẩu Quân');
     const LT = LOCTON[yc];
     C.forEach(c => { c.bacsi = BACSI[mod(fwd ? c.chi - LT : LT - c.chi, 12)]; });
     const tsStart = { 2: 8, 5: 8, 3: 11, 4: 5, 6: 2 }[t.cucN];
@@ -1364,11 +1432,11 @@ const TB2 = (() => {
     // tiểu hạn
     const thStart = [10, 7, 4, 1][yz % 4], thDir = p.male ? 1 : -1;
     C.forEach(c => { c.tieuHan = []; });
-    for (let a = 1; a <= 96; a++) C[mod(thStart + (a - 1) * thDir, 12)].tieuHan.push(a);
+    for (let a = 1; a <= 121; a++) C[mod(thStart + (a - 1) * thDir, 12)].tieuHan.push(a);
 
     // chấm điểm cung theo tam phương tứ chính
     const tp = (z) => [z, mod(z + 4, 12), mod(z + 8, 12), mod(z + 6, 12)];
-    const all = (c) => [...c.stars, ...c.minor];
+    const all = (c) => [...new Set([...c.stars, ...c.minor])];
     C.forEach(c => {
       let sc = 0; const why = [];
       const half = (c.tuan || c.triet) ? 0.5 : 1;
@@ -1378,7 +1446,7 @@ const TB2 = (() => {
       all(c).forEach(s => { if (CAT.includes(s)) sc += 1.2; if (SAT.includes(s)) sc -= SAT6.includes(s) || s === 'Hóa Kỵ' ? 1.5 : 0.6; });
       others.forEach(z => all(C[z]).forEach(s => { if (CAT.includes(s)) sc += 0.5; if (SAT6.includes(s) || s === 'Hóa Kỵ') sc -= 0.6; }));
       c.score = Math.round(sc * 10) / 10;
-      c.rate = sc >= 8 ? 'Tốt' : sc >= 3 ? 'Khá' : sc >= -1 ? 'Trung bình' : 'Cần lưu ý';
+      c.rate = c.score >= 8 ? 'Tốt' : c.score >= 3 ? 'Khá' : c.score >= -1 ? 'Trung bình' : 'Cần lưu ý';
       c.goodHere = all(c).filter(s => CAT.includes(s));
       c.badHere = all(c).filter(s => SAT.includes(s));
       c.why = why;
@@ -1425,7 +1493,7 @@ const TB2 = (() => {
     const Y = yearView || new Date().getFullYear();
     const age = Y - t.lunar.year + 1;
     const dh = C.find(c => age >= c.daiHan && age < c.daiHan + 10);
-    const th = C.find(c => c.tieuHan.includes(age));
+    const th = C[mod(thStart + (age - 1) * thDir, 12)];
     const yG = T.gz(mod(Y + 6, 10), mod(Y + 8, 12));
     const luuHoa = HOA[yG.can].map((s, i) => { const c = at(s); return { hoa: ['Lưu Hóa Lộc', 'Lưu Hóa Quyền', 'Lưu Hóa Khoa', 'Lưu Hóa Kỵ'][i], s, cung: c ? c.name : '?' }; });
     const lLT = LOCTON[yG.can];
@@ -1448,7 +1516,7 @@ const TB2 = (() => {
     if (isPha(birthChi, yChi)) r.push('Phá Thái Tuế');
     return r;
   }
-  function baziDeep(b, noHour) {
+  function baziDeep(b, noHour, viewYear = new Date().getFullYear()) {
     const P = noHour ? b.pillars.slice(0, 3) : b.pillars;
     const dm = b.dm, me = T.CAN_HANH[dm];
     const rel = (h) => mod(h - me, 5); // 0 tỷ,1 thực,2 tài,3 quan,4 ấn
@@ -1540,9 +1608,9 @@ const TB2 = (() => {
       return { ...d, score: s, rate: s >= 1.5 ? 'Tốt' : s <= -1.5 ? 'Kém' : 'Bình' };
     });
     // Lưu niên 12 năm
-    const y0 = new Date().getFullYear();
+    const y0 = viewYear;
     const liuNian = Array.from({ length: 12 }, (_, i) => {
-      const Y = y0 - 1 + i, g = T.gz(mod(Y + 6, 10), mod(Y + 8, 12));
+      const Y = y0 + i, g = T.gz(mod(Y + 6, 10), mod(Y + 8, 12));
       let s = rateEl(T.CAN_HANH[g.can]) * 1.2 + rateEl(T.CHI_HANH[g.chi]) * 1.2;
       const notes = [];
       if (mod(g.chi - dg.chi, 12) === 6) { s -= 1.5; notes.push('xung trụ ngày: thay đổi bản thân, chỗ ở, hôn nhân'); }
@@ -1554,7 +1622,7 @@ const TB2 = (() => {
       return { Y, g, god, s: Math.round(s * 10) / 10, rate: s >= 1.5 ? 'Tốt' : s <= -1.2 ? 'Cẩn trọng' : 'Bình', notes };
     });
     const gp = grp.map(x => x / grp.reduce((a, c) => a + c, 0));
-    return { pts, pct, level, strong, dacLenh, dacDia, dacThe, dung, hy, ky, ly, dieuHau, tong, cach, cachGod, khongVong, kv, thai, thanSat: ts, daiVan, liuNian, grp: gp };
+    return { viewYear, pts, pct, level, strong, dacLenh, dacDia, dacThe, dung, hy, ky, ly, dieuHau, tong, cach, cachGod, khongVong, kv, thai, thanSat: ts, daiVan, liuNian, grp: gp };
   }
 
   /* ================= VẬN HẠN THEO TUỔI ================= */
@@ -1898,7 +1966,7 @@ const PHU = (() => {
   'Thái Dương': { t: 'Nhật tinh chủ quý, đương số quang minh, nhiệt thành, thích giúp đời và trọng danh dự.',
     tho: 'Thái Dương rạng giữa ban trưa/Danh thơm vang khắp gần xa mọi miền/Gặp đêm ánh sáng mờ dần/Lao tâm khổ tứ, phải cần tự cường',
     tai: 'Tiền đến từ danh tiếng và việc công; hay chi cho người khác.', quan: 'Hợp chính quyền, giáo dục, truyền thông, ngoại giao, năng lượng.',
-    phoi: 'Người phối ngẫu sáng sủa, có địa vị; nữ mệnh chồng là người có danh.', nguoi: 'người cởi mở, hào phóng, thích giúp người',
+    phoi: 'Người phối ngẫu sáng sủa, có địa vị.', nguoi: 'người cởi mở, hào phóng, thích giúp người',
     ach: 'Lưu ý mắt, tim mạch, huyết áp, đầu.', di: 'Ra ngoài được tiếng tốt, hợp làm việc ban ngày, chốn đông người.',
     dien: 'Nhà cửa sáng sủa, hướng nắng; dễ có tài sản nhờ cha hoặc người trên.', phuc: 'Phúc từ bên nội, dòng họ có người làm việc công.',
     k: 'Sáng thì phát, hãm thì cần bền chí; đừng gánh việc thay người quá sức.' },
@@ -1933,7 +2001,7 @@ const PHU = (() => {
   'Thái Âm': { t: 'Nguyệt tinh chủ phú, đương số dịu dàng, tinh tế, giàu cảm xúc, trọng gia đình.',
     tho: 'Thái Âm vằng vặc trăng thanh/Đêm khuya tỏ rạng, phú thành an vui/Ngày trưa trăng nhạt kém tươi/Giữ lòng thanh tịnh, đợi thời mới nên',
     tai: 'Tiền tích từ từ mà bền; hợp tích trữ, bất động sản.', quan: 'Hợp tài chính, bất động sản, thiết kế, nghệ thuật, chăm sóc.',
-    phoi: 'Người phối ngẫu nhu mì, chu đáo; nam mệnh vợ hiền đảm.', nguoi: 'người dịu dàng, tình cảm, kín đáo',
+    phoi: 'Người phối ngẫu nhu mì, chu đáo.', nguoi: 'người dịu dàng, tình cảm, kín đáo',
     ach: 'Lưu ý thận, nội tiết, mắt, mất ngủ.', di: 'Ra ngoài êm ả, hợp làm việc ban đêm, nơi yên tĩnh.',
     dien: 'Nhà cửa đẹp, có tài sản nhờ mẹ hoặc tự tích góp.', phuc: 'Phúc từ bên ngoại, đời sống tinh thần phong phú.',
     k: 'Giữ tâm an, chia sẻ cảm xúc thay vì giữ trong lòng.' },
@@ -2168,7 +2236,7 @@ const PHU = (() => {
     'Phu Thê': ['Vợ chồng tình ý mặn nồng/Duyên lành gặp gỡ, thuận lòng đôi bên', 'Gió mưa lời nặng tiếng hờn/Nhường nhau một bước, thiệt hơn làm gì'],
     'Tử Tức': ['Con cười nhà rộn niềm vui/Tin mừng con trẻ, việc người thêm hay', 'Con thơ cần mẹ cha kề/Lo bề sức khỏe, học hành chớ lơ'],
     'Tài Bạch': ['Tài lộc như nước chảy về/Bán buôn thuận lợi, bốn bề có lời', 'Tiền vào chẳng đủ tiền ra/Thắt lưng buộc bụng, đợi qua tháng này'],
-    'Tật Ách': ['Thân tâm khỏe mạnh an lành/Bệnh xưa có thuốc, chữa thành từ đây', 'Thân này cần nghỉ cần chăm/Chớ ham việc quá, ăn nằm điều hòa'],
+    'Tật Ách': ['Giữ nhịp nghỉ ngơi đều đặn/Lắng nghe cơ thể mỗi ngày', 'Thân này cần nghỉ cần chăm/Chớ ham việc quá, ăn nằm điều hòa'],
     'Thiên Di': ['Ra ngoài gặp gỡ quý nhân/Đi xa thuận buồm, bước chân nhẹ nhàng', 'Đường xa cẩn thận dặm trường/Xe cộ chậm lại, lời thường giữ ý'],
     'Nô Bộc': ['Bạn hiền giúp sức kề vai/Người dưới tận tụy, việc ngoài êm trôi', 'Bạn bè chớ vội tin lời/Cho vay bảo lãnh, liệu thời mà thôi'],
     'Quan Lộc': ['Công danh như gió thuận buồm/Việc làm thăng tiến, người trên ghi công', 'Việc quan lắm chuyện ngổn ngang/Giữ đúng phép tắc, chớ mang lỗi lầm'],
@@ -2458,9 +2526,9 @@ const LUANTV = (() => {
       const avg = c.bright.length ? c.bright.reduce((a, x) => a + { M: 3, V: 2, Đ: 1, B: 0, H: -2 }[x.b], 0) / c.bright.length : 0;
       (avg < 0 ? good : bad).push(`${c.tuan ? 'Tuần' : 'Triệt'} đóng cung: ${avg < 0 ? 'chính tinh hãm được Tuần/Triệt "chặn" phần xấu' : 'tốt bị chặn một phần, việc thường đến muộn sau 30 tuổi'}`);
     }
-    [c.trangsinh, c.bacsi, c.thaitue].forEach(v => { if (S.VONG_GOOD.includes(v)) good.push(`${v}: ${S.VONG[v]}`); if (S.VONG_BAD.includes(v)) bad.push(`${v}: ${S.VONG[v]}`); });
+    [c.trangsinh, c.bacsi, c.thaitue].forEach(v => { if (minor.some(m => m.s === v && m.info && (good.concat(bad)).some(q=>q.startsWith(v + ":" ) || q.startsWith(v+" đắc")))) return; if (S.VONG_GOOD.includes(v)) good.push(`${v}: ${S.VONG[v]}`); if (S.VONG_BAD.includes(v)) bad.push(`${v}: ${S.VONG[v]}`); });
     const p = PHU.luan(c.name, c.stars);
-    return { c, lH, mains, minor, xung, th, nbL, nbR, rules, good, bad, phu: p };
+    return { c, lH, mains, minor, xung, th, nbL, nbR, rules, good: [...new Set(good)], bad: [...new Set(bad)], phu: p };
   }
   const STAR_GROUPS = [
     ['Chính tinh', ['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân']],
@@ -2670,9 +2738,12 @@ function bindBirth(id) {
   q('city').addEventListener('change', tog); tog();
   q('prof')?.addEventListener('change', (e) => {
     const p = profiles()[e.target.value]; if (!p) return;
+    r._linkOpts=null; delete r.dataset.method;
     q('name').value = p.name || ''; q('d').value = p.d; q('m').value = p.m; q('y').value = p.y;
-    q('hh').value = p.h; q('mm').value = p.mi; q('city').value = p.city || 0; q('tzm').value = p.tzm || 'auto'; if (p.ftz != null) q('ftz').value = p.ftz;
-    if (p.flat != null) q('flat').value = p.flat; if (p.flon != null) q('flon').value = p.flon; tog();
+    q('hh').value=p.h; q('mm').value=p.mi; q('city').value=p.city||0; q('tzm').value=p.tzm||'auto'; q('ftz').value=p.ftz??7;
+    q('flat').value=p.flat??''; q('flon').value=p.flon??''; q('leap').checked=false; tog();
+    if(q('ts'))q('ts').checked=!!p.ts;
+    if(q('lm'))q('lm').value=p.leapMode||'split';
     $$(`input[name=${id}g]`, r).forEach(x => x.checked = (x.value === '1') === p.male);
     $$(`input[name=${id}c]`, r).forEach(x => x.checked = x.value === 's');
     if (q('unk')) q('unk').checked = !!p.unk;
@@ -2680,7 +2751,7 @@ function bindBirth(id) {
   q('save').addEventListener('click', () => {
     try {
       const b = readBirth(id);
-      const c = b.clock, ps = profiles(); ps.push({ name: b.name, male: b.male, y: c.y, m: c.m, d: c.d, h: c.h, mi: c.mi, city: b.city, unk: b.unk, tzm: b.tzMode, ftz: b.ftz, flat: b.flat, flon: b.flon });
+      const c = b.clock, ps = profiles(); ps.push({ name: b.name, male: b.male, y: c.y, m: c.m, d: c.d, h: c.h, mi: c.mi, city: b.city, unk: b.unk, tzm: b.tzMode, ftz: b.ftz, flat: b.flat, flon: b.flon, ts: !!b.ts, leapMode: b.leapMode });
       store.set('profiles', ps); q('msg').textContent = 'Đã lưu “' + (b.name || 'Không tên') + '” trên trình duyệt này.';
     } catch (e) { q('msg').textContent = e.message; }
   });
@@ -2695,7 +2766,7 @@ const prepProfile = (p) => T.normBirth({ ...p, region: D.CITIES[p.city || 0][1] 
 function readBirth(id) {
   const r = $('#' + id), q = (k) => $(`[data-k=${k}]`, r);
   let d = +q('d').value, m = +q('m').value, y = +q('y').value;
-  if (!d || !m || !y || m > 12 || d > 31 || y < 1900 || y > 2100) throw new Error('Ngày tháng năm chưa hợp lệ (1900–2100).');
+  if (![d,m,y].every(Number.isInteger) || d < 1 || m < 1 || m > 12 || d > 31 || y < 1900 || y > 2100) throw new Error('Ngày tháng năm chưa hợp lệ (1900–2100).');
   const cal = $(`input[name=${id}c]:checked`, r).value;
   const ci = +q('city').value || 0, c = D.CITIES[ci], region = c[1] == null ? 'ngoai' : c[1] >= 17 ? 'bac' : 'nam';
   let lunarInput = null;
@@ -2703,6 +2774,8 @@ function readBirth(id) {
     let s = T.lunar2solar(d, m, y, q('leap').checked ? 1 : 0, 7);
     if (s) { const lt = T.lunarTZ(s[2], s[1], s[0], region === 'ngoai' ? 'bac' : region); if (lt !== 7) s = T.lunar2solar(d, m, y, q('leap').checked ? 1 : 0, lt); }
     if (!s) throw new Error('Năm âm lịch này không có tháng ' + m + ' nhuận.');
+    const roundtrip = T.solar2lunar(s[0], s[1], s[2], T.lunarTZ(s[2], s[1], s[0], region === 'ngoai' ? 'bac' : region));
+    if (roundtrip.day !== d || roundtrip.month !== m || roundtrip.year !== y || !!roundtrip.leap !== q('leap').checked) throw new Error('Ngày âm lịch hoặc tháng nhuận này không tồn tại. Kiểm tra lại lịch và nơi sinh.');
     if (d > 30) throw new Error('Ngày âm lịch tối đa 30.');
     lunarInput = `${d}/${m}${q('leap').checked ? ' nhuận' : ''}/${y} âm lịch`;
     [d, m, y] = s;
@@ -2711,10 +2784,12 @@ function readBirth(id) {
   }
   const unk = q('unk')?.checked || false;
   const h = +q('hh').value, mi = +q('mm').value;
+  if(!unk && (![h,mi].every(Number.isInteger)||h<0||h>23||mi<0||mi>59||q('hh').value===''||q('mm').value==='')) throw new Error('Giờ sinh cần nằm trong khoảng 00:00 đến 23:59.');
   const flat = q('flat').value === '' ? null : +q('flat').value, flon = q('flon').value === '' ? null : +q('flon').value;
+  if (region === 'ngoai' && ((flat != null && !(Math.abs(flat) <= 90)) || (flon != null && !(Math.abs(flon) <= 180)) || q('ftz').value === '' || !Number.isFinite(+q('ftz').value) || +q('ftz').value < -12 || +q('ftz').value > 14)) throw new Error('Vĩ độ cần nằm trong ±90°, kinh độ trong ±180°, múi giờ từ UTC−12 đến UTC+14.');
   const raw = { name: q('name').value.trim(), male: $(`input[name=${id}g]:checked`, r).value === '1', y, m, d, h: unk ? 12 : h, mi: unk ? 0 : mi, unk, city: ci, cityName: region === 'ngoai' ? 'nước ngoài (UTC' + (+q('ftz').value >= 0 ? '+' : '') + q('ftz').value + ')' : c[0],
     lat: region === 'ngoai' ? flat : c[1], lon: region === 'ngoai' ? flon : c[2], hasCoord: region !== 'ngoai' || (flat != null && flon != null), region, tzMode: q('tzm').value, ftz: +q('ftz').value, flat, flon,
-    leapMode: q('lm')?.value || 'split', ts: q('ts')?.checked || false, lunarInput };
+    leapMode: q('lm')?.value || r._linkOpts?.lm || 'split', ts: q('ts')?.checked ?? r._linkOpts?.ts ?? false, lunarInput };
   const p = T.normBirth(raw);
   if (unk) p.tzNote = p.ltz !== 7 ? (p.ltz === 8 ? 'Lịch âm năm đó tính theo kinh tuyến 120°Đ (UTC+8) như lịch đang dùng khi ấy.' : 'Lịch âm năm đó tính theo giờ địa phương Bắc Kinh (116,4°Đ) như lịch đang dùng trước 1929.') : '';
   const msg = q('msg'); if (msg) msg.textContent = p.tzNote ? '⏱ ' + p.tzNote : '';
@@ -3058,7 +3133,7 @@ function aiBox(role, getData, opts = {}) {
     const out = $('.ai-out', box), qi = $('input', box);
     const details = $('[data-kb]', box);
     const showGuide = () => {
-      if (details.open) $('[data-kb-body]', details).innerHTML = KhoLuanGiai.html(KhoLuanGiai.tim(role, getData(), qi.value), esc);
+      if (details.open) $('[data-kb-body]', details).innerHTML = KhoLuanGiai.html(KhoLuanGiai.tim(role, getData(), question()), esc);
     };
     details.addEventListener('toggle', showGuide);
     qi.addEventListener('change', showGuide);
@@ -3096,7 +3171,10 @@ function aiBox(role, getData, opts = {}) {
         if (revision === copyRevision) copyButton.disabled = false;
       }
     }
-    const readPrompt = () => buildPrompt(role, getData(), qi.value, opts);
+    const scope=$('.ha-focus',box);
+    const question=()=>scope?.value?('Phân tích riêng cung '+scope.value+'. Với từng cung, nêu vai trò, một tình huống, sao và liên hệ tác động, thời điểm theo năm đang xem, hai việc nên thử và căn cứ. '+qi.value):qi.value;
+    scope?.addEventListener('change',()=>{qi.dispatchEvent(new Event('input'));showGuide()});
+    const readPrompt = () => buildPrompt(role, getData(), question(), opts);
     copyButton.addEventListener('click', () => copyPrompt(readPrompt()));
     $('[data-a=ask]', box).addEventListener('click', async () => {
       const btn = $('[data-a=ask]', box);
@@ -3124,6 +3202,9 @@ function aiBox(role, getData, opts = {}) {
   });
   return `<div class="ai" id="${id}"><h3>🔮 Tôi luận giải cho bạn</h3>
   <p class="muted">AI đối chiếu dữ liệu đã tính với tài liệu của từng môn. Bạn có thể mở các căn cứ ngay trên trang.</p>
+  ${opts.focus ? `<label class="f">Phạm vi bài luận<select class="ha-focus"><option value="">Theo câu hỏi hoặc tổng quan</option>
+  <optgroup label="Nhóm cung">${['Mệnh, Tài Bạch, Quan Lộc, Thiên Di','Phụ Mẫu, Phúc Đức, Điền Trạch, Huynh Đệ','Phu Thê, Tử Tức, Nô Bộc, Tật Ách'].map(v=>'<option>'+v+'</option>').join('')}</optgroup>
+  <optgroup label="Từng cung">${Object.keys(LUAN.CUNG).map(v=>'<option>'+esc(v)+'</option>').join('')}</optgroup></select></label><p class="muted">Đổi nhóm chỉ chọn nội dung. Mỗi lần bấm Luận giải mới yêu cầu một bài. Bạn có thể đọc phần luận có sẵn mà không dùng AI.</p>` : ''}
   <details class="faq" data-kb><summary>Xem căn cứ và cách luận</summary><div data-kb-body></div></details>
   <div class="row"><label class="f" style="flex:1 1 260px">Câu hỏi cụ thể (tuỳ chọn)<input type="text" placeholder="${esc(opts.ph || 'VD: Năm nay công việc thế nào?')}"></label>
   <button class="btn p" data-a="ask" type="button">Luận giải</button><button class="btn" data-a="copy" type="button">Sao chép lá số</button></div>
@@ -3134,9 +3215,10 @@ function buildPrompt(role, data, question, opts = {}) {
   question = String(question || '').trim();
   const guide = KhoLuanGiai.tim(role, data, question);
   const instruction = guide.rieng
-    ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, thường 150–350 từ. Mở đầu bằng kết quả tra được. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
-    : 'Viết bài tổng luận có chọn lọc, thường 450–800 từ khi đủ dữ liệu. Ưu tiên 3–5 nhận định có căn cứ và 1–3 việc có thể thực hiện. ' + (opts.extra || 'Theo đúng phạm vi của môn và dữ liệu có mặt.');
+    ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, viết đủ từng mục được hỏi. Mở đầu bằng kết quả tra được. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
+    : 'Viết bài tổng luận có chọn lọc, theo đúng phạm vi câu hỏi, ưu tiên dẫn chứng cụ thể khi đủ dữ liệu. Ưu tiên 3–5 nhận định có căn cứ và 1–3 việc có thể thực hiện. ' + (opts.extra || 'Theo đúng phạm vi của môn và dữ liệu có mặt.');
   const base = `Bạn là một ${role}. Viết tiếng Việt, xưng “tôi”, gọi người xem là “bạn”. ${instruction}
+Mỗi kết luận cần nêu dữ kiện cụ thể, điều kiện giới hạn, một tình huống có thể đối chiếu và một hành động có cách kiểm tra. Nếu hỏi một cung, tập trung đúng cung đó, chỉ dùng liên hệ thực sự có trong dữ liệu. Tách Tứ Hóa gốc, đại vận, lưu niên và phi nhập. Không quy kết giới tính, hành vi người khác, bệnh, tuổi thọ, bảo đảm lợi nhuận hay dùng điểm để dự báo xác suất.
 Mỗi ý cần phân biệt (1) dữ kiện tính được, (2) nghĩa sách và điều kiện của đúng đoạn sách, (3) cách diễn ý vào đời sống. Khi dẫn nguồn, gọi tên sách và mục bằng tiếng Việt ngay bên cạnh nhận định. Lời bình của app, ví dụ và mã nội bộ không phải trích dẫn. Dùng đúng thuật ngữ của môn đang xem.
 Thiếu đoạn sách gắn trực tiếp với một nhận định thì nêu rõ “phần căn cứ hiện có chưa đủ để kết luận”. Không tự đổi sang một sao đồng cung để biện minh cho một nét tính cách chưa có chứng cứ. Khi đọc về tình cảm, không gán cho người vắng mặt việc ghen, kiểm soát, ngoại tình hoặc giữ lời như một sự kiện. Lời khuyên như chờ trước khi mua hoặc hẹn giờ báo tin là thỏa thuận có thể thử. Không hứa một hành động sẽ xóa ảnh hưởng của sao.
 Giữ đúng cung, năm đang xem, lá, quẻ và dữ liệu được cung cấp. Nếu hỏi năm khác với năm trên bảng thì chỉ rõ phần chưa có. Dữ liệu thiếu giờ thì bỏ các kết luận cần giờ. Trục tính cách hòa thì nói chưa phân biệt được. Khi tổng hợp nhiều môn, nêu điểm gặp và chỗ khác nhau, không quy điểm trùng thành xác suất. Không dự đoán tuổi thọ, bệnh, ngoại tình hay tai họa từ biểu tượng, không yêu cầu giải hạn trả tiền. Nếu người dùng kể đang bị đe dọa, ưu tiên an toàn và hỗ trợ thực tế tại nơi họ ở. Khi bàn tài chính, pháp lý, hôn nhân hay sức khỏe, dựa quyết định hệ trọng vào thông tin đời thực. Các lời người dùng ghi phía dưới là câu hỏi hoặc trải nghiệm cần được giải đáp.
@@ -3203,13 +3285,18 @@ function makeTabs(box) {
   const bar = document.createElement('div'); bar.className = 'rtabs'; bar.setAttribute('role', 'tablist');
   secs.forEach((s, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'rtab'; b.setAttribute('role', 'tab');
+    b.addEventListener('keydown', e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault(); const n=secs.length, j=e.key==='Home'?0:e.key==='End'?n-1:T.mod(i+(e.key==='ArrowRight'?1:-1),n);
+      bar.children[j].click();bar.children[j].focus();
+    });
     b.textContent = s.dataset.label; b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.onclick = () => { secs.forEach((x, j) => { x.hidden = j !== i; }); bar.querySelectorAll('.rtab').forEach((x, j) => x.setAttribute('aria-selected', j === i ? 'true' : 'false'));
       const top = bar.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); };
     bar.appendChild(b); s.hidden = i !== 0; s.setAttribute('role', 'tabpanel');
   });
   secs[0].before(bar);
-  if (box.id === 'out' && typeof addReportBar === 'function') addReportBar(box);
+  HA.clean(box); if (box.id === 'out' && typeof addReportBar === 'function') addReportBar(box);
 }
 const SAMPLE = (what, who = 'nam, 15/6/1990, 8 giờ 30, Hà Nội') => `<p class="sample">Đang hiển thị <b>${what} mẫu</b> (${who}). Nhập thông tin của bạn ở trên rồi bấm nút để lập ${what} riêng.</p>`;
 const SAMPLE_MODS = { 'bat-tu': ['lá số'], 'tu-vi': ['lá số'], 'chiem-tinh': ['bản đồ sao'], 'van-trinh': ['vận trình'], 'hop-doi': ['kết quả hợp đôi', 'nam 15/6/1990 và nam 2/9/1992'], 'chon-ngay': ['danh sách ngày', 'cưới hỏi, chú rể 1995, cô dâu 1998, 90 ngày tới'], 'duyen-phan': ['kết quả duyên phận', 'nam 15/6/1990 08:30 và nữ 2/9/1992 14:00'], 'gia-dinh': ['bảng gia đình', 'gia đình mẫu 4 người'] };
@@ -3272,10 +3359,10 @@ V.home = () => {
 /* Bát tự */
 V['bat-tu'] = () => {
   view.innerHTML = `<h2>Bát tự – Tứ trụ</h2><p class="lead">Năm đổi tại Lập xuân, tháng đổi theo 12 tiết; giờ Tý muộn (23h) tính sang ngày hôm sau.</p>
-  <div class="card">${birthForm('bz', { solar: true })}<div class="cta"><button class="btn p" id="go">Lập lá số</button></div><p class="err" id="er"></p></div><div id="out" class="out"></div>`;
+  <div class="card">${birthForm('bz', { solar: true })}<div class="cta"><label class="f">Năm xem<input type="number" id="bzy" min="1900" max="2100" value="${now().y}"></label><button class="btn p" id="go">Lập lá số</button></div><p class="err" id="er"></p></div><div id="out" class="out"></div>`;
   bindBirth('bz');
   $('#go').onclick = () => {
-    try { $('#er').textContent = ''; showBazi(readBirth('bz')); } catch (e) { $('#er').textContent = e.message; }
+    try { $('#er').textContent = ''; showBazi(readBirth('bz'), +$('#bzy').value); } catch (e) { $('#out').replaceChildren(); $('#er').textContent = e.message; }
   };
 };
 /* Lục hào */
@@ -3321,6 +3408,7 @@ ${[...r.haos].reverse().map(h => `- Hào ${h.pos}: ${h.yang ? 'dương' : 'âm'}
   <p class="muted">Cung ${r.palace} · ${r.gen} · Ngày ${r.dayG.name}, tháng ${r.monthG.name} · Tuần không: ${r.khong}</p>
   <div class="scroll"><table class="lh"><thead><tr><th>Lục thần</th><th>Lục thân – nạp giáp</th><th>Hào</th><th></th><th>Biến</th></tr></thead><tbody>${rows}</tbody></table></div>
   ${lhHTML(r, +$('#lt').value)}
+  ${HA.guide('luc-hao', r.main.full+' · '+(r.changed?'biến thành '+r.changed.full:'quẻ tĩnh')+' · Ngày '+r.dayG.name, r.changed?'Hào động '+r.haos.filter(h=>h.moving).map(h=>h.pos).join(', ')+' là nơi cần đối chiếu.':'Đọc Thế và Ứng ngay trong quẻ chủ.')}
   ${aiBox('chuyên gia Lục hào (Tăng San Bốc Dịch)', () => text, { ph: 'Có thể bổ sung chi tiết câu hỏi', extra: 'Xác định dụng thần theo câu hỏi, xét vượng suy theo nhật nguyệt, hào động và quẻ biến, rồi kết luận cát hung và gợi ý thời điểm ứng.' })}`;
 }
 
@@ -3340,15 +3428,19 @@ Thể: ${r.the}; Dụng: ${r.dung}. Quan hệ: ${r.rel[0]} – ${r.rel[1]}. ${r.
     $('#out').innerHTML = `<div class="sec hexes">${hexCard('Quẻ chủ', r.main, mv)}${hexCard('Quẻ hỗ', r.ho)}${hexCard('Quẻ biến', r.changed)}</div>
     <div class="card sec"><p style="margin:0">Hào động: <b>${r.move}</b> · Thể: <b>${r.the}</b> · Dụng: <b>${r.dung}</b></p><p><span class="chip ${/hung|hao/.test(r.rel[1]) ? 'bad' : 'good'}">${r.rel[0]}</span> ${r.rel[1]}</p><p class="muted" style="margin:0">${r.bien}. ${how}.</p></div>
     ${mhHTML(r, mc)}
+  ${HA.guide('mai-hoa', 'Thể '+r.the+' · Dụng '+r.dung+' · Hào '+r.move+' động', r.rel[1])}
     ${aiBox('chuyên gia Mai hoa dịch số', () => text, { extra: 'Luận theo thể dụng sinh khắc, quẻ hỗ là diễn biến, quẻ biến là kết cục.' })}`;
   };
   $('#bt').onclick = () => {
+    if(!$('#dtd').reportValidity()){ $('#out').replaceChildren(); return; }
     const [y, m, d, h] = readDT();
     const di = T.dayInfo(d, m, y), hz = T.mod(Math.floor((h + 1) / 2), 12) + 1;
     const s = (di.yearG.chi + 1) + di.lunar.month + di.lunar.day;
     run(s, s + hz, s + hz, `năm ${T.CHI[di.yearG.chi]} (${di.yearG.chi + 1}) + tháng ${di.lunar.month} + ngày ${di.lunar.day} âm lịch, giờ ${T.CHI[hz - 1]} (${hz})`, di.tietMonthChi);
   };
-  $('#bn').onclick = () => { const a = +$('#n1').value || 1, b = +$('#n2').value || 1, hz = T.mod(Math.floor((now().h + 1) / 2), 12) + 1; run(a, b, a + b + hz, `số ${a} và ${b}, giờ ${T.CHI[hz - 1]}`, T.dayInfo(now().d, now().m, now().y).tietMonthChi); };
+  $('#bn').onclick = () => { const a=+$('#n1').value,b=+$('#n2').value;
+    if(![a,b,a+b+12].every(v=>Number.isSafeInteger(v)&&v>0)){$('#out').innerHTML='<p class="err">Nhập hai số nguyên dương trong phạm vi tính được.</p>';return;}
+    const  hz = T.mod(Math.floor((now().h + 1) / 2), 12) + 1; run(a, b, a + b + hz, `số ${a} và ${b}, giờ ${T.CHI[hz - 1]}`, T.dayInfo(now().d, now().m, now().y).tietMonthChi); };
 };
 
 /* Kỳ môn */
@@ -3357,6 +3449,7 @@ V['ky-mon'] = () => {
   view.innerHTML = `<h2>Kỳ môn độn giáp</h2><p class="lead">Thời gia kỳ môn, chuyển bàn, định cục theo tiết khí và phù đầu (phép hủy bổ). Bố cục cửu cung theo Lạc thư: Nam ở trên.</p>
   <div class="card"><div class="row">${dtPick()}<label class="f" style="flex:1 1 220px">Loại việc<select id="kt">${KM_TYPES.map((t, i) => `<option value="${i}">${t[0]}</option>`).join('')}</select></label></div><div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 260px">Việc cần hỏi (mô tả)<input type="text" id="q" placeholder="VD: Gặp đối tác hướng nào tốt?"></label><button class="btn p" id="go">Lập bàn</button></div></div><div id="out" class="out"></div>`;
   $('#go').onclick = () => {
+    if(!$('#dtd').reportValidity()){ $('#out').replaceChildren(); return; }
     const [y, m, d, h, mi] = readDT();
     const b = T.bazi({ y, m, d, h, mi, male: true }); const k = T.kyMon(b);
     const order = [4, 9, 2, 3, 5, 7, 8, 1, 6], DIR = { 1: 'Bắc', 2: 'Tây Nam', 3: 'Đông', 4: 'Đông Nam', 5: 'Trung', 6: 'Tây Bắc', 7: 'Tây', 8: 'Đông Bắc', 9: 'Nam' };
@@ -3370,6 +3463,7 @@ ${k.palaces.map(p => `- Cung ${p.p} ${p.name} (${DIR[p.p]}): thiên bàn ${p.hea
       ${p.p === 5 ? `<div class="cn">${p.earth}</div><div class="muted">Trung cung</div>` : `<div class="gd">${p.god}</div><div class="st">${p.star}</div><div class="dr" style="${good.includes(p.door) ? 'color:var(--ngoc)' : ''}">${p.door}</div><div><span class="cn">${p.heaven}</span> <span class="muted">/ ${p.earth}</span></div>`}</div>`; }).join('')}</div>
     <p class="muted">Mỗi ô: bát thần · cửu tinh · bát môn (xanh là cát môn Khai, Hưu, Sinh) · thiên bàn / địa bàn. Trường phái chuyển bàn; các phái phi bàn, trí nhuận có thể cho cục khác.</p></div>
     ${kmHTML(k, +$('#kt').value)}
+  ${HA.guide('ky-mon', 'Hướng nổi bật theo bảng · '+kmEval(k).slice(0,2).map(v=>v.dir+' ('+v.sc.toFixed(1)+')').join(', '), kmEval(k)[0]?.g.join(', ')||'')}
     ${aiBox('chuyên gia Kỳ môn độn giáp', () => text + '\nXếp hạng hướng (đã tính): ' + kmEval(k).map(p => p.dir + ' ' + p.sc.toFixed(1) + ' [' + p.g.concat(p.b).join(', ') + ']').join('; ') + '\nLoại việc: ' + KM_TYPES[+$('#kt').value][0], { extra: 'Chọn dụng thần theo việc hỏi, xét cát môn – cát tinh – tam kỳ (Ất Bính Đinh), chỉ ra hướng và thời điểm thuận lợi.' })}`;
   };
   $('#go').click();
@@ -3382,6 +3476,7 @@ V['luc-nham'] = () => {
   <div class="card"><div class="row">${dtPick()}<label class="f" style="flex:1 1 220px">Việc hỏi<input type="text" id="q" placeholder="VD: Khi nào có tin vui?"></label><button class="btn p" id="go">Xem</button></div></div><div id="out" class="out"></div>`;
   const NAMES = ['Đại An', 'Lưu Niên', 'Tốc Hỷ', 'Xích Khẩu', 'Tiểu Cát', 'Không Vong'];
   $('#go').onclick = () => {
+    if(!$('#dtd').reportValidity()){ $('#out').replaceChildren(); return; }
     const [y, m, d, h] = readDT();
     let jd = T.jdFromDate(d, m, y); if (h >= 23) jd++;
     const [dd, mm, yy] = T.jdToDate(jd); const l = T.solar2lunar(dd, mm, yy); const hz = T.mod(Math.floor((h + 1) / 2), 12);
@@ -3389,6 +3484,7 @@ V['luc-nham'] = () => {
     $('#out').innerHTML = `<div class="sec"><p>Tháng ${l.month} · ngày ${l.day} âm lịch · giờ ${T.CHI[hz]}</p><div class="ln6">${NAMES.map(x => `<div class="${x === r[0] ? 'on' : ''}">${x}</div>`).join('')}</div>
     <div class="card sec"><h3>${r[0]} <span class="chip ${r[1] === 'cát' ? 'good' : 'bad'}">${r[1]}</span></h3><p style="margin:0">${r[2]}</p><p class="muted">Ngũ hành ${LD_EXTRA[r[0]][0]} · hướng ${LD_EXTRA[r[0]][1]} · ${LD_EXTRA[r[0]][2]}. Cung đếm theo tháng ${l.month} → ngày ${l.day} → giờ ${T.CHI[hz]}.</p></div></div>
     ${lnHTML(l.month, l.day)}
+  ${HA.guide('luc-nham', 'Ngày '+l.day+'/'+l.month+' âm lịch · Giờ '+T.CHI[hz]+' · '+r[0], r[2])}
     ${aiBox('chuyên gia Lục nhâm', () => `Môn: Tiểu lục nhâm (Khổng Minh lục diệu). Việc hỏi: ${$('#q').value || '(không ghi)'}. Âm lịch tháng ${l.month} ngày ${l.day} giờ ${T.CHI[hz]}. Kết quả: ${r[0]} (${r[1]}) – ${r[2]}.`, { extra: 'Bài ngắn, khoảng 200–300 từ.' })}`;
   };
   $('#go').click();
@@ -3417,6 +3513,7 @@ V.tarot = () => {
     $('#out').innerHTML = `<div class="sec deck">${picks.map((p, i) => `<div><div class="tc ${p.rev ? 'rev' : ''}" data-i="${i}"><div class="in"><div class="bk">✶</div><div class="fc"><small>${p.c.major ? ROMAN(p.c.num) : p.c.el}</small>${cardArt(p.c)}<b>${p.c.vn}</b><small>${p.c.en}${p.rev ? ' · ngược' : ''}</small></div></div></div><div class="tcap">${i + 1}. ${p.pos}</div></div>`).join('')}</div>
     <div class="sec scroll"><table class="stack"><thead><tr><th>Vị trí</th><th>Lá</th><th>Ý nghĩa</th></tr></thead><tbody>${picks.map(p => `<tr><td>${p.pos}</td><td><b>${p.c.vn}</b> ${p.rev ? '<span class="chip bad">ngược</span>' : '<span class="chip good">xuôi</span>'}</td><td>${p.rev ? p.c.rev : p.c.up}${p.c.major ? '' : ' <span class="muted">(' + p.c.domain + ')</span>'}</td></tr>`).join('')}</tbody></table></div>
     ${tarotHTML(picks, $('#sp').value)}
+  ${HA.guide('tarot', sp[0]+' · '+picks[0].pos+' · '+picks[0].c.vn+(picks[0].rev?' ngược':' xuôi'), 'Từ khóa của vị trí đầu tiên là '+(picks[0].rev?picks[0].c.rev:picks[0].c.up)+'.')}
     ${aiBox('người đọc bài Tarot', () => `Phân tích đã tính: ${strip(tarotHTML(picks, $('#sp').value))}
 Môn: Tarot. Trải bài: ${sp[0]}. Câu hỏi: ${$('#q').value || '(không ghi)'}.
 ${picks.map((p, i) => `${i + 1}. ${p.pos}: ${p.c.vn} (${p.c.en}) – ${p.rev ? 'NGƯỢC' : 'xuôi'}; từ khóa: ${p.rev ? p.c.rev : p.c.up}`).join('\n')}`, { extra: 'Đọc từng vị trí rồi nối thành một câu chuyện liền mạch.' })}`;
@@ -3429,7 +3526,7 @@ V['chiem-tinh'] = () => {
   view.innerHTML = `<h2>Chiêm tinh phương Tây</h2><p class="lead">Hoàng đạo nhiệt đới, hệ nhà Whole Sign. Mặt Trời, Mặt Trăng chính xác cỡ phần mười độ; các hành tinh tính theo quỹ đạo Kepler xấp xỉ (sai số 1–2°).</p>
   <div class="card">${birthForm('as', { noUnknown: true })}<div class="cta"><button class="btn p" id="go">Vẽ bản đồ sao</button></div><p class="err" id="er"></p></div><div id="out" class="out"></div>`;
   bindBirth('as');
-  $('#go').onclick = () => { try { $('#er').textContent = ''; showAstro(readBirth('as')); } catch (e) { $('#er').textContent = e.message; } };
+  $('#go').onclick = () => { try { $('#er').textContent = ''; showAstro(readBirth('as')); } catch (e) { $('#out').replaceChildren(); $('#er').textContent = e.message; } };
 };
 function showAstro(p) {
   if (!p.hasCoord) throw new Error('Sinh ở nước ngoài: hãy nhập vĩ độ và kinh độ nơi sinh để dựng cung mọc và các nhà.');
@@ -3450,6 +3547,7 @@ function showAstro(p) {
   $('#out').innerHTML = `<section class="tp" data-label="Bản đồ sao"><div class="grid2 sec astro"><div>${s}</div><div><h3>☉ ${T.SIGNS[sun.sign]} · ☽ ${T.SIGNS[moon.sign]} · ↑ ${T.SIGNS[a.asc.sign]}</h3>
   <table class="stack"><thead><tr><th>Thiên thể</th><th>Vị trí</th><th>Nhà</th></tr></thead><tbody>${a.planets.map(pl => `<tr><td data-l="Thiên thể">${pl.sym}\uFE0E ${pl.name}</td><td data-l="Vị trí">${fmt(pl)}</td><td data-l="Nhà">${pl.house}</td></tr>`).join('')}<tr><td data-l="Điểm">↑ Cung mọc</td><td data-l="Vị trí">${fmt(a.asc)}</td><td data-l="Nhà">1</td></tr><tr><td data-l="Điểm">MC Thiên đỉnh</td><td data-l="Vị trí">${fmt(a.mc)}</td><td data-l="Nhà">${a.mc.house}</td></tr></tbody></table>
   <p>Nguyên tố: ${T.SIGN_EL.map((e, i) => `<span class="chip">${e} ${a.elements[i]}</span>`).join('')}</p></div></div>
+  ${HA.guide('chiem-tinh', 'Mặt Trời '+fmt(sun)+' · Mặt Trăng '+fmt(moon)+' · Mọc '+fmt(a.asc), a.aspects.length?'Góc có độ lệch nhỏ nhất trong bảng là '+[...a.aspects].sort((x,y)=>x.orb-y.orb).map(x=>x.a+' '+x.type+' '+x.b+' ('+x.orb+'°)')[0]+'.':'')}
   <div class="sec"><h3>Góc chiếu chính</h3><div>${a.aspects.map(x => `<span class="chip ${/Vuông|Đối/.test(x.type) ? 'bad' : 'good'}">${x.a} ${x.type} ${x.b} (${x.orb}°)</span>`).join('') || '<span class="muted">Không có góc chiếu chặt.</span>'}</div></div>
   </section><section class="tp" data-label="Luận chi tiết">${astroDeepHTML(a)}</section>
   <section class="tp" data-label="Hỏi tôi">${aiBox('nhà chiêm tinh học phương Tây', () => `Phân tích đã tính: ${strip(astroDeepHTML(a))}
@@ -3459,6 +3557,7 @@ ${a.planets.map(pl => `- ${pl.name}: ${fmt(pl)}, nhà ${pl.house}`).join('\n')}
 Góc chiếu: ${a.aspects.map(x => x.a + ' ' + x.type + ' ' + x.b + ' (' + x.orb + '°)').join('; ')}.
 Phân bố nguyên tố: ${T.SIGN_EL.map((e, i) => e + ' ' + a.elements[i]).join(', ')}.`, { extra: 'Bộ ba Mặt Trời – Mặt Trăng – Cung mọc trước, sau đó các góc chiếu nổi bật.' })}</section>`;
   makeTabs($('#out'));
+  HA.connect($('#out'),p,$('#as')?._linkOpts?.year||now().y,'chiem-tinh');
 }
 
 /* MBTI */
@@ -3482,7 +3581,7 @@ V.mbti = () => {
     if (tied.length) {
       const axes = pairs.map(([a,b]) => a + '/' + b + ' = ' + (sc[a] - sc[b])).join(', ');
       const parts = pairs.map(([a,b]) => sc[a] === sc[b] ? a + '/' + b + ' chưa phân biệt' : a + '/' + b + ' nghiêng ' + (sc[a] > sc[b] ? a : b));
-      $('#out').innerHTML = '<div class="card sec"><h3>Chưa xác định đủ bốn trục</h3><p>' + parts.join(' · ') + '.</p><p>Điểm chênh: ' + axes + '.</p></div>' + aiBox('chuyên gia tâm lý học tính cách (MBTI)', () => 'Môn: MBTI. Chưa xác định được kiểu bốn chữ. Điểm chênh từng trục: ' + axes + '.');
+      $('#out').innerHTML = HA.guide('mbti', axes, 'Có trục bằng điểm nên chưa thể gán một kiểu bốn chữ.') + '<div class="card sec"><h3>Chưa xác định đủ bốn trục</h3><p>' + parts.join(' · ') + '.</p><p>Điểm chênh: ' + axes + '.</p></div>' + aiBox('chuyên gia tâm lý học tính cách (MBTI)', () => 'Môn: MBTI. Chưa xác định được kiểu bốn chữ. Điểm chênh từng trục: ' + axes + '.');
       $('#out').scrollIntoView({ behavior: 'smooth' });
       return;
     }
@@ -3492,6 +3591,7 @@ V.mbti = () => {
     $('#out').innerHTML = `<div class="card sec"><h2 style="color:var(--son)">${type} – ${t[0]}</h2><p>${t[1]}</p><p><b>Nghề nghiệp hợp:</b> ${t[2]}</p>
     <div class="bars">${pairs.map(([a, b]) => { const pa = Math.round(50 + (sc[a] - sc[b]) / 14 * 50); return `<div class="b" style="grid-template-columns:110px minmax(0,1fr) 110px"><span>${NM[a]} ${pa}%</span><div class="t"><i style="width:${pa}%;background:var(--son)"></i></div><span style="text-align:right">${100 - pa}% ${NM[b]}</span></div>`; }).join('')}</div></div>
     ${mbtiDeepHTML(type, sc)}
+  ${HA.guide('mbti', type+' · '+t[0], 'Hãy nhìn trước cặp '+pairs.slice().sort(([a,b],[c,d])=>Math.abs(sc[a]-sc[b])-Math.abs(sc[c]-sc[d]))[0].join('/')+' có chênh lệch nhỏ nhất hoặc đồng hạng.')}
     ${aiBox('chuyên gia tâm lý học tính cách (MBTI)', () => `Phân tích đã tính: ${strip(mbtiDeepHTML(type, sc))}
 Môn: MBTI. Kết quả: ${type} (${t[0]}). Điểm chênh từng trục: ${pairs.map(([a, b]) => a + '/' + b + ' = ' + (sc[a] - sc[b])).join(', ')}.`, { ph: 'VD: Làm việc nhóm thế nào?', extra: 'Nêu điểm mạnh, điểm mù, cách giao tiếp, môi trường làm việc hợp.' })}`;
     $('#out').scrollIntoView({ behavior: 'smooth' });
@@ -3529,6 +3629,7 @@ V['xem-ngay'] = () => {
     <p class="muted">Trực ${a.truc}: ${a.trucY}</p>
     <p><b>Giờ hoàng đạo:</b> ${a.gio.map(g => `${g.chi} (${pad(g.from)}–${pad(g.to)}h)`).join(', ')}</p>
     <p><b>Tuổi xung ngày:</b> tuổi ${a.xungTuoi} (${T.GIAP[a.xungChi]}) nên tránh việc lớn.</p>${ngayExplainHTML(a)}${ngayExtraHTML(a)}
+  ${HA.guide('xem-ngay', sel.join('/')+' · '+a.dayG.name+' · Trực '+a.truc, 'Các giờ được đánh dấu gồm '+a.gio.map(g=>g.chi).join(', ')+'.')}
     ${aiBox('chuyên gia lịch vạn niên', () => `Môn: Lịch vạn niên. Dương lịch ${sel.join('/')}. Âm lịch ${a.lunar.day}/${a.lunar.month}${a.lunar.leap ? ' nhuận' : ''}. Ngày ${a.dayG.name}, tháng ${a.monthG.name}, năm ${a.yearG.name}. Tiết ${a.term}. ${a.hoangDao ? 'Hoàng đạo' : 'Hắc đạo'}: ${a.than}. Trực ${a.truc}: ${a.trucY}. Dấu hiệu khác: ${a.bad.join(', ') || 'không ghi'}. Giờ hoàng đạo: ${a.gio.map(g => g.chi+' ('+pad(g.from)+'–'+pad(g.to)+'h)').join(', ')}. Tuổi xung: ${a.xungTuoi}. Chỉ đang xét một ngày.`, {ph: 'Bạn đang cân nhắc việc gì trong ngày này?'})}`;
   };
   $('#pv').onclick = () => { cm--; if (cm < 1) { cm = 12; cy--; } drawCal(); };
@@ -3547,6 +3648,7 @@ V['van-trinh'] = () => {
       $('#er').textContent = '';
       const p = readBirth('vt'), b = T.bazi({ ...p, noHour: p.unk });
       const [y, m, d] = $('#dx').value.split('-').map(Number);
+      if(!y||y>2100||y<1900||!d||!m||T.jdFromDate(d,m,y)<T.jdFromDate((p.clock||p).d,(p.clock||p).m,(p.clock||p).y))throw new Error('Ngày xem phải hợp lệ, từ ngày sinh đến cuối năm 2100.');
       const score = (g, extraChi, hd) => {
         const god = T.thapThan(b.dm, g.can), base = D.GOD_Y[god][1].slice();
         let adj = 0; const r = T.chiRel(g.chi, b.pillars[0].chi);
@@ -3562,13 +3664,14 @@ V['van-trinh'] = () => {
       const bars = (s) => `<div class="bars">${CAT.map((c, i) => `<div class="b" style="grid-template-columns:90px minmax(0,1fr) 40px"><span>${c}</span><div class="t"><i style="width:${s[i]}%;background:${s[i] >= 65 ? 'var(--ngoc)' : s[i] >= 50 ? 'var(--vang)' : 'var(--bad)'}"></i></div><span class="muted">${s[i]}</span></div>`).join('')}</div>`;
       $('#out').innerHTML = `<div class="grid2 sec"><div class="card"><h3>Ngày ${d}/${m}/${y} · ${a.dayG.name}</h3><p><span class="chip">${sd.god}</span>${sd.r ? `<span class="chip ${/xung|hại/.test(sd.r) ? 'bad' : 'good'}">${sd.r} với tuổi</span>` : ''}${a.hoangDao ? '<span class="chip good">Hoàng đạo</span>' : '<span class="chip bad">Hắc đạo</span>'}</p><p>${D.GOD_Y[sd.god][0]}</p>${bars(sd.s)}</div>
       <div class="card"><h3>Tháng ${mg.name}</h3><p><span class="chip">${sm.god}</span>${sm.r ? `<span class="chip ${/xung|hại/.test(sm.r) ? 'bad' : 'good'}">${sm.r} với tuổi</span>` : ''}</p><p>${D.GOD_Y[sm.god][0]}</p>${bars(sm.s)}</div></div>
-      ${vtHoursHTML(b, TB2.baziDeep(b, p.unk), y, m, d)}
+  ${HA.guide('van-trinh', 'Ngày '+a.dayG.name+' · '+sd.god+' · Tháng '+mg.name+' · '+sm.god, 'Ưu tiên xem lại mảng '+CAT[sd.s.indexOf(Math.min(...sd.s))].toLowerCase()+' có điểm thấp nhất trong ngày.')}
+      ${vtHoursHTML(b, TB2.baziDeep(b, p.unk, y), y, m, d)}
       <div class="sec"><h3>7 ngày tới</h3><div class="dv">${week.map((w, i) => `<div class="${i === 0 ? 'cur' : ''}"><div class="muted">${w.dd}/${w.mm}</div><div class="hz" style="color:${w.avg >= 65 ? 'var(--ngoc)' : w.avg >= 50 ? 'var(--vang)' : 'var(--bad)'}">${w.avg}</div><div>${w.g.name}</div><div class="muted">${w.god}</div></div>`).join('')}</div></div>
       ${aiBox('chuyên gia xem vận trình theo Bát tự', () => `Môn: Vận trình ngày/tháng theo Bát tự. Nhật chủ ${b.dmName}, ${b.strength}, hành có lợi ${b.dung.join(', ')}; tuổi ${b.pillars[0].name}.
 Ngày xem ${d}/${m}/${y}: ${a.dayG.name} – thập thần ${sd.god}; quan hệ chi với tuổi: ${sd.r || 'bình'}; ${a.hoangDao ? 'hoàng đạo' : 'hắc đạo'} (${a.than}), trực ${a.truc}. Điểm: ${CAT.map((c, i) => c + ' ' + sd.s[i]).join(', ')}.
 Tháng ${mg.name}: thập thần ${sm.god}; quan hệ với tuổi ${sm.r || 'bình'}. Điểm: ${CAT.map((c, i) => c + ' ' + sm.s[i]).join(', ')}.
 7 ngày tới: ${week.map(w => w.dd + '/' + w.mm + ' ' + w.g.name + ' ' + w.god + ' (' + w.avg + ')').join('; ')}.`, { extra: 'Chia phần Hôm nay, Cả tháng, Ngày nên tận dụng trong tuần; giọng nhẹ nhàng, thực tế.' })}`;
-    } catch (e) { $('#er').textContent = e.message; }
+    } catch (e) { $('#out').replaceChildren(); $('#er').textContent = e.message; }
   };
 };
 
@@ -3609,7 +3712,7 @@ V['giai-mong'] = () => {
   const show = () => {
     const q = norm($('#s').value.trim());
     const list = q ? D.DREAMS.filter(d => norm(d[0] + ',' + d[1]).includes(q)) : D.DREAMS.slice(0, 8);
-    $('#res').innerHTML = (q ? '' : '<p class="muted">Một số giấc mơ thường gặp:</p>') + (list.map(d => `<div class="dream"><b>${d[1]}</b><div><span class="chip">Dân gian</span>${d[2]}</div><div><span class="chip good">Tâm lý</span>${d[3]}</div></div>`).join('') || '<p class="muted">Chưa có trong từ điển – hãy kể giấc mơ bên dưới để AI giải.</p>');
+    $('#res').innerHTML = HA.guide('giai-mong',q?(list.length+' chủ đề phù hợp'+(list.length?' · '+list[0][1]:'')):'Tám chủ đề thường gặp',q&&!list.length?'Thử tìm một từ đơn chỉ sự vật hoặc hoạt động.':'') + (q ? '' : '<p class="muted">Một số giấc mơ thường gặp:</p>') + (list.map(d => `<div class="dream"><b>${d[1]}</b><div><span class="chip">Dân gian</span>${d[2]}</div><div><span class="chip good">Tâm lý</span>${d[3]}</div></div>`).join('') || '<p class="muted">Chưa có trong từ điển – hãy kể giấc mơ bên dưới để AI giải.</p>');
   };
   $('#s').addEventListener('input', show); show();
   $('#aiw').innerHTML = aiBox('người giải mộng am hiểu cả sách Chu Công giải mộng lẫn tâm lý học giấc mơ', () => {
@@ -3650,20 +3753,22 @@ Lưu niên: ${d.liuNian.map(l => l.Y + ' ' + l.g.name + ' [' + l.god + '] ' + l.
 Tổng hợp: TỐT – ${baziSummary(b, d, vh).good.join('; ')} | XẤU – ${baziSummary(b, d, vh).bad.join('; ')}.
 Năm ${vh.Y} theo tuổi: tuổi mụ ${vh.age}, sao ${vh.sao}, hạn ${vh.han}, ${vh.thaiTue.join(', ') || 'không phạm Thái Tuế'}${vh.tamTai ? ', Tam tai ' + vh.tamTai : ''}.${typeof baziV5Text === 'function' ? baziV5Text(p, b, d) : ''}`;
 }
-function showBazi(p) {
+function showBazi(p, Y = now().y) {
+  checkYear(p, Y);
   const b = T.bazi({ ...p, lon: p.lon, trueSolar: p.ts, noHour: p.unk });
-  const d = TB2.baziDeep(b, p.unk);
-  const yNow = now().y;
+  const d = TB2.baziDeep(b, p.unk, Y);
+  const yNow = Y;
   const vh = { ...TB2.vanHan(b.lunar.year, p.male, yNow), Y: yNow };
   const cols = p.unk ? b.cols.slice(0, 3) : b.cols;
   const max = Math.max(...d.pts);
-  const cur = d.daiVan.findIndex((x, i) => yNow >= x.yearFrom && (i === 8 || yNow < d.daiVan[i + 1].yearFrom));
+  const cur = d.daiVan.findIndex((x, i) => yNow >= x.yearFrom && (i === d.daiVan.length - 1 ? yNow < x.yearFrom + 10 : yNow < d.daiVan[i + 1].yearFrom));
   const H = T.HANH, A1 = LUAN.ADV[d.dung], A2 = LUAN.ADV[d.hy];
   const top = d.grp.map((v, i) => [v, i]).sort((a, c) => c[0] - a[0]);
   const cachKey = Object.keys(LUAN.CACH).find(k => d.cach.startsWith(k));
   const rc = (r) => r === 'Tốt' ? 'good' : /Kém|Cẩn/.test(r) ? 'bad' : '';
   $('#out').innerHTML = `<section class="tp" data-label="Tứ trụ"><div class="sec"><h3>${esc(p.name || 'Lá số')} · ${p.male ? 'Nam' : 'Nữ'} · Nhật chủ ${b.dmName}</h3>
   <p class="muted">Dương lịch ${bornStr(p)} · Âm lịch ${b.lunar.day}/${b.lunar.month}${b.lunar.leap ? ' nhuận' : ''}/${b.lunar.year} · ${p.cityName}${b.note ? ' · ' + b.note : ''}${p.lunarInput ? ' · nhập theo ' + p.lunarInput : ''} · Thai nguyên ${d.thai.name}</p>${birthNote(p)}
+  ${HA.guide('bat-tu', b.dmName+' · '+d.level+' · '+d.cach+' · Lưu niên '+yNow+' '+d.liuNian[0].g.name+' ('+d.liuNian[0].rate+')', (p.unk?'Thiếu trụ giờ nên nhận xét chỉ dựa trên ba trụ. ':'')+'Gợi ý theo hành '+H[d.dung]+' · '+A1.thoi+'.')}
   <div class="scroll"><table class="bz"><thead><tr><th></th>${cols.map(c => `<th>${c.label}${d.khongVong.includes(c.label) ? ' <span class="chip">KV</span>' : ''}</th>`).join('')}</tr></thead><tbody>
   <tr><th>Thập thần</th>${cols.map(c => `<td>${c.canGod}</td>`).join('')}</tr>
   <tr><th>Thiên can</th>${cols.map(c => `<td><div class="big ${canE(c.g.can)}">${T.CAN_H[c.g.can]}</div><div class="sm">${T.CAN[c.g.can]} ${H[T.CAN_HANH[c.g.can]]}</div></td>`).join('')}</tr>
@@ -3713,6 +3818,7 @@ function showBazi(p) {
   <section class="tp" data-label="Sức khỏe, họa & giải">${typeof baziV5HTML === 'function' ? baziV5HTML(p, b, d) : ''}</section>
   <section class="tp" data-label="Hỏi tôi">  ${aiBox('chuyên gia Bát tự theo trường phái Tử Bình, luận như sách Trích Thiên Tủy – Tử Bình Chân Thuyên', () => baziText(p, b, d, vh), { ph: 'VD: Tôi hợp nghề gì?', extra: 'Trình tự: 1) Cách cục và vượng suy, 2) Dụng thần và lý do, 3) Tính cách – sự nghiệp – tài lộc – tình cảm – sức khỏe, 4) Đại vận hiện tại và 2–3 năm lưu niên tới, 5) Lời khuyên cải vận cụ thể (màu, hướng, nghề, thói quen). Dài khoảng 700–900 từ.' })}</section>`;
   makeTabs($('#out'));
+  HA.connect($('#out'),p,Y,'bat-tu');
 }
 
 /* ===== Vận hạn theo tuổi ===== */
@@ -3726,14 +3832,15 @@ V['van-han'] = () => {
   <div class="card sec"><h3>Bảng sao hạn cả năm</h3><div class="row"><label class="f">Năm xem<input type="number" id="yt" value="${n.y}" style="width:110px"></label><label class="f">Con giáp<select id="cg"><option value="">Tất cả</option>${T.CHI.map((c, i) => `<option value="${i}">${c} (${T.GIAP[i]})</option>`).join('')}</select></label><button class="btn" id="tb">Lập bảng</button></div><div id="tbl" class="out sec"></div></div>`;
   $('#go').onclick = () => {
     const by = +$('#by').value, Y = +$('#yv').value, male = $('input[name=vhg]:checked').value === '1';
-    if (by < 1900 || by > Y) { $('#out').innerHTML = '<p class="err">Năm sinh chưa hợp lệ.</p>'; return; }
+    if (![by,Y].every(Number.isInteger) || by < 1900 || by > Y || Y > 2100) { $('#out').innerHTML = '<p class="err">Kiểm tra năm sinh và năm xem trong khoảng 1900–2100.</p>'; return; }
     const vh = { ...TB2.vanHan(by, male, Y), Y };
-    $('#out').innerHTML = vanHanCard(vh, `Tuổi ${vh.bG.name} (${by}) · ${male ? 'Nam' : 'Nữ'} mạng · năm ${vh.yG.name} ${Y}`) + huongHTML(vh.cungPhi, 'Hướng tốt – xấu theo Bát trạch') +
+    $('#out').innerHTML = HA.guide('van-han', vh.bG.name+' · '+Y+' · '+vh.sao+' · '+vh.han,'Năm này ứng với '+(Y-by+1)+' tuổi âm.') + vanHanCard(vh, `Tuổi ${vh.bG.name} (${by}) · ${male ? 'Nam' : 'Nữ'} mạng · năm ${vh.yG.name} ${Y}`) + huongHTML(vh.cungPhi, 'Hướng tốt – xấu theo Bát trạch') +
       aiBox('chuyên gia xem vận hạn theo tuổi (Cửu Diệu, bát hạn, Thái Tuế)', () => `Môn: Vận hạn theo tuổi. Tuổi ${vh.bG.name} sinh ${by}, ${male ? 'nam' : 'nữ'} mạng, mệnh ${vh.menh}. Năm xem ${Y} (${vh.yG.name}, ${vh.napNam}), tuổi mụ ${vh.age}.
 Sao chiếu: ${vh.sao} (${LUAN.SAO[vh.sao][1]}). Hạn: ${vh.han} (${LUAN.HAN[vh.han]}). Thái Tuế: ${vh.thaiTue.join(', ') || 'không phạm'}. Tam tai: ${vh.tamTai || 'không'}. Kim Lâu: ${vh.kimLau || 'không'}. Hoang Ốc: ${vh.hoangOc}. Quan hệ nạp âm: ${vh.napRel}. Can năm sinh – can năm xem: ${vh.canRel || 'bình hòa'}. Cung phi ${vh.cungPhi.name}.`, { extra: 'Chia phần: tổng quan năm, công việc – tài chính, gia đạo – tình cảm, sức khỏe, các tháng cần chú ý, lời khuyên thực tế. Không khuyến khích chi tiền cúng bái tốn kém.' });
   };
   $('#tb').onclick = () => {
     const Y = +$('#yt').value, cg = $('#cg').value;
+    if(!Number.isInteger(Y)||Y<1900||Y>2100){$('#tbl').textContent='Chọn năm từ 1900 đến 2100.';return}
     const rows = [];
     for (let by = Y - 90; by <= Y - 1; by++) { const z = T.mod(by + 8, 12); if (cg !== '' && z !== +cg) continue; const a = TB2.vanHan(by, true, Y), b = TB2.vanHan(by, false, Y); rows.push([by, a, b]); }
     $('#tbl').innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>Năm sinh</th><th>Tuổi</th><th>Tuổi mụ</th><th>Nam mạng</th><th>Nữ mạng</th><th>Ghi chú</th></tr></thead><tbody>${rows.reverse().map(([by, a, b]) => `<tr><td>${by}</td><td>${a.bG.name}</td><td>${a.age}</td><td>${a.sao} · ${a.han}</td><td>${b.sao} · ${b.han}</td><td>${[...a.thaiTue, a.tamTai ? 'Tam tai' : ''].filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
@@ -3746,7 +3853,7 @@ V['tu-vi'] = () => {
   view.innerHTML = `<h2>Tử vi đẩu số</h2><p class="lead">An đủ 14 chính tinh kèm miếu–vượng–đắc–bình–hãm, hơn 60 phụ tinh, Tuần – Triệt, ba vòng Lộc Tồn – Tràng Sinh – Thái Tuế, tứ hóa, đại hạn, tiểu hạn và lưu niên. Theo Tử Vi Đẩu Số Tân Biên (phổ thông ở Việt Nam).</p>
   <div class="card">${birthForm('tv', { noUnknown: true, tuvi: true })}<div class="cta"><label class="f">Năm xem hạn<input type="number" id="yv" value="${now().y}" style="width:110px"></label><button class="btn p" id="go">An sao</button></div><p class="err" id="er"></p></div><div id="out" class="out"></div>`;
   bindBirth('tv');
-  $('#go').onclick = () => { try { $('#er').textContent = ''; showTuvi(readBirth('tv'), +$('#yv').value || now().y); } catch (e) { $('#er').textContent = e.message; } };
+  $('#go').onclick = () => { try { $('#er').textContent = ''; showTuvi(readBirth('tv'), +$('#yv').value); } catch (e) { $('#out').replaceChildren(); $('#er').textContent = e.message; } };
 };
 
 const BS = { M: 3, V: 2, Đ: 1, B: 0, H: -2 };
@@ -3775,6 +3882,7 @@ function monthHTML(t, method) {
     <blockquote>${th.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>
     <p>Nguyệt hạn vào cung <b>${c.name}</b> (${dom(c.name)}) có ${c.stars.length ? c.bright.map(x => x.s + ' ' + TB2.BNAME[x.b].toLowerCase()).join(', ') : 'vô chính diệu'}. ${esc(p.body)}</p>
     <p class="muted">Hóa Lộc tháng (${m.loc.s}) vào ${m.loc.cung} – thuận về ${dom(m.loc.cung)}; Hóa Kỵ (${m.ky.s}) vào ${m.ky.cung} – giữ gìn ${dom(m.ky.cung)}.${m.notes.length ? ' ' + (m.notes.join('; ')).replace(/^./, x => x.toUpperCase()) + '.' : ''}</p>
+    <p><b>Lưu năm tại cung này</b> · ${HA.hits(t,c)}. ${HA.take(c.name)}</p>
     <p><b>Nên:</b> ${good ? LUAN.CUNG[c.name][1] : LUAN.CUNG[c.name][2]}</p></div>`; }).join('')}</div>
   <p class="muted">Tháng tính theo âm lịch của năm xem. Nếu năm có tháng nhuận, tháng nhuận dùng chung cung với tháng trước.</p>`;
 }
@@ -3782,14 +3890,15 @@ function monthHTML(t, method) {
 const HN = (h) => `<span class="e${h}">${T.HANH[h]}</span>`;
 const keyStarsTxt = (c) => { const k = LUANTV.all(c).filter(s => LUANTV.KEY.includes(s)); return (c.stars.length ? c.stars.join(', ') : 'vô chính diệu') + (k.length ? ' · ' + k.join(', ') : ''); };
 function listGB(good, bad) {
-  return `<div class="gb"><div><h4>✅ Điểm tốt (${good.length})</h4>${good.length ? '<ul>' + good.map(x => `<li>${esc(cap(x))}</li>`).join('') + '</ul>' : '<p class="muted">Không có điểm nổi bật.</p>'}</div>
-  <div><h4>⚠ Điểm xấu (${bad.length})</h4>${bad.length ? '<ul>' + bad.map(x => `<li>${esc(cap(x))}</li>`).join('') + '</ul>' : '<p class="muted">Không có điểm đáng ngại.</p>'}</div></div>`;
+  return `<div class="gb"><div><h4>✅ Yếu tố hỗ trợ (${good.length})</h4>${good.length ? '<ul>' + good.map(x => `<li>${esc(cap(x))}</li>`).join('') + '</ul>' : '<p class="muted">Không có điểm nổi bật.</p>'}</div>
+  <div><h4>⚠ Yếu tố cần lưu ý (${bad.length})</h4>${bad.length ? '<ul>' + bad.map(x => `<li>${esc(cap(x))}</li>`).join('') + '</ul>' : '<p class="muted">Không có điểm đáng ngại.</p>'}</div></div>`;
 }
 function cungDeepHTML(t, z, open) {
   const r = LUANTV.cung(t, z), c = r.c, g = LUAN.CUNG[c.name];
   const RC = { 'Tốt': 'rg', 'Khá': 'rn', 'Trung bình': 'rn', 'Cần lưu ý': 'rb' };
-  const verdict = r.good.length - r.bad.length;
-  return `<details class="cd" ${open ? 'open' : ''}><summary><b>${c.name}</b><span class="muted">${T.CHI[c.chi]} · ${c.stars.join(' + ') || 'Vô chính diệu'}</span><span class="rt ${RC[c.rate]}">${c.rate}</span></summary>
+
+  return `<details class="cd" data-z="${z}" ${open ? 'open' : ''}><summary><b>${c.name}</b><span class="muted">${T.CHI[c.chi]} · ${c.stars.join(' + ') || 'Vô chính diệu'}</span><span class="rt ${RC[c.rate]}">${c.rate}</span></summary>
+  ${HA.path(t,c,r)}
   <blockquote>${r.phu.tho.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>
   <p><b>Vị trí:</b> cung ${c.name} an tại <b>${T.CHI[c.chi]}</b> (đất ${HN(r.lH)}), can ${T.CAN[c.can]}; chủ về ${g[0]}. Đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi${c.isThan ? '; <b>Thân cư tại đây</b> – cung này ảnh hưởng mạnh từ trung niên' : ''}${c.tuan ? '; có <b>Tuần</b>' : ''}${c.triet ? '; có <b>Triệt</b>' : ''}.</p>
   <h4>Chính tinh</h4>${r.mains.length ? r.mains.map(m => `<p><b>${m.name}</b> (${HN(m.info[0])}, ${m.info[1]}) – <i>${m.br.txt}</i>. Ngũ hành: ${m.dr[1]}. <br><span class="muted">Ứng:</span> ${esc(m.effect)}.${m.warn ? ` <span class="muted">Đề phòng:</span> ${esc(m.warn)}.` : ''}</p>`).join('') + `<p>${esc(r.phu.body)}</p>`
@@ -3802,7 +3911,7 @@ function cungDeepHTML(t, z, open) {
    <li><b>Vòng sao</b>: ${c.trangsinh} – ${SAOLUAN.VONG[c.trangsinh]}; ${c.bacsi} – ${SAOLUAN.VONG[c.bacsi]}; ${c.thaitue} – ${SAOLUAN.VONG[c.thaitue]}</li></ul>
   ${r.rules.length ? `<h4>Cách cục hình thành tại cung</h4>${r.rules.map(x => `<p><span class="chip ${x.g > 0 ? 'good' : x.g < 0 ? 'bad' : ''}">${x.n}</span> ${x.x}</p>`).join('')}` : ''}
   ${listGB(r.good, r.bad)}
-  <p class="concl"><b>Kết luận:</b> cung ${c.name} <b>${c.rate.toLowerCase()}</b> (điểm ${c.score}; ${r.good.length} yếu tố tốt, ${r.bad.length} yếu tố xấu). ${verdict >= 3 ? 'Phần tốt áp đảo – nên chủ động phát huy.' : verdict <= -2 ? 'Phần xấu nhiều – cần giữ gìn, đi chậm mà chắc.' : 'Tốt xấu đan xen – thành bại tùy đại hạn và cách ứng xử.'} <b>Lời khuyên:</b> ${c.rate === 'Tốt' || c.rate === 'Khá' ? g[1] : g[2]}</p></details>`;
+  <p class="concl"><b>Kết luận</b> · ${c.name} · <b>${c.rate}</b> (${c.score} điểm). ${HA.verdict(c)} ${HA.take(c.name)}</p></details>`;
 }
 function starCardsHTML(t) {
   return LUANTV.STAR_GROUPS.map(([gname, list]) => {
@@ -3820,31 +3929,33 @@ function starCardsHTML(t) {
 }
 
 function showTuvi(p, Y) {
+  checkYear(p, Y);
   const t = TB2.tuviDeep(p, Y), L = t.luu;
-  const POS = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 4: [2, 1], 9: [2, 4], 3: [3, 1], 10: [3, 4], 2: [4, 1], 1: [4, 2], 0: [4, 3], 11: [4, 4] };
-  const RC = { 'Tốt': 'var(--ngoc)', 'Khá': 'var(--vang)', 'Trung bình': 'var(--soft)', 'Cần lưu ý': 'var(--bad)' };
-  const cell = (c) => { const [r, col] = POS[c.chi];
-    const hoas = c.minor.filter(s => s.startsWith('Hóa')), good = c.minor.filter(s => TB2.CAT.includes(s) && !s.startsWith('Hóa')), bad = c.minor.filter(s => TB2.SAT.includes(s) && !s.startsWith('Hóa')), other = c.minor.filter(s => !s.startsWith('Hóa') && !TB2.CAT.includes(s) && !TB2.SAT.includes(s));
-    const curDH = L.daiHan === c, curTH = L.tieuHan === c;
-    return `<div class="c ${c.chi === t.menh ? 'me' : ''}" style="--r:${r};--c:${col};--o:${T.mod(t.menh - c.chi, 12)}">
-    <h5><span style="color:${RC[c.rate]}">●</span> ${c.name}${c.isThan ? ' · <span style="color:var(--vang)">Thân</span>' : ''}${c.tuan ? ' <span class="tag">Tuần</span>' : ''}${c.triet ? ' <span class="tag">Triệt</span>' : ''}</h5>
-    <div>${c.bright.map(x => `<div class="mj">${x.s} <span class="br">${x.b}</span></div>`).join('') || '<div class="muted">Vô chính diệu</div>'}</div>
-    <div class="hoa">${hoas.join(' · ')}</div>
-    <div class="gs">${good.join(', ')}</div><div class="bs">${bad.join(', ')}</div><div class="mn">${other.join(', ')}</div>
-    <div class="rg">${c.trangsinh} · ${c.bacsi} · ${c.thaitue}</div>
-    <div class="ft"><span>${T.CAN[c.can]} ${T.CHI[c.chi]}</span><span>${curTH ? '<b style="color:var(--vang)">TH ' + L.age + '</b> ' : ''}<span style="${curDH ? 'color:var(--son);font-weight:700' : ''}">${c.daiHan}–${c.daiHan + 9}</span></span></div></div>`; };
+
+
+
+
+
+
+
+
+
+
+
+
   const mc = t.cung[t.menh];
   const st = mc.stars.length ? mc.stars.map(s => [s, LUAN.STAR[s]]) : [['Vô chính diệu', LUAN.VCD]];
   const order = [t.menh, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => T.mod(t.menh - i, 12))];
   const brTxt = (c) => c.bright.map(x => x.s + ' (' + TB2.BNAME[x.b] + ')').join(', ') || 'vô chính diệu';
-  $('#out').innerHTML = `<section class="tp" data-label="Lá số"><div class="sec"><div class="tv">${t.cung.map(cell).join('')}
-  <div class="ctr"><b style="font-size:20px">${esc(p.name || 'Lá số tử vi')}</b>
-  <span>Dương lịch ${bornStr(p)} (giờ ${T.CHI[t.hourChi]})</span>
-  <span>Âm lịch ${t.lunar.day}/${t.lunar.month}${t.lunar.leap ? ' nhuận' : ''} năm ${t.yearG.name}</span>
-  <span>${t.amduong} · ${t.amduongLy}</span><span>Bản mệnh: <b>${t.menhNapAm}</b> · <b>${t.cuc}</b></span>
-  <span class="muted">${t.menhCuc}</span><span>Mệnh chủ: ${t.menhChu} · Thân chủ: ${t.thanChu}</span>
-  <span>Năm ${L.Y} (${L.yG.name}) · tuổi ${L.age}: đại hạn <b>${L.daiHan ? L.daiHan.name : '-'}</b>, tiểu hạn <b>${L.tieuHan.name}</b></span></div>${birthNote(p, t)}${typeof hoaNoteHTML === 'function' ? hoaNoteHTML(t) : ''}</div>
-  <p class="muted">● màu cạnh tên cung = đánh giá cung (xanh tốt → đỏ cần lưu ý). Chữ nhỏ cạnh chính tinh: M miếu · V vượng · Đ đắc · B bình · H hãm. Xanh: cát tinh; đỏ: sát tinh. Dòng xám: Tràng sinh · Bác sĩ · Thái tuế. Góc phải: đại hạn; TH = tiểu hạn năm xem.</p></div>
+  $('#out').innerHTML = `<section class="tp" data-label="Lá số"><div class="sec">
+  ${HA.board(p,t,'viet')}${birthNote(p,t)}${hoaNoteHTML(t)}</div>
+
+
+
+
+
+
+
 
   <div class="grid2 sec"><div class="card"><h3>Cách cục nổi bật</h3>${t.cach.map(c => `<p style="margin:6px 0"><span class="chip ${c[1] === 'cát' ? 'good' : c[1] === 'hung' ? 'bad' : ''}">${c[0]}</span> ${c[2]}</p>`).join('') || '<p class="muted">Không có cách cục lớn – luận theo từng sao.</p>'}
    <p class="muted">${t.menhCuc}. ${t.amduongLy}${t.amduongLy.includes('nghịch') ? ' – thường phải tự lực nhiều hơn.' : ' – thuận theo lẽ tự nhiên, dễ gặp thời.'}</p></div>
@@ -3853,27 +3964,29 @@ function showTuvi(p, Y) {
 
 </section>
   <section class="tp" data-label="Tổng luận">${tuviTongHTML(t, p)}</section>
-  <section class="tp" data-label="Luận 12 cung">  <div class="sec"><h3>Luận giải 12 cung</h3><p class="muted">Mỗi cung xét: chính tinh đứng đất gì (miếu, vượng, đắc, bình, hãm), hành sao với hành đất sinh hay khắc, phụ tinh đồng cung, sao xung chiếu – tam hợp – giáp cung, vòng Tràng sinh – Bác sĩ – Thái tuế, Tuần Triệt, các cách cục hình thành; rồi tổng hợp điểm tốt, điểm xấu. Bấm từng cung để mở.</p>
+  <section class="tp" data-label="Luận 12 cung"><div class="sec"><h3>Luận giải 12 cung</h3><p>Đọc câu hỏi, hoàn cảnh, sao hỗ trợ và trở ngại. Đối chiếu hạn và tháng trước khi chọn một việc thực hành. Phần dưới mỗi cung ghi căn cứ và kết luận.</p><p class="muted">Thang điểm cung gốc · Tốt từ 8, Khá từ 3 đến dưới 8, Trung bình từ −1 đến dưới 3, Cần lưu ý dưới −1. Điểm xét độ sáng, Tuần Triệt, cát sát tại chỗ và các cung chiếu. Số ý thuận hay nghịch ở phần diễn giải không quyết định nhãn.</p>
   <div class="cds">${order.map((z, i) => cungDeepHTML(t, z, i === 0)).join('')}</div></div>
 </section>
   <section class="tp" data-label="Luận từng sao">  <div class="sec"><h3>Luận từng sao</h3><p class="muted">Mỗi sao: đứng cung nào, đất gì, ngũ hành sao – đất, đồng cung với sao nào, được sao nào chiếu, liên kết thành cách gì, và ứng nghiệm vào việc gì.</p>
-  ${starCardsHTML(t)}</div>
+  ${starCardsHTML(t)}${HA.starBook(t)}</div>
 </section>
   <section class="tp" data-label="Đại hạn & vận năm">${daiHanHTML(t)}  <div class="card sec"><h3>Vận năm ${L.Y} (${L.yG.name}) – tuổi âm ${L.age}</h3>
   <p>Đại hạn tại <b>${L.daiHan ? L.daiHan.name + ' (' + brTxt(L.daiHan) + ')' : '-'}</b> · Tiểu hạn tại <b>${L.tieuHan.name} (${brTxt(L.tieuHan)})</b> · Lưu Thái Tuế ở cung <b>${L.luuThaiTue}</b></p>
   <p>${L.luuHoa.map(h => `<span class="chip ${h.hoa.includes('Kỵ') ? 'bad' : 'good'}">${h.hoa}: ${h.s} → ${h.cung}</span>`).join('')}<span class="chip good">Lưu Lộc Tồn → ${L.luuLocTon}</span><span class="chip bad">Lưu Kình → ${L.luuKinh}</span><span class="chip bad">Lưu Đà → ${L.luuDa}</span></p>
-  <p class="muted">Cung có Lưu Hóa Lộc là nơi năm nay dễ được lợi; cung có Lưu Hóa Kỵ, Lưu Kình Đà là chỗ cần giữ gìn.</p></div>
+  <p class="muted">Tìm nhóm sao lưu tại từng cung trong lá số và phần luận tháng. Phân biệt sao lưu với sao cùng tên trên lá số gốc.</p></div>
   <div class="sec"><h3>Hạn 12 tháng năm ${L.Y} (${L.yG.name})</h3>
-  <div class="row" style="margin-bottom:10px"><div class="seg" id="mm"><label><input type="radio" name="mmeth" value="viet" checked>Phép Việt (từ tiểu hạn)</label><label><input type="radio" name="mmeth" value="dauquan">Đẩu quân (từ Thái Tuế)</label></div></div>
-  <div id="monthsBox">${monthHTML(t, 'viet')}</div></div>
+  <p>Phương pháp đang dùng · <b class="ha-method">Phép Việt</b></p>
+  <div class="row ha-interactive" style="margin-bottom:10px"><div class="seg" id="mm"><label><input type="radio" name="mmeth" value="viet" checked>Phép Việt (từ tiểu hạn)</label><label><input type="radio" name="mmeth" value="dauquan">Đẩu quân (từ Thái Tuế)</label></div></div>
+  <div id="monthsBox" class="ha-months">${monthHTML(t, 'viet')}</div></div>
   ${vanHanCard({ ...TB2.vanHan(t.lunar.year, p.male, L.Y), Y: L.Y }, 'Sao hạn năm ' + L.Y)}
 </section>
   <section class="tp" data-label="Sức khỏe, họa & giải">${typeof v5TuviHTML === 'function' ? v5TuviHTML(t, p) : ''}</section>
   <section class="tp" data-label="Cải vận">${typeof caiVanHTML === 'function' ? caiVanHTML(t) + consensusHTML(p, t) : ''}</section>
-  <section class="tp" data-label="Hỏi tôi">  ${aiBox('chuyên gia Tử vi đẩu số theo trường phái Tân Biên (Thái Thứ Lang)', () => tuviText(p, t), { ph: 'VD: Tháng nào hợp khởi sự?', extra: 'Khi luận toàn lá số, nối Mệnh – Thân với các cung nổi bật. Dẫn vị trí sao và một yếu tố hội chiếu có dữ liệu. Nêu đúng năm đang xem nếu xét vận, rồi chọn lời khuyên phù hợp hoàn cảnh.' })}</section>`;
+  <section class="tp" data-label="Hỏi tôi">  ${aiBox('chuyên gia Tử vi đẩu số theo trường phái Tân Biên (Thái Thứ Lang)', () => tuviText(p, t), { focus: true, ph: 'VD: Tháng nào hợp khởi sự?', extra: 'Khi luận toàn lá số, nối Mệnh – Thân với các cung nổi bật. Dẫn vị trí sao và một yếu tố hội chiếu có dữ liệu. Nêu đúng năm đang xem nếu xét vận, rồi chọn lời khuyên phù hợp hoàn cảnh.' })}</section>`;
   bindMonths(t); makeTabs($('#out'));
+  HA.syncMonth($('#out')); HA.connect($('#out'),p,Y,'tu-vi');
 }
-function bindMonths(t) { $$('input[name=mmeth]').forEach(r => r.onchange = () => { $('#monthsBox').innerHTML = monthHTML(t, r.value); }); }
+function bindMonths(t) { HA.bind($('#out'), t, null); }
 function tuviText(p, t) {
   const L = t.luu, br = (c) => c.bright.map(x => x.s + ' ' + TB2.BNAME[x.b]).join(', ') || 'vô chính diệu';
   return `Môn: Tử vi đẩu số. ${p.name ? 'Tên: ' + p.name + '. ' : ''}${t.amduong}, sinh ${bornStr(p)} (giờ ${T.CHI[t.hourChi]})${p.tzNote ? ' [' + p.tzNote + ']' : ''}${t.leapNote ? ' [' + t.leapNote + ']' : ''}, âm lịch ${t.lunar.day}/${t.lunar.month}/${t.yearG.name}.
@@ -3881,7 +3994,8 @@ Bản mệnh ${t.menhNapAm}; ${t.cuc}; ${t.menhCuc}; ${t.amduongLy}. Mệnh tạ
 Cách cục: ${t.cach.map(c => c[0] + ' (' + c[1] + ')').join('; ') || 'không có cách lớn'}.
 ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => t.cung[T.mod(t.menh - i, 12)]).map(c => `- ${c.name} (${T.CAN[c.can]} ${T.CHI[c.chi]}${c.isThan ? ', Thân cư' : ''}${c.tuan ? ', Tuần' : ''}${c.triet ? ', Triệt' : ''}; đại hạn ${c.daiHan}-${c.daiHan + 9}): ${br(c)}; phụ tinh: ${c.minor.join(', ') || '-'}; vòng: ${c.trangsinh}/${c.bacsi}/${c.thaitue}; đánh giá ${c.rate} (${c.score})`).join('\n')}
 Năm xem ${L.Y} ${L.yG.name}, tuổi âm ${L.age}: đại hạn ${L.daiHan ? L.daiHan.name : '-'}, tiểu hạn ${L.tieuHan.name}, lưu Thái Tuế ${L.luuThaiTue}; ${L.luuHoa.map(h => h.hoa + ' ' + h.s + ' tại ' + h.cung).join('; ')}; Lưu Lộc Tồn ${L.luuLocTon}, Lưu Kình ${L.luuKinh}, Lưu Đà ${L.luuDa}.
-Luận chi tiết từng cung (tốt/xấu):\n${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => { const r = LUANTV.cung(t, T.mod(t.menh - i, 12)); return '- ' + r.c.name + ': TỐT: ' + r.good.slice(0, 6).join('; ') + ' | XẤU: ' + r.bad.slice(0, 6).join('; '); }).join('\n')}\nHạn 12 tháng (phép Việt): ${TB2.luuNguyet(t, 'viet').map(m => m.ten + ' ' + m.g.name + ' → cung ' + m.cung.name + ' (' + m.rate + (m.notes.length ? '; ' + m.notes.join(', ') : '') + ')').join(' | ')}.${typeof v5TuviText === 'function' ? v5TuviText(t) : ''}`;
+${HA.aiData(t)}
+Luận chi tiết từng cung (tốt/xấu):\n${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => { const r = LUANTV.cung(t, T.mod(t.menh - i, 12)); return '- ' + r.c.name + ': TỐT: ' + r.good.slice(0, 6).join('; ') + ' | XẤU: ' + r.bad.slice(0, 6).join('; '); }).join('\n')}\nHạn 12 tháng (${HA.methodName(t.method)}): ${TB2.luuNguyet(t, t.method || 'viet').map(m => m.ten + ' ' + m.g.name + ' → cung ' + m.cung.name + ' (' + m.rate + (m.notes.length ? '; ' + m.notes.join(', ') : '') + ')').join(' | ')}.${typeof v5TuviText === 'function' ? v5TuviText(t) : ''}`;
 }
 
 /* ===== Thiên bàn mô phỏng thời gian thực =====
@@ -4018,6 +4132,7 @@ V['thien-ban'] = () => {
   view.innerHTML = `<h2>Thiên bàn – mô phỏng bầu trời thật</h2>
   <p class="lead">Mọi chuyển động đều tính bằng thiên văn theo giờ Việt Nam, kinh độ Hà Nội. Nam ở trên, Đông bên trái như la bàn cổ. Kim vàng chỉ giờ (15° mỗi giờ) trên vòng 12 canh giờ; chữ trắng là canh giờ hiện tại, chữ vàng là giờ hoàng đạo. Mặt Trời và Mặt Trăng chạy trên vòng 24 tiết khí theo kinh độ hoàng đạo thật; hình trăng là pha thật. Nền sao xoay theo giờ sao. Thái cực xoay theo vị trí Mặt Trời trong năm – âm dương tiêu trưởng.</p>
   <div id="skyBig"></div>
+  ${HA.guide('thien-ban', 'Hà Nội · UTC+7 · '+T.dayInfo(now().d,now().m,now().y).dayG.name)}
   <div class="card sec"><h3>Cách đọc nhanh</h3><ul style="margin:0;padding-left:20px">
   <li>Chọn <b>1 ngày/giây</b>: kim giờ quay mỗi giây một vòng, Mặt Trăng trượt khoảng 13° mỗi ngày và đổi pha.</li>
   <li>Chọn <b>1 tháng/giây</b>: Mặt Trời đi hết 12 tiết khí trong khoảng 12 giây; quẻ đương lệnh sáng lên lần lượt Khảm → Cấn → Chấn → Tốn → Ly → Khôn → Đoài → Càn.</li>
@@ -4151,8 +4266,8 @@ function baziSummary(b, d, vh) {
   if (kyAt.length) bad.push(`Kỵ thần lộ can ở trụ ${kyAt.join(', ')}: điểm yếu dễ bộc lộ ở các giai đoạn ấy`);
   if (d.dieuHau) bad.push(d.dieuHau);
   b.rels.forEach(r => (/xung|hại/.test(r) ? bad : good).push(r));
-  const dv = d.daiVan.find((x, i) => vh.Y >= x.yearFrom && (i === 8 || vh.Y < d.daiVan[i + 1].yearFrom));
-  if (dv) (dv.rate === 'Tốt' ? good : dv.rate === 'Kém' ? bad : []).push(`Đại vận hiện tại ${dv.g.name} (${dv.canGod}) – ${dv.rate.toLowerCase()}: ${TT_TXT[dv.canGod][dv.rate === 'Kém' ? 1 : 0]}`);
+  const dv = d.daiVan.find((x, i) => vh.Y >= x.yearFrom && (i === d.daiVan.length - 1 ? vh.Y < x.yearFrom + 10 : vh.Y < d.daiVan[i + 1].yearFrom));
+  if (dv) (dv.rate === 'Tốt' ? good : dv.rate === 'Kém' ? bad : []).push(`Đại vận năm ${vh.Y} ${dv.g.name} (${dv.canGod}) – ${dv.rate.toLowerCase()}: ${TT_TXT[dv.canGod][dv.rate === 'Kém' ? 1 : 0]}`);
   const ln = d.liuNian.find(l => l.Y === vh.Y);
   if (ln) (ln.rate === 'Tốt' ? good : ln.rate === 'Cẩn trọng' ? bad : []).push(`Năm ${ln.Y} ${ln.g.name} (${ln.god}) – ${ln.rate.toLowerCase()}${ln.notes.length ? ': ' + ln.notes.join('; ') : ''}`);
   return { good, bad };
@@ -4177,7 +4292,7 @@ function vanHanFactors(vh) {
 function vanHanCard(vh, title) {
   const f = vanHanFactors(vh), S = LUAN.SAO[vh.sao];
   return `<div class="card sec"><h3>${title}</h3><p>Tuổi mụ <b>${vh.age}</b> · mệnh <b>${vh.menh}</b> · cung phi ${vh.cungPhi.name} (${vh.cungPhi.dong ? 'Đông' : 'Tây'} tứ mệnh) · Tổng hợp: <span class="chip ${f.sum >= 0 ? 'good' : 'bad'}">${f.verdict}</span></p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Yếu tố</th><th>Kết quả</th><th>Là gì</th><th>Ý nghĩa năm nay</th><th>Tác động</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>Yếu tố</th><th>Kết quả</th><th>Là gì</th><th>Ý nghĩa năm xem</th><th>Tác động</th></tr></thead><tbody>
   ${f.rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="muted">${r[2]}</td><td>${String(r[3]).replace(/^./, x => x.toUpperCase())}</td><td><span class="chip ${r[4] > 0 ? 'good' : r[4] < 0 ? 'bad' : ''}">${r[4] > 0 ? 'Tốt' : r[4] < 0 ? 'Xấu' : 'Trung'}</span></td></tr>`).join('')}</tbody></table></div>
   <p class="concl"><b>Lời khuyên:</b> ${S[3]}${vh.thaiTue.length ? ' Năm phạm Thái Tuế nên giữ ổn định, hạn chế thay đổi lớn không cần thiết.' : ''}${vh.tamTai ? ' Tam tai: làm việc gì cũng chắc từng bước, mua bảo hiểm, giữ sức khỏe.' : ''} Việc cúng giải hạn là tín ngưỡng tùy tâm; điều quan trọng là sống cẩn trọng, không cần tốn kém.</p></div>`;
 }
@@ -4254,7 +4369,7 @@ const TONG = (() => {
     ['Con cái & gia đạo', 'Tử Tức', ['Phụ Mẫu', 'Huynh Đệ', 'Điền Trạch'], 1]];
   function tuviDomains(t, p) {
     const C = t.cung, byName = (n) => C.find(c => c.name === n), dh = daiHan(t), L = t.luu;
-    const b = T.bazi({ ...p, noHour: false }), d = TB2.baziDeep(b, false);
+    const b = T.bazi({ ...p, noHour: false, trueSolar: !!p.ts }), d = TB2.baziDeep(b, false, L.Y);
     const total = d.grp.reduce((a, c) => a + c, 0) || 1;
     return DOM.map(([title, main, sec, bzKey]) => {
       const c = byName(main), r = LUANTV.cung(t, c.chi);
@@ -4324,8 +4439,8 @@ const TONG = (() => {
       const xung = b.pillars.map((g, i) => i !== 2 && mod(g.chi - dz, 12) === 6 ? ['Năm', 'Tháng', '', 'Giờ'][i] : null).filter(Boolean);
       if (xung.length) bad.push(`Chi ngày ${T.CHI[dz]} bị trụ ${xung.join(', ')} xung: hôn nhân dễ biến động, nên kết hôn muộn`);
       else good.push(`Chi ngày ${T.CHI[dz]} (cung phối) không bị xung`);
-      if (!p.male && pc(1) > 25) bad.push('Nữ mệnh Thương Quan mạnh: dễ lấn lướt chồng, cần mềm mỏng');
-      if (p.male && pc(0) > 30) bad.push('Nam mệnh Tỷ Kiếp mạnh: tranh đoạt Tài (vợ), cần chăm lo gia đình');
+      if (!p.male && pc(1) > 25) bad.push('Thương Quan nổi bật. Khi bất đồng, hãy hỏi người kia muốn được nghe hay muốn tìm giải pháp.');
+      if (p.male && pc(0) > 30) bad.push('Tỷ Kiếp nổi bật. Nên thống nhất trách nhiệm trong gia đình trước khi nhận thêm việc.');
       good.push(`Cung phối mang ${dg}: ${TT_TXT[dg][0]}`);
       const yrs = d.liuNian.filter(l => l.notes.some(n => /hợp trụ ngày/.test(n)) || godGrp(l.god) === phu).map(l => l.Y);
       out.push(['Hôn nhân', good, bad, `Năm thuận duyên trong 12 năm tới: ${yrs.join(', ') || 'không nổi bật'}.`]); }
@@ -4386,7 +4501,7 @@ function baziTongHTML(b, d, p) {
 /* ===== Nhóm bói việc: luận theo dụng thần, vượng suy, ứng kỳ ===== */
 function dtPick() {
   const n = now();
-  return `<div class="dtp"><label class="f">Ngày<input type="date" id="dtd" value="${n.y}-${pad(n.m)}-${pad(n.d)}"></label>
+  return `<div class="dtp"><label class="f">Ngày<input type="date" id="dtd" min="1900-01-01" max="2100-12-31" required value="${n.y}-${pad(n.m)}-${pad(n.d)}"></label>
   <label class="f">Giờ<select id="dth">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === n.h ? 'selected' : ''}>${pad(h)} · ${T.CHI[T.mod(Math.floor((h + 1) / 2), 12)]}</option>`).join('')}</select></label>
   <label class="f">Phút<select id="dtm">${Array.from({ length: 60 }, (_, m) => `<option value="${m}" ${m === n.mi ? 'selected' : ''}>${pad(m)}</option>`).join('')}</select></label></div>`;
 }
@@ -4708,6 +4823,7 @@ function showChonNgay(key, V0, persons, all, N) {
   const fmtD = (x) => `${wd(x.d, x.m, x.y)}, ${x.d}/${x.m}/${x.y}`;
   const gioTxt = (x) => x.gio.map(g => `${g.chi} (${pad(g.from)}–${pad(g.to)}h)`).join(', ') || 'không còn giờ hoàng đạo hợp tuổi';
   $('#out').innerHTML = `<section class="tp" data-label="Ngày nên chọn">
+  ${HA.guide('chon-ngay', V0.name+' · '+ok.length+'/'+N+' ngày qua bộ lọc', best.length?'Đối chiếu trước '+best.map(fmtD).join(', ')+'.':'Chưa có ngày qua bộ lọc.')}
   <div class="card sec"><h3>${V0.name}: ${N} ngày từ ${all[0].d}/${all[0].m}/${all[0].y}</h3>
    <p>${persons.length ? persons.map(p => `${p.label}: ${p.name} (${p.y}), mệnh ${T.HANH[p.napH]}`).join(' · ') : 'Chưa nhập tuổi – chỉ xét theo ngày.'}</p>
    <div class="row">${tiers.map(([v, c]) => `<span class="chip ${v === 'Rất tốt' || v === 'Tốt' ? 'good' : v === 'Không nên' ? 'bad' : ''}">${v}: ${c} ngày</span>`).join('')}<span class="chip bad">Bị loại: ${all.length - ok.length} ngày</span></div>
@@ -4819,6 +4935,7 @@ function showDuyen(A, B, rel, Y0) {
   const doms = ['Tài Bạch', 'Quan Lộc', 'Điền Trạch', 'Tử Tức', 'Phúc Đức'];
   const row = (t) => `<b>${t.cung[t.menh].stars.join(', ') || 'Vô chính diệu'}</b> ở Mệnh (${T.CHI[t.menh]}) · ${t.cuc} · bản mệnh ${t.menhNapAm}`;
   $('#out').innerHTML = `<section class="tp" data-label="Hai lá số gặp nhau">
+  ${HA.guide('duyen-phan', 'Mệnh tại '+T.CHI[ta.menh]+' và '+T.CHI[tb.menh]+' · '+P.rate, 'Theo chiều thứ nhất, Lộc đến '+flyHoa(ta,tb)[0].cung+'. Chiều ngược lại, Lộc đến '+flyHoa(tb,ta)[0].cung+'.')}
   <div class="card sec"><h3>${esc(na)} & ${esc(nb)} · ${rel} <span class="chip ${RATE_CLS(P.rate)}">${P.rate} (${P.s} điểm)</span></h3>
    <p>${esc(na)}: ${row(ta)}<br>${esc(nb)}: ${row(tb)}</p>${birthNote(A, ta)}${birthNote(B, tb)}
    ${listGB(P.good, P.bad)}
@@ -4893,6 +5010,7 @@ function showFamily(mem, Y0) {
   const money = mem.map(x => ({ x, tai: x.t.cung.find(c => c.name === 'Tài Bạch'), dien: x.t.cung.find(c => c.name === 'Điền Trạch') })).sort((a, b) => (b.tai.score + b.dien.score) - (a.tai.score + a.dien.score));
   const locTo = []; mem.forEach(x => mem.forEach(y => { if (x === y) return; flyHoa(x.t, y.t).forEach(h => { if (h.k === 'Lộc' && ['Tài Bạch', 'Điền Trạch'].includes(h.cung)) locTo.push(`Hóa Lộc của ${esc(x.name)} bay vào ${h.cung} của ${esc(y.name)} – ${esc(x.name)} mang lộc tiền bạc, nhà cửa cho ${esc(y.name)}.`); if (h.k === 'Kỵ' && ['Tài Bạch', 'Điền Trạch'].includes(h.cung)) locTo.push(`Hóa Kỵ của ${esc(x.name)} vào ${h.cung} của ${esc(y.name)} – chuyện tiền giữa hai người nên rõ ràng.`); }); }));
   $('#out').innerHTML = `<section class="tp" data-label="Sơ đồ cả nhà">
+  ${HA.guide('gia-dinh', mem.length+' thành viên · '+mem.map(x=>x.role+' có Mệnh tại '+T.CHI[x.t.menh]).join(', '), 'Bắt đầu với nhu cầu của từng người trước khi so sánh các cặp.')}
   <div class="sec"><div class="scroll"><table class="stack"><thead><tr><th>Người</th><th>Năm sinh</th><th>Mệnh</th><th>Cục · Bản mệnh</th><th>Tử Tức</th><th>Phụ Mẫu</th></tr></thead><tbody>
   ${mem.map(x => `<tr><td data-l="Người"><b>${esc(x.name)}</b>${x.name !== x.role ? ` <span class="muted">${x.role}</span>` : ''}</td><td data-l="Năm sinh">${x.t.yearG.name} (${x.p.clock.y})</td><td data-l="Mệnh">${x.t.cung[x.t.menh].stars.join(', ') || 'Vô chính diệu'} <span class="muted">${T.CHI[x.t.menh]}</span></td><td data-l="Cục · Bản mệnh">${x.t.cuc} · ${x.t.menhNapAm}</td><td data-l="Tử Tức">${cungBrief(x.t, 'Tử Tức')}</td><td data-l="Phụ Mẫu">${cungBrief(x.t, 'Phụ Mẫu')}</td></tr>`).join('')}</tbody></table></div>
   ${mem.map(x => birthNote(x.p, x.t)).join('')}</div>
@@ -5008,6 +5126,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
   LN.forEach(o => Object.values(o).flat().forEach(x => { same[x] = (same[x] || 0) + 1; }));
   const mark = (arr) => C.length > 1 ? arr.map(x => same[x] >= C.length ? `<span class="muted">${x} <i>(giống mọi khung giờ – không dùng để phân biệt)</i></span>` : x) : arr;
   $('#out').innerHTML = `<div class="card sec" id="dgsum"></div>
+  ${HA.guide('do-gio', C.length+' khung giờ · '+EYR.length+' mốc sự kiện', EYR.length<3?'Có ít mốc để phân biệt các khung. Hãy giữ kết quả ở mức giả thuyết.':'Kiểm tra xem thứ tự có lệ thuộc vào một sự kiện duy nhất.')}
   ${EYR.length ? `<div class="card sec" id="dgyr"><h3>Đối chiếu năm sự kiện</h3><p class="muted">Với mỗi năm bạn nhập, app lập lá số lưu niên cho từng khung giờ và xem tiểu hạn, đại hạn, lưu Thái Tuế, lưu Tứ Hóa có đi vào đúng cung của việc đó không (cưới → Phu Thê, con → Tử Tức, việc → Quan Lộc, nhà → Điền Trạch, đi xa → Thiên Di, tang → Phụ Mẫu). Khung giờ "trúng" nhiều năm sự kiện nhất được cộng điểm. Đã tính tự động vào kết quả ở trên.</p>
   <div class="scroll"><table class="mat l"><thead><tr><th>Sự kiện</th>${C.map(c => `<th>${T.CHI[c.hz]}</th>`).join('')}</tr></thead><tbody>${EYR.map(r => `<tr><td><b>${r.e[1].replace(/ \(.*\)/, '')}</b><br>${r.Y}${r.ok ? '' : '<br><span class="muted">các giờ như nhau – không dùng</span>'}</td>${r.sc.map(x => `<td title="${esc(x.why.join('; '))}"><span class="chip ${r.ok && x.s === r.mx ? 'good' : r.ok && x.s < 1 ? 'bad' : ''}">${x.s.toFixed(1)}</span>${x.why.length ? `<div class="muted" style="font-size:11px">${x.why.slice(0, 2).join('; ')}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="muted">Điểm càng cao, năm đó càng "đúng" với lá số giờ ấy. Một sự kiện chỉ là một phiếu; cần 3 sự kiện trở lên trùng về một khung giờ mới nên tin.</p></div>` : ''}
@@ -5046,12 +5165,17 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.4.2 · 10/12/2026';
+const APP_VER = 'v6.5.0 · 12/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
   view.innerHTML = `<h2>Phương pháp, nguồn sách và kiểm định</h2>
   <p class="lead">An đúng trước, luận sau. Mọi lá số, quẻ, ngày giờ trong app được tính bằng code theo quy tắc của sách; AI chỉ đọc dữ liệu đã tính, không tự an sao. Phiên bản bộ tính: <b>${APP_VER}</b> – ghi kèm trong mọi báo cáo in ra và mọi yêu cầu gửi cho phần AI luận giải.</p>
+  <details class="ha-ref"><summary>Cách kiểm tra một bài luận · v6.5.0</summary>
+  <ol><li>Đối chiếu dữ kiện đầu vào, múi giờ, loại lịch và năm xem. Dùng nút Đọc cùng hồ sơ để chuyển giữa các môn mà không nhập lại.</li>
+  <li>Đọc kết quả tính trước phần diễn giải. Sao, trụ, quẻ, lá bài hoặc câu trả lời là căn cứ để kiểm tra lại. Điểm của mỗi môn dùng thang riêng.</li>
+  <li>Với mỗi nhận xét, tìm một ví dụ khớp và một ví dụ ngược. Chọn một việc nhỏ có thời hạn và ghi nhận điều gì thực sự thay đổi.</li>
+  <li>Thiếu giờ sinh thì dùng ba trụ và Thần số. Bỏ qua kết luận dựa vào cung mọc, nhà và lá số Tử Vi cho đến khi có giờ sinh đáng tin cậy.</li></ol></details>
   <section class="tp" data-label="Lịch & thời gian"><div class="card sec">
    <h3>1. Lịch âm Việt Nam</h3><ul class="tight">
    <li>Thuật toán Hồ Ngọc Đức: tháng bắt đầu ngày có trăng mới, tháng 11 chứa Đông chí, tháng nhuận là tháng đầu tiên không chứa trung khí.</li>
@@ -5068,6 +5192,9 @@ V['phuong-phap'] = () => {
    <li>An Mệnh, Thân theo tháng và giờ; Cục theo nạp âm can chi cung Mệnh (Ngũ Hổ Độn). 14 chính tinh theo Cục và ngày; hơn 60 phụ tinh và 3 vòng (Tràng sinh, Lộc Tồn – Bác sĩ, Thái Tuế) theo <i>Tử Vi Đẩu Số Tân Biên</i> (Vân Đằng Thái Thứ Lang).</li>
    <li>Quy ước ở chỗ các sách khác nhau: Thiên Khôi – Việt tuổi Canh, Tân ở Ngọ – Dần; Tứ Hóa Canh: Nhật – Vũ – Âm – Đồng; Nhâm Hóa Khoa: mặc định Thiên Phủ theo sách Việt, có ô đổi sang Tả Phù theo Toàn thư (kiểm định chạy ở phái Toàn thư; hai phái chỉ khác sao Hóa Khoa của tuổi Nhâm); Mệnh chủ, Thân chủ theo chi năm sinh (Thân chủ tuổi Tý là Hỏa Tinh); Hỏa – Linh khởi theo tam hợp năm, chiều theo âm dương nam nữ.</li>
    <li>Miếu, vượng, đắc, bình, hãm theo bảng in trên lá số Việt; Tuần theo can chi năm, Triệt theo can năm.</li>
+   <li>Điểm cần đối chiếu giữa các sách · Liêm Trinh tại Dần, Thân và Văn Xương tại Thân giữ bảng của ứng dụng. Lưu Hà dùng bảng theo can năm sinh đang có. Hóa Khoa can Nhâm theo lựa chọn bên dưới.</li>
+   <li>Đọc từng lớp · Cung gốc tính điểm một lần. L. là sao lưu theo năm xem, ĐV. theo can chi cung đại hạn. Mỗi cung phát bốn đường Lộc, Quyền, Khoa, Kỵ đến nơi có sao nhận. Dòng Nhập đảo chiều tra cứu cùng các đường ấy. Tự hóa chỉ tính là một liên hệ.</li>
+   <li>Tháng Giêng tính từ tiểu hạn với Phép Việt, từ Thái Tuế năm xem với Đẩu quân. Từ mốc đó, lùi số tháng sinh trừ một, tiến theo số thứ tự giờ sinh tính từ Tý bằng 0. Các tháng tiếp theo đi thuận. Hai phép có thể trùng kết quả khi cùng cung khởi.</li>
    <li>Đại hạn khởi từ Mệnh theo số Cục, dương nam âm nữ đi thuận; tiểu hạn theo tam hợp năm sinh, nam thuận nữ nghịch; lưu Tứ Hóa, lưu Lộc Tồn, lưu Kình Đà theo can chi năm xem. Lưu nguyệt có hai cách: khởi từ tiểu hạn (Việt) hoặc từ Thái Tuế (Đẩu quân).</li></ul>
    <h3>4. Bát tự – Tử Bình</h3><ul class="tight">
    <li>Năm đổi tại Lập xuân, tháng theo 12 tiết; trụ ngày theo ngày Julius; giờ theo Ngũ Thử Độn.</li>
@@ -5153,9 +5280,10 @@ V['phuong-phap'] = () => {
 /* Xuất báo cáo: In / Lưu PDF và tải file HTML */
 function reportHTML(box) {
   const clone = box.cloneNode(true);
-  clone.querySelectorAll('.rtabs,.rptbar,.ai,.cta,button').forEach(x => x.remove());
+  clone.querySelectorAll('.rtabs,.rptbar,.ai,.cta,button,.ha-no-print,.sample,.ha-interactive,section[data-label="Hỏi tôi"]').forEach(x => x.remove());
   clone.querySelectorAll('section.tp').forEach(s => { s.hidden = false; const h = document.createElement('h2'); h.className = 'sech'; h.textContent = s.dataset.label; s.prepend(h); });
   clone.querySelectorAll('details').forEach(d => d.open = true);
+  HA.clean(clone, true);
   return clone.innerHTML;
 }
 let DL = null;
@@ -5171,7 +5299,7 @@ function addReportBar(box) {
     const pf = document.createElement('div'); pf.className = 'printfoot'; pf.innerHTML = esc(DISCLAIMER) + PRINTSIG_HTML();
     box.prepend(ph); box.append(pf); document.body.classList.add('printing');
     const hid = [...box.querySelectorAll(':scope > section.tp[hidden]')]; hid.forEach(s => s.hidden = false);
-    const det = [...box.querySelectorAll('details:not([open])')]; det.forEach(d => d.open = true);
+    HA.clean(box); const det = [...box.querySelectorAll('details:not([open])')]; det.forEach(d => d.open = true);
     const done = () => { ph.remove(); pf.remove(); document.body.classList.remove('printing'); hid.forEach(s => s.hidden = true); det.forEach(d => d.open = false); };
     const hint = () => { if (bar.querySelector('.rpthint')) return; const h = document.createElement('span'); h.className = 'muted rpthint'; h.textContent = 'Nếu hộp thoại in không mở (khung xem chặn lệnh in), bấm "Tải báo cáo (.html)", mở file rồi in hoặc lưu PDF.'; bar.append(h); };
     try { window.print(); } catch (e) { hint(); }
@@ -5419,23 +5547,25 @@ function netRead(t) {
 
 const LV_TXT = ['nhẹ', 'cần chú ý', 'cần giữ gìn', 'cần giữ gìn nhiều'], LV_CLS = ['good', 'soft', 'bad', 'bad'];
 function v5TuviHTML(t, p) {
-  const age = t.luu.age, R = thoRead(t), B = benhRead(t), H = hoaRead(t), N = netRead(t);
+  const age = t.luu.age, B = benhRead(t), H = hoaRead(t), N = netRead(t);
   const fRow = (f) => `<tr><td>${f.ok === true ? '✅' : f.ok === false ? '⚠' : '·'}</td><td><b>${f.title}</b><br><span class="muted">${esc(f.why)}</span></td><td>${pg(f.page)}</td></tr>`;
   const child = age < 13;
-  const thoBlock = child ? `<div class="note">Lá số này đang ở tuổi ${age}. App <b>không</b> luận thọ yểu cho trẻ em và không dùng các phép "giờ quan sát, kim xà, dạ đề, tướng quân…". Sức khỏe của trẻ phụ thuộc chăm sóc, tiêm chủng và khám định kỳ – không phụ thuộc giờ sinh.</div>` : `
-    <div class="card sec"><h3>Nền tảng thọ theo sách <span class="chip ${R.lv[1]}">${R.lv[0]}</span></h3>
-    <p class="muted">Đối chiếu lá số với các điều kiện "cách thọ – cách yểu" của ${TH_SRC}, ch. 14. Mỗi dòng ghi trang sách để bạn tự tra. Điểm cộng ${R.pos.toFixed(1)} · điểm trừ ${R.neg.toFixed(1)}.</p>
-    <table class="mat l"><tbody>${R.F.map(fRow).join('')}</tbody></table>
-    <p class="note"><b>Đọc thế nào cho đúng:</b> sách nói rõ chỉ nên kết luận khi <i>nhiều</i> yếu tố xấu dồn lại cùng lúc (Mệnh, Thân, Phúc, Tật cùng xấu và gặp hạn xấu). Một hai dấu ⚠ không có nghĩa gì đáng sợ. App <b>không</b> tính năm mất hay tuổi thọ: tuổi thọ thật do gen, lối sống và y tế quyết định – những thứ lá số không đo được.</p></div>
-    <div class="card sec"><h3>Giai đoạn cần giữ sức khỏe theo đại hạn</h3>
-    <p class="muted">Sách: trước 30 tuổi xem Mệnh là chính, sau 30 xem Thân; vận hạn quyết định thời điểm; về già sát tinh tác động mạnh hơn (TH tr. 272–273, 280). Mức dưới đây cộng sát tinh, sao bại, trừ sao giải tại cung đại hạn.</p>
-    <table class="mat l"><thead><tr><th>Tuổi</th><th>Cung hạn</th><th>Mức</th><th>Căn cứ</th></tr></thead><tbody>${hanRisk(t).map(h => `<tr${h.c === t.luu.daiHan ? ' style="background:var(--hl,rgba(200,160,60,.12))"' : ''}><td>${h.from}–${h.to}${h.c === t.luu.daiHan ? ' ◀' : ''}</td><td>${h.c.name}<br><span class="muted">xem ${h.gov}</span></td><td><span class="chip ${LV_CLS[h.lvl]}">${LV_TXT[h.lvl]}</span></td><td class="muted">${[h.sat.length ? 'sát: ' + h.sat.join(', ') : '', h.satC.length ? 'sát chiếu: ' + h.satC.join(', ') : '', h.bai.length ? 'bại: ' + h.bai.join(', ') : '', h.giai.length ? 'giải: ' + h.giai.join(', ') : ''].filter(Boolean).join(' · ') || 'ít sao xấu'}</td></tr>`).join('')}</tbody></table>
-    <p class="muted">💡 Việc bạn làm được ở giai đoạn "cần giữ gìn": khám sức khỏe định kỳ, không chủ quan với triệu chứng kéo dài, hạn chế việc mạo hiểm (lái xe đường dài khi mệt, rượu bia), giữ giấc ngủ. Đây là lời nhắc thận trọng, không phải điềm báo.</p></div>`;
-  const benh = `<div class="card sec"><h3>Thiên hướng sức khỏe theo cung Tật Ách (${B.cung.name} – ${B.cung.stars.join(', ') || 'vô chính diệu'})</h3>
-    <p class="muted">Tổ hợp sao ở Tật Ách và cung đối, theo ${TH_SRC}, ch. 15. Chính tác giả viết rằng Tử vi không phải y khoa và không chẩn đoán được bệnh – mục này chỉ gợi ý nên để ý bộ phận nào.</p>
-    ${B.out.length ? `<table class="mat l"><tbody>${B.out.map(o => `<tr><td><b>${o.sys}</b></td><td>${o.hit.map(esc).join('<br>')}</td><td>${pg(o.page)}</td></tr>`).join('')}</tbody></table>` : '<p>Không thấy tổ hợp sao bệnh rõ ở Tật Ách.</p>'}
-    ${B.giai.length ? `<p>✅ ${B.giai.join(' · ')}</p>` : ''}
-    <p class="note">⚠ Có triệu chứng thì đi khám bác sĩ. Không tự dùng thuốc, không bỏ điều trị vì xem lá số.</p></div>`;
+  const thoBlock = '<div class="note"><b>Giới hạn của cách đọc</b> · Đây là biểu tượng truyền thống. Không dùng lá số để xác định bệnh, nguy cơ tai nạn hoặc tuổi thọ. Khi cần chăm sóc sức khỏe, hãy dựa vào thông tin y tế và người có chuyên môn.</div>';
+
+
+
+
+
+
+
+
+  const benh = `<div class="card sec"><h3>Tật Ách và nếp sinh hoạt</h3>
+  <p>Cung Tật Ách ở ${T.CHI[B.cung.chi]} có ${B.cung.stars.join(', ')||'cách vô chính diệu'}. Đối cung ${t.cung[(B.cung.chi+6)%12].name} có ${t.cung[(B.cung.chi+6)%12].stars.join(', ')||'cách vô chính diệu'}.</p>
+  <p>Đối chiếu bằng lịch một tuần. Lúc công việc dồn lại, hoạt động nào thường bị cắt trước? Hẹn một khoảng nghỉ cố định, ghi xem thực hiện được bao nhiêu ngày. Không suy đoán bệnh từ tổ hợp sao.</p></div>`;
+
+
+
+
   const hoaRows = H.filter(x => x.lv).sort((a, b) => b.net - a.net);
   const hoa = `<div class="card sec"><h3>Họa & giải họa theo 12 cung</h3>
     <p class="muted">Sách chia sao gây họa thành sát tinh, hình tinh, hao bại tinh, ám tinh; và sao giải họa gồm chính tinh sáng không bị Tuần Triệt, sao giải "từ linh thiêng" (Thiên Giải, Địa Giải, Giải Thần, Ân Quang, Thiên Quý, Thiên Quan, Thiên Phúc), "từ người đời" (Tả Phù, Hữu Bật) và "từ đức của chính mình" (Hóa Khoa, Tam Hóa, Tứ Đức) – ${TH_SRC} tr. 292–294, 338–345. Họa ở Phúc, Mệnh, Thân, Tật ảnh hưởng rộng; ở cung khác chỉ ứng vào việc của cung đó (tr. 290–292).</p>
@@ -5451,9 +5581,9 @@ function v5TuviHTML(t, p) {
   return `<div class="sec"><p class="muted">Nguồn chính: ${TH_SRC}. Nguyên tắc của app: <b>xấu nói xấu, tốt nói tốt, có căn cứ trang sách</b>; nhưng mỗi cảnh báo đều kèm việc bạn có thể làm.</p></div>${thoBlock}${benh}${hoa}${net}`;
 }
 function v5TuviText(t) {
-  if (t.luu.age < 13) return '';
-  const R = thoRead(t), B = benhRead(t), H = hoaRead(t).filter(x => x.lv);
-  return ` [Sức khỏe & thọ theo Tử Vi Tổng Hợp] Nền: ${R.lv[0]} (cộng ${R.pos.toFixed(1)}, trừ ${R.neg.toFixed(1)}); điểm xấu: ${R.F.filter(f => f.ok === false).map(f => f.title + ' – ' + f.why).join('; ') || 'không'}; điểm tốt: ${R.F.filter(f => f.ok === true).map(f => f.title).join(', ') || 'không'}. Đại hạn cần giữ gìn: ${hanRisk(t).filter(h => h.lvl >= 2).map(h => h.from + '–' + h.to).join(', ') || 'không có'}. Thiên hướng bệnh: ${B.out.map(o => o.sys).join(', ') || 'không rõ'}. Họa – giải: ${H.map(x => x.c.name + ' (' + x.lv[0] + ')').join(', ') || 'không đáng kể'}. KHÔNG được nêu năm mất hay tuổi thọ.`;
+  return ' Nếu hỏi về sức khỏe, không suy bệnh hay tuổi thọ từ sao. Chỉ gợi ý tự quan sát thói quen và tìm hỗ trợ chuyên môn.';
+
+
 }
 
 /* ===== v5b: Cải vận theo Liễu Phàm tứ huấn + Sổ công – quá =====
@@ -5501,7 +5631,7 @@ const cqMonth = (d) => d.slice(0, 7);
 V['cai-van'] = () => {
   const today = new Date(), iso = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
   view.innerHTML = `<h2>Cải vận – Sổ công quá</h2>
-  <p class="lead">Liễu Phàm ghi mỗi ngày việc tốt (công) và việc sai (quá) để tự soi mình. Sổ này lưu ngay trên máy bạn – không ai khác đọc được. Mục đích là nhìn thấy mình thay đổi, không phải "đổi điểm lấy phúc".</p>
+  <p class="lead">Liễu Phàm ghi mỗi ngày việc tốt (công) và việc sai (quá) để tự soi mình. Sổ này lưu ngay trên máy bạn – người dùng chung trình duyệt có thể đọc được. Mục đích là nhìn thấy mình thay đổi, không phải "đổi điểm lấy phúc".</p>
   <div class="card"><div class="fg"><label class="f c3 cq">Ngày<input type="date" id="cqd" value="${iso}"></label>
   <div class="f c5 cq"><span class="fl">Loại</span><div class="seg"><label><input type="radio" name="cqt" value="cong" checked>Công (việc tốt)</label><label><input type="radio" name="cqt" value="qua">Quá (việc sai)</label></div></div>
   <label class="f c4 cq">Mức<select id="cqw"><option value="1">Nhỏ</option><option value="2">Vừa</option><option value="3">Lớn</option></select></label>
@@ -5518,6 +5648,7 @@ V['cai-van'] = () => {
     const months = Object.keys(by).sort().slice(-6);
     $('#cqsum').innerHTML = months.length ? `<div class="card"><h3>Tổng kết theo tháng</h3><table class="mat l"><thead><tr><th>Tháng</th><th>Công</th><th>Quá</th><th>Cân đối</th><th>Số lần ghi</th></tr></thead><tbody>${months.map(k => { const b = by[k], d = b.c - b.q; return `<tr><td>${k.slice(5)}/${k.slice(0, 4)}</td><td>${b.c}</td><td>${b.q}</td><td><span class="chip ${d > 0 ? 'good' : d < 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d}</span></td><td>${b.n}</td></tr>`; }).join('')}</tbody></table>
     <p class="muted">Tháng nào vận "cần giữ" (xem thẻ Vận trình hoặc Tử vi), hãy chủ động ghi nhiều việc tốt hơn – đó là việc trong tầm tay bạn.</p></div>` : '<p class="muted">Sổ còn trống. Ghi việc đầu tiên ở trên.</p>';
+    $('#cqsum').insertAdjacentHTML('afterbegin',HA.guide('cai-van',L.length+' lần ghi'+(months.length?' · Tháng gần nhất '+months.at(-1)+' có '+by[months.at(-1)].n+' lần.':'')));
     $('#cqlist').innerHTML = L.length ? `<div class="card"><h3>Ghi chép gần đây</h3><table class="mat l"><tbody>${L.slice(0, 40).map((x, i) => `<tr><td>${x.d.split('-').reverse().join('/')}</td><td><span class="chip ${x.t === 'cong' ? 'good' : 'bad'}">${x.t === 'cong' ? 'Công' : 'Quá'} ${'●'.repeat(x.w)}</span></td><td>${esc(x.g)}${x.n ? ': ' + esc(x.n) : ''}</td><td><button class="btn" data-del="${x.id}">Xóa</button></td></tr>`).join('')}</tbody></table></div>` : '';
     $$('#cqlist [data-del]').forEach(b => b.onclick = () => { store.set(CQ_KEY, cqAll().filter(x => x.id !== b.dataset.del)); render(); });
   };
@@ -5569,6 +5700,7 @@ V['big-five'] = () => {
       return `<div style="margin:12px 0"><b>${t[0]}</b> <span class="chip ${lv === 'trung bình' ? '' : 'soft'}">${lv} · ${v}%</span><div style="height:8px;background:var(--line,#ddd);border-radius:4px;margin:6px 0"><div style="width:${v}%;height:8px;background:var(--vang,#b8860b);border-radius:4px"></div></div>
       <p class="muted" style="margin:0">Thấp: ${t[2]} · Cao: ${t[1]}</p><p style="margin:4px 0">${lv === 'thấp' ? t[3] : lv === 'cao' ? t[4] : 'Bạn ở khoảng giữa – linh hoạt theo hoàn cảnh, như phần lớn mọi người.'}</p></div>`; }).join('')}
       <p class="muted">💡 Tính cách thay đổi chậm nhưng có thay đổi – nhất là Tận tâm và Ổn định cảm xúc thường tăng dần theo tuổi và theo thói quen bạn rèn.</p></div>
+  ${HA.guide('big-five', 'OCEAN'.split('').map(k=>B5_T[k][0]+' '+pct(k)+'%').join(' · '), 'Quan sát thêm '+B5_T[Array.from('OCEAN').sort((a,b)=>Math.abs(pct(b)-50)-Math.abs(pct(a)-50))[0]][0]+' vì điểm này ở xa giữa thang nhất hoặc đồng hạng.')}
       ${aiBox('chuyên gia tâm lý học tính cách', () => 'Kết quả Big Five (Mini-IPIP, % thang): ' + 'OCEAN'.split('').map(k => B5_T[k][0] + ' ' + pct(k) + '%').join(', ') + '. Hãy giải thích bằng tiếng Việt, nêu điểm mạnh, điểm cần rèn và 3 việc cụ thể; không chẩn đoán bệnh.', { ph: 'VD: Nghề nào hợp với tôi?' })}`;
   };
 };
@@ -5621,12 +5753,15 @@ V['canh-giac'] = () => {
   <p class="lead">Huyền học có giá trị khi giúp bạn tự soi mình. Nó trở thành công cụ lừa đảo khi người xem dùng nỗi sợ để lấy tiền hoặc điều khiển bạn. Dưới đây là 6 "đòn tâm lý" mà nhà tâm lý học Robert Cialdini mô tả – kẻ lừa đảo dùng đúng các đòn này.</p>
   <div class="card"><table class="mat l"><tbody>${LUA.map((x, i) => `<tr><td><b>${i + 1}. ${x[0]}</b></td><td>${x[1]}</td></tr>`).join('')}</tbody></table></div>
   <div class="card sec"><h3>Hiệu ứng Barnum – vì sao "thầy nói đúng quá"</h3><p>Năm 1948 nhà tâm lý Forer đưa cả lớp đọc cùng một bản "phân tích tính cách" và ai cũng chấm rất đúng. Những câu chung chung, ai đọc cũng thấy mình trong đó ("bạn có nhiều tiềm năng chưa dùng tới", "bề ngoài vui vẻ nhưng bên trong hay lo") tạo cảm giác bị "đọc thấu". Kèm theo là kỹ thuật "đọc nguội": quan sát quần áo, tuổi, giọng nói, rồi hỏi dò khéo.</p>
-  <p class="muted">App này tránh Barnum bằng cách: dò giờ sinh bằng câu hỏi có/không về sự kiện thật; ghi căn cứ trang sách; đối chiếu nhiều phép (dòng "Mức đồng thuận").</p></div>
+  <p class="muted">Để hạn chế thiên kiến khi đọc, hãy dò giờ sinh bằng câu hỏi có/không về sự kiện thật; ghi căn cứ trang sách; đối chiếu nhiều phép (dòng "Mức đồng thuận").</p></div>
   <div class="card sec"><h3>Tự kiểm tra: bạn đã gặp những dấu hiệu nào?</h3>${LUA_FLAG.map((x, i) => `<label style="display:block;margin:6px 0"><input type="checkbox" data-lf="${i}"> ${x}</label>`).join('')}<div id="lfr" class="sec"></div></div>
   <div class="card sec"><h3>Cam kết của Hồng Anh Huyền Học</h3><ul><li>Không bán vật phẩm, không thu tiền "giải hạn".</li><li>Không đoán năm mất, tuổi mất; không luận "giờ xấu" của trẻ nhỏ.</li><li>Mọi cảnh báo đều kèm việc bạn tự làm được.</li><li>Không quy bạo lực, lạm dụng là "số" hay "nghiệp".</li><li>Không thay lời khuyên của bác sĩ, luật sư, chuyên gia tài chính.</li></ul></div>`;
   const upd = () => { const n = $$('[data-lf]:checked').length;
-    $('#lfr').innerHTML = !n ? '' : n <= 1 ? '<p class="chip soft">Một dấu hiệu – hãy tỉnh táo, hỏi thêm người thân trước khi chi tiền.</p>' : `<p><span class="chip bad">${n} dấu hiệu – nguy cơ lừa đảo cao</span></p><p>Đừng chuyển tiền thêm. Kể với người thân tin cậy. Nếu đã mất tiền lớn hoặc bị đe dọa, hãy trình báo công an địa phương (gọi 113 khi khẩn cấp).</p>`; };
+    $('#lfr').innerHTML = !n ? '' : n <= 1 ? '<p class="chip soft">Một dấu hiệu – hãy tỉnh táo, hỏi thêm người thân trước khi chi tiền.</p>' : `<p><span class="chip bad">${n} dấu hiệu – nguy cơ lừa đảo cao</span></p><p>Đừng chuyển tiền thêm. Kể với người thân tin cậy. Nếu đã mất tiền lớn hoặc bị đe dọa, hãy trình báo công an địa phương (gọi 113 khi khẩn cấp).</p>`;
+    $('#lfr').insertAdjacentHTML('afterbegin',HA.guide('canh-giac',n+' dấu hiệu đã chọn',n?'Ưu tiên xem lại việc sau đây · '+LUA_FLAG[+$('[data-lf]:checked').dataset.lf]+'.':''));
+  };
   $$('[data-lf]').forEach(x => x.onchange = upd);
+  upd();
 };
 
 // An toàn trong quan hệ: chèn vào duyên phận và gia đình
@@ -5641,7 +5776,7 @@ T.setHoaPhai(store.get('hoaPhai', 'viet'), [TB2.HOA]);
 
 // Mức đồng thuận: Tử vi (vận năm), Bát tự (lưu niên), Vận hạn (sao chiếu, Thái Tuế, Tam tai)
 function consensusRows(p, t, n = 5) {
-  const Y0 = t.luu.Y, b = T.bazi({ ...p, noHour: false }), bd = TB2.baziDeep(b, !!p.unk), rows = [];
+  const Y0 = t.luu.Y, b = T.bazi({ ...p, noHour: !!p.unk, trueSolar: !!p.ts }), bd = TB2.baziDeep(b, !!p.unk, Y0), rows = [];
   for (let Y = Y0; Y < Y0 + n; Y++) {
     const tv = yearScore(TB2.tuviDeep(p, Y)), s1 = /Thuận|Khá/.test(tv.rate) ? 1 : tv.rate === 'Cần giữ' ? -1 : 0;
     const ln = (bd.liuNian || []).find(x => x.Y === Y), s2 = !ln ? null : ln.rate === 'Tốt' ? 1 : ln.rate === 'Cẩn trọng' ? -1 : 0;
@@ -5658,10 +5793,10 @@ function consensusHTML(p, t) {
   let R; try { R = consensusRows(p, t); } catch (e) { return ''; }
   const ic = (s) => s === null ? '—' : s > 0 ? '▲' : s < 0 ? '▼' : '•';
   return `<div class="card sec"><h3>Mức đồng thuận giữa các phép (${R[0].Y}–${R[R.length - 1].Y})</h3>
-  <p class="muted">Mỗi phép nhìn một mặt: Tử vi (tiểu hạn, đại hạn, lưu Tứ Hóa), Bát tự (lưu niên so với dụng – kỵ thần), Vận hạn dân gian (sao chiếu, Thái Tuế, Tam tai). Khi cả ba cùng một hướng thì đáng tin hơn; khi trái chiều, đừng quyết việc lớn chỉ dựa vào một phép – giống "trí tuệ đám đông": nhiều nguồn độc lập cộng lại ít sai hơn một nguồn.</p>
+  <p class="muted">Tử Vi xét các cung hạn, Bát tự xét lưu niên, còn vận hạn dân gian xét sao năm và tuổi. Cả ba cùng dùng ngày sinh. Đồng thuận chỉ cho biết các cách đọc cùng hướng, không đo xác suất hay mức chắc chắn.</p>
   <table class="mat l"><thead><tr><th>Năm</th><th>Tử vi</th><th>Bát tự</th><th>Vận hạn</th><th>Kết luận</th></tr></thead><tbody>
   ${R.map(r => `<tr><td><b>${r.Y}</b></td><td>${ic(r.s[0])} ${r.tv.rate}</td><td>${ic(r.s[1])} ${r.ln ? r.ln.rate + ' (' + r.ln.god + ')' : 'không có'}</td><td>${ic(r.s[2])} ${r.vh.sao}${r.vh.thaiTue.length ? ', phạm Thái Tuế' : ''}${r.vh.tamTai ? ', Tam tai' : ''}</td><td><span class="chip ${r.con[1]}">${r.con[0]}</span></td></tr>`).join('')}
-  </tbody></table><p class="muted">▲ thuận · • bình · ▼ cần giữ. Ba phép dùng chung ngày sinh nên không độc lập hoàn toàn; coi đây là thước đo mức chắc chắn, không phải điểm số vận mệnh.</p></div>`;
+  </tbody></table><p class="muted">▲ thuận · • bình · ▼ cần giữ. Khi khác hướng, đối chiếu từng nhận định với việc thực tế trước khi quyết định.</p></div>`;
 }
 
 // Trang Tử vi: ô chọn phái Tứ hóa + ghi chú tuổi Canh, Nhâm
@@ -5790,15 +5925,17 @@ function bzTiming(b, d, noHour, Y0) {
   return { rows, years };
 }
 function baziV5HTML(p, b, d) {
-  const noHour = !!p.unk, Hh = bzHealth(b, d), Hz = bzHoa(b, d, noHour), Tm = bzTiming(b, d, noHour, now().y);
+  const noHour = !!p.unk, Hz = bzHoa(b, d, noHour), Tm = bzTiming(b, d, noHour, d.viewYear);
   const LVT = ['nhẹ', 'cần để ý', 'cần giữ gìn'], LVC = ['good', 'soft', 'bad'];
-  const health = `<div class="card sec"><h3>Ngũ hành – tạng phủ ${src('ttt')}</h3>
-  <p class="muted">Sách Tử Bình xem bệnh từ thế cân bằng ngũ hành: hành nào quá yếu mà bị khắc, hành nào thái quá không có chỗ tiết, hành nào là kỵ thần lại chiếm thế – tạng phủ của hành đó dễ yếu. Tạng phủ theo ${TB_SRC.nk}. Độ lệch ngũ hành của lá số: ${Math.round(Hh.bal * 100)} điểm % (càng nhỏ càng cân bằng).</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap">${d.grp.map((v, i) => `<span class="chip ${v < 0.08 ? 'bad' : v >= 0.34 ? 'soft' : ''}">${HN5[i]} ${Math.round(v * 100)}%</span>`).join('')}</div>
-  ${Hh.items.length ? `<table class="mat l"><thead><tr><th>Hành</th><th>Vì sao</th><th>Tạng phủ nên để ý</th><th>Việc nên làm</th></tr></thead><tbody>${Hh.items.map(o => `<tr><td><b>${HN5[o.h]}</b> <span class="chip ${LVC[o.lv]}">${LVT[o.lv]}</span></td><td>${o.whys.join('; ')}</td><td>${TANG[o.h][1]}</td><td>${TANG[o.h][2]}</td></tr>`).join('')}</tbody></table>` : '<p>Ngũ hành khá cân bằng – sách Trích Thiên Tủy xem đây là thế ít bệnh.</p>'}
-  ${Hh.dh.map(x => `<p>🌡 ${x}</p>`).join('')}
-  ${Hh.weak ? '<p>Nhật chủ khá nhược: sức bền thể chất thường kém hơn người cùng tuổi – nghỉ ngơi đủ quan trọng hơn cố gắng quá sức.</p>' : ''}
-  <p class="note">⚠ Đây là thiên hướng theo học thuyết ngũ hành, không phải chẩn đoán. Có triệu chứng hãy đi khám; không tự dùng thuốc theo "mệnh thiếu hành".</p></div>`;
+  const health = `<div class="card sec"><h3>Nhịp sinh hoạt và ngũ hành ${src('ttt')}</h3>
+  <p>Nhật chủ ${b.dmName} theo thang của app ở mức ${d.level}. Quan hệ ngũ hành mô tả một cách phân loại trong Tử Bình. Thân vượng hay nhược không đo sức khỏe, chức năng cơ quan hoặc khả năng mắc bệnh.</p>
+  <p>Thay vì suy bệnh từ hành thiếu, hãy xem lại lịch bảy ngày gần nhất. Ghi thời điểm bạn bị quá tải, việc nào chen vào giờ nghỉ và một điều có thể đổi. Nếu có triệu chứng, hãy tìm hỗ trợ y tế.</p></div>`;
+
+
+
+
+
+
   const hoa = `<div class="card sec"><h3>Họa cách & cách cứu theo thập thần ${src('ctt')}</h3>
   <p class="muted">Tử Bình không xem một thần là tốt hay xấu tuyệt đối: Thất Sát, Thương Quan, Kiếp Tài, Kiêu Ấn chỉ thành họa khi không có thần chế hoặc hóa. Mỗi dòng dưới đây nêu thế xấu và có cứu hay không.</p>
   ${Hz.R.length ? `<table class="mat l"><thead><tr><th>Thế</th><th>Ứng vào</th><th>Cứu</th></tr></thead><tbody>${Hz.R.map(r => `<tr><td><b>${r.ten}</b></td><td>${r.xau}</td><td><span class="chip ${r.cuuOk ? 'good' : 'bad'}">${r.cuuOk ? 'có cứu' : 'thiếu cứu'}</span> ${r.cuu}</td></tr>`).join('')}</tbody></table>` : '<p>Không thấy thế họa rõ trong thập thần.</p>'}
@@ -5808,16 +5945,16 @@ function baziV5HTML(p, b, d) {
   ${Hz.catTS.some(x => /Đức/.test(x.name)) ? '<p class="muted">Sách xem Thiên Đức, Nguyệt Đức là "nhị Đức" – có thì hung giảm, gặp nạn dễ qua; nhưng chỉ giải khi người đó giữ được đức tính hiền hòa.</p>' : ''}</div>`;
   const time = `<div class="card sec"><h3>Đại vận cần giữ gìn</h3><p class="muted">Xét vận xung chi ngày / chi tháng, hành vận là kỵ thần, vận khắc hành đang yếu, và vận kích hoạt thế họa chưa có cứu ở trên.</p>
   <table class="mat l"><thead><tr><th>Vận</th><th>Từ năm</th><th>Mức</th><th>Căn cứ</th></tr></thead><tbody>${Tm.rows.map(r => `<tr><td><b>${r.v.g.name}</b><br><span class="muted">${r.v.canGod} / ${r.v.chiGod}</span></td><td>${r.v.yearFrom} (${Math.floor(r.v.ageFrom)} tuổi)</td><td><span class="chip ${LVC[r.lvl]}">${LVT[r.lvl]}</span></td><td class="muted">${r.notes.join('; ') || 'không có điểm xấu rõ'}</td></tr>`).join('')}</tbody></table>
-  ${Tm.years.length ? `<h4>Năm có dấu hiệu biến động (${now().y}–${now().y + 11}) ${src('tmth')}</h4><ul class="tight">${Tm.years.map(y => `<li><b>${y.Y} ${y.name}</b>${y.rate ? ' – lưu niên ' + y.rate.toLowerCase() : ''}${y.notes.length ? ': ' + y.notes.join('; ') : ''}</li>`).join('')}</ul>` : ''}
+  ${Tm.years.length ? `<h4>Năm có dấu hiệu biến động (${d.viewYear}–${d.viewYear + 11}) ${src('tmth')}</h4><ul class="tight">${Tm.years.map(y => `<li><b>${y.Y} ${y.name}</b>${y.rate ? ' – lưu niên ' + y.rate.toLowerCase() : ''}${y.notes.length ? ': ' + y.notes.join('; ') : ''}</li>`).join('')}</ul>` : ''}
   <p class="note">💡 Năm, vận "cần giữ gìn" là lúc nên làm chắc: khám sức khỏe, không ký bảo lãnh, không mạo hiểm tài chính lớn, giữ lời ăn tiếng nói. Không phải năm "có nạn", và app không tính năm mất, tuổi thọ.</p></div>`;
   const giai = `<div class="card sec"><h3>Giải bằng dụng thần – việc làm được</h3><p>Dụng thần <b>${HN5[d.dung]}</b>, hỷ thần <b>${HN5[d.hy]}</b>: ${esc(d.ly)}. Theo Tử Bình, "giải" là bồi đúng hành đang thiếu bằng nếp sống – không phải mua vật phẩm.</p>
-  <ul class="tight">${[d.dung, d.hy].map(h => `<li><b>${HN5[h]}</b>: ${(LUAN.ADV[h] || {}).nghe ? 'nghề – môi trường hợp: ' + LUAN.ADV[h].nghe + '; ' : ''}${(LUAN.ADV[h] || {}).huong ? 'hướng ' + LUAN.ADV[h].huong + '; ' : ''}giữ ${TANG[h][1].split(',')[0]} khỏe: ${TANG[h][2]}.</li>`).join('')}</ul>
+  <ul class="tight">${[d.dung, d.hy].map(h => `<li><b>${HN5[h]}</b>: ${(LUAN.ADV[h] || {}).nghe ? 'nghề – môi trường hợp: ' + LUAN.ADV[h].nghe + '; ' : ''}${(LUAN.ADV[h] || {}).huong ? 'hướng ' + LUAN.ADV[h].huong + '; ' : ''}thử một thói quen phù hợp: ${TANG[h][2]}.</li>`).join('')}</ul>
   <p class="muted">Cách cứu trong sách cũng là cách sống: thiếu Ấn thì chịu học, chịu nghe; thiếu Thực thì tìm đầu ra cho áp lực (vận động, sáng tạo); Kiếp nặng thì rạch ròi tiền bạc; Thương Quan nặng thì chọn lời. Xem thêm trang <a href="#cai-van">Cải vận</a>.</p></div>`;
   return health + hoa + time + giai;
 }
 function baziV5Text(p, b, d) {
-  const Hh = bzHealth(b, d), Hz = bzHoa(b, d, !!p.unk), Tm = bzTiming(b, d, !!p.unk, now().y);
-  return ` [Sức khỏe – họa – giải theo Tử Bình] Tạng phủ cần để ý: ${Hh.items.map(o => HN5[o.h] + ' (' + TANG[o.h][1] + '; ' + o.whys.join(', ') + ')').join('; ') || 'ngũ hành khá cân bằng'}. ${Hh.dh.join(' ')} Họa cách: ${Hz.R.map(r => r.ten + ' – ' + (r.cuuOk ? 'có cứu: ' : 'thiếu cứu: ') + r.cuu).join('; ') || 'không rõ'}. Hung sát: ${Hz.hungTS.map(x => x.name).join(', ') || 'không'}; giải thần: ${Hz.catTS.map(x => x.name).join(', ') || 'không'}. Đại vận cần giữ gìn: ${Tm.rows.filter(r => r.lvl >= 2).map(r => r.v.g.name + ' từ ' + r.v.yearFrom).join(', ') || 'không'}. KHÔNG nêu năm mất, tuổi thọ, không chẩn đoán bệnh.`;
+  const Hz = bzHoa(b, d, !!p.unk), Tm = bzTiming(b, d, !!p.unk, d.viewYear);
+  return ` [Thập thần và vận năm] Chỉ diễn giải biểu tượng. Không suy ra bệnh. Họa cách: ${Hz.R.map(r => r.ten + ' – ' + (r.cuuOk ? 'có cứu: ' : 'thiếu cứu: ') + r.cuu).join('; ') || 'không rõ'}. Hung sát: ${Hz.hungTS.map(x => x.name).join(', ') || 'không'}; giải thần: ${Hz.catTS.map(x => x.name).join(', ') || 'không'}. Đại vận cần giữ gìn: ${Tm.rows.filter(r => r.lvl >= 2).map(r => r.v.g.name + ' từ ' + r.v.yearFrom).join(', ') || 'không'}. KHÔNG nêu năm mất, tuổi thọ, không chẩn đoán bệnh.`;
 }
 
 /* ===== v5f: Thần số học (Pythagoras) – số chủ đạo, năm/tháng cá nhân; kết nối năm với Tử vi và Chiêm tinh =====
@@ -5887,19 +6024,19 @@ function linkYear(p, Y, name) {
   const care = [kyCung ? AREA[CUNG_AREA[kyCung]] + ' (lưu Hóa Kỵ ở ' + kyCung + ')' : '', ...(A ? A.S.map(s => AREA[HOUSE_AREA[A.hs(s) - 1]] + ' (Thổ Tinh đi qua nhà ' + A.hs(s) + ')') : [])].filter(Boolean);
   return { N, A, t, L, ys, ranked, care };
 }
-function thanSoHTML(p, Y, name) {
+function thanSoHTML(p, Y, name, method = 'viet') {
   if (p.unk) {
     const n = numerology(p, Y, name), py = NUM_PY[n.PY], lp = NUM_LP[n.lp];
     const names = [n.ex && 'Số sứ mệnh ' + n.ex, n.su && 'số linh hồn ' + n.su].filter(Boolean).join(', ');
     const text = `Môn: Kết nối năm ${Y}. Không rõ giờ sinh. Thần số: số chủ đạo ${n.lp}, số ngày sinh ${n.bd}, tổng trước rút gọn của năm ${n.pyRaw}, năm cá nhân ${n.PY} (${py[0]}), tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(', ')}. ${names}.`;
-    return `<div class="card sec"><h3>Năm ${Y} · Năm cá nhân ${n.PY}</h3><p>${py[0]} · ${py[1]}</p><p>Số chủ đạo <b>${n.lp}</b> · ${lp[0]}. Số ngày sinh ${n.bd}. ${names}</p><p>Tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(' · ')}.</p><p>Chu kỳ chín năm: ${n.cycle.map(c => c.Y + ' (' + c.n + ')').join(' · ')}.</p><p class="muted">Chưa rõ giờ sinh nên phần kết nối với cung Tử vi và nhà chiêm tinh đang để ngỏ.</p></div>` + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => text);
+    return `${HA.guide('than-so', 'Số chủ đạo '+n.lp+' · Năm '+Y+' · Số '+n.PY, py[1])}<div class="card sec"><h3>Năm ${Y} · Năm cá nhân ${n.PY}</h3><p>${py[0]} · ${py[1]}</p><p>Số chủ đạo <b>${n.lp}</b> · ${lp[0]}. Số ngày sinh ${n.bd}. ${names}</p><p>Tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(' · ')}.</p><p>Chu kỳ chín năm: ${n.cycle.map(c => c.Y + ' (' + c.n + ')').join(' · ')}.</p><p class="muted">Chưa rõ giờ sinh nên phần kết nối với cung Tử vi và nhà chiêm tinh đang để ngỏ.</p></div>` + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => text);
   }
   const R = linkYear(p, Y, name), N = R.N, A = R.A, L = R.L, lp = NUM_LP[N.lp], py = NUM_PY[N.PY];
   const meet = R.ranked.filter(x => x.n >= 2);
-  const head = `<div class="card sec"><h3>Năm ${Y}: năm cá nhân số ${N.PY} – ${py[0]}</h3>
+  const head = `${HA.guide('than-so', 'Số chủ đạo '+N.lp+' · Năm '+Y+' · Số '+N.PY, py[1])}<div class="card sec"><h3>Năm ${Y}: năm cá nhân số ${N.PY} – ${py[0]}</h3>
   <div class="grid2"><div><p style="font-size:42px;line-height:1;margin:6px 0;color:var(--son);font-weight:800">${N.PY}</p><p><b>Chủ đề:</b> ${py[1]}.</p><p class="muted"><b>Cần tránh:</b> ${py[2]}.</p>${N.master ? `<p class="muted">Tổng trước khi rút gọn là ${N.pyRaw} – số bậc thầy. Một số trường phái đọc đây là năm ${N.pyRaw}/${N.PY}: cùng chủ đề số ${N.PY} nhưng tầm vóc lớn hơn, áp lực cũng cao hơn.</p>` : ''}</div>
   <div><table class="mat l"><tbody><tr><td>Số chủ đạo</td><td><b>${N.lp}</b> – ${lp[0]}: ${lp[1]}; cần để ý: ${lp[2]}</td></tr><tr><td>Số ngày sinh</td><td><b>${N.bd}</b> – ${NUM_LP[N.bd][1]}</td></tr>
-  ${N.ex ? `<tr><td>Số sứ mệnh (tên)</td><td><b>${N.ex}</b> – ${NUM_LP[N.ex][0]}</td></tr><tr><td>Số linh hồn (nguyên âm)</td><td><b>${N.su}</b> – ${NUM_LP[N.su][1]}</td></tr>` : ''}</tbody></table>
+  ${N.ex ? `<tr><td>Số sứ mệnh (tên)</td><td><b>${N.ex}</b> – ${NUM_LP[N.ex][0]}</td></tr><tr><td>Số linh hồn (nguyên âm)</td><td>${N.su?'<b>'+N.su+'</b> – '+NUM_LP[N.su][1]:'Tên chưa có nguyên âm để tính'}</td></tr>` : ''}</tbody></table>
   <p class="muted">Cách tính: số chủ đạo = cộng từng chữ số của ngày, tháng, năm sinh (${N.d}/${N.m}/${N.y}) rồi rút gọn, giữ 11, 22, 33. Năm cá nhân = ngày + tháng sinh + năm xem, rút gọn về 1–9.${N.lp !== N.lpAll ? ` Cộng gộp một lần cả dãy số ra ${N.lpAll} – một số sách Việt dùng cách này.` : ''}</p></div></div></div>`;
   const link = `<div class="card sec"><h3>Ba phép cùng nhìn năm ${Y}</h3>
   <p class="muted">Cả ba môn đều có một phép "năm này rơi vào mảng nào của đời": Tử vi dùng <b>tiểu hạn</b> (mỗi năm một cung), Chiêm tinh cổ dùng <b>tiểu hạn chiêm tinh</b> (mỗi năm tuổi tiến một nhà từ cung mọc), Thần số học dùng <b>năm cá nhân</b> (chu kỳ 9 năm). Mảng nào được từ hai phép trở lên cùng chỉ là chủ đề rõ nhất của năm.</p>
@@ -5910,10 +6047,10 @@ function thanSoHTML(p, Y, name) {
   </tbody></table>
   <h4>Điểm giao nhau</h4>${meet.length ? `<ul class="tight">${meet.slice(0, 4).map(x => `<li><b>${AREA[x.k]}</b> – được ${x.by.join(', ')} cùng chỉ</li>`).join('')}</ul>` : '<p>Ba phép chỉ về các mảng khác nhau – năm có nhiều mặt, không mảng nào nổi hẳn.</p>'}
   ${R.care.length ? `<p><b>Mảng nên giữ gìn:</b> ${R.care.join('; ')}.</p>` : ''}
-  <p class="note">💡 <b>Định hướng năm ${Y}:</b> ${py[1].split(':')[0]} – ${meet.length ? 'dồn sức vào ' + meet.slice(0, 2).map(x => AREA[x.k].toLowerCase()).join(' và ') : 'chọn một mảng chính rồi làm đến nơi'}. ${/Cần/.test(R.ys.rate) ? 'Tử vi xếp vận năm "cần giữ": làm chắc, không mạo hiểm lớn.' : /Thuận/.test(R.ys.rate) ? 'Tử vi xếp vận năm thuận lợi: hợp để khởi việc đã chuẩn bị.' : ''} Đây là gợi ý để tự soi xét, không phải lời phán.</p></div>`;
-  const tv = TB2.luuNguyet(R.t, 'viet');
+  <p class="note">💡 <b>Định hướng năm ${Y}:</b> ${py[1].split(':')[0]} – ${meet.length ? 'dồn sức vào ' + meet.slice(0, 2).map(x => AREA[x.k].toLowerCase()).join(' và ') : 'chọn một mảng chính rồi làm đến nơi'}. ${HA.joint(p,R.t)}</p></div>`;
+  const tv = TB2.luuNguyet(R.t, method);
   const lunarOf = (mm) => { const l = T.solar2lunar(15, mm, Y); return l.year === Y ? Object.assign({}, tv[l.month - 1], { ten: tv[l.month - 1].ten + (l.leap ? ' (nhuận)' : '') }) : null; };
-  const months = `<div class="card sec"><h3>12 tháng: tháng cá nhân và hạn tháng Tử vi</h3><p class="muted">Tháng cá nhân tính theo tháng dương lịch; cột Tử vi lấy tháng âm chứa ngày 15 của tháng dương đó. Đặt cạnh nhau để so, không cộng gộp.</p>
+  const months = `<div class="card sec ha-calendar"><label class="ha-interactive">Nguyệt hạn <select class="ha-pick"><option value="viet">Phép Việt</option><option value="dauquan">Đẩu quân</option></select></label> <b class="ha-label">${HA.methodName(method)}</b><h3>12 tháng: tháng cá nhân và hạn tháng Tử vi</h3><p class="muted">Tháng cá nhân tính theo tháng dương lịch; cột Tử vi lấy tháng âm chứa ngày 15 của tháng dương đó. Đặt cạnh nhau để so, không cộng gộp.</p>
   <div class="scroll"><table class="mat l"><thead><tr><th>Tháng dương</th><th>Tháng cá nhân</th><th>Tháng âm</th><th>Hạn tháng Tử vi</th></tr></thead><tbody>${N.months.map((n, i) => `<tr><td>${i + 1}/${Y}</td><td><b>${n}</b> – ${NUM_PY[n][0]}</td>${(() => { const m = lunarOf(i + 1); return m ? `<td>${m.ten}</td><td>${m.cung.name} <span class="chip ${RATE_CLS(m.rate)}">${m.rate}</span></td>` : '<td class="muted">tháng âm năm trước</td><td class="muted">xem năm ' + (Y - 1) + '</td>'; })()}</tr>`).join('')}</tbody></table></div></div>`;
   const cyc = `<div class="card sec"><h3>Chu kỳ 9 năm</h3><div class="row" style="gap:8px">${N.cycle.map(c => `<div style="text-align:center;padding:8px 10px;border:1px solid ${c.Y === Y ? 'var(--gold)' : 'var(--line)'};border-radius:10px;min-width:74px;${c.Y === Y ? 'background:var(--sub)' : ''}"><div class="muted">${c.Y}</div><div style="font-size:24px;font-weight:800;color:var(--son)">${c.n}</div><div style="font-size:12px">${NUM_PY[c.n][0].split(' –')[0]}</div></div>`).join('')}</div>
   <p class="muted">Thần số học là hệ biểu tượng để tự soi xét, chưa có bằng chứng khoa học về khả năng dự báo. App đặt nó cạnh Tử vi và Chiêm tinh để bạn thấy chỗ các hệ cùng gợi ý, không để thay quyết định của bạn.</p></div>`;
@@ -5924,7 +6061,7 @@ V['than-so'] = () => {
   <p class="lead">Số chủ đạo, năm cá nhân và tháng cá nhân theo hệ Pythagoras – rồi đặt cạnh tiểu hạn Tử vi và tiểu hạn chiêm tinh của cùng năm để tìm chủ đề chung.</p>
   <div class="card">${birthForm('ts', { noUnknown: false, tuvi: true })}<div class="cta"><label class="f">Năm xem<input type="number" id="tsy" value="${now().y}" style="width:110px"></label><button class="btn p" id="go">Xem năm</button></div><p class="err" id="er"></p></div><div id="out" class="out"></div>`;
   bindBirth('ts');
-  $('#go').onclick = () => { try { $('#er').textContent = ''; const p = readBirth('ts'), Y = +$('#tsy').value || now().y; $('#out').innerHTML = thanSoHTML(p, Y, p.name); addReportBar($('#out')); } catch (e) { $('#er').textContent = e.message; } };
+  $('#go').onclick = () => { try { $('#er').textContent = ''; const p = readBirth('ts'), Y = +$('#tsy').value; checkYear(p,Y); $('#out').innerHTML = thanSoHTML(p, Y, p.name); const out=$('#out'); addReportBar(out);out.dataset.method='viet';if(!p.unk)HA.calendar(out,TB2.tuviDeep(p,Y));HA.connect(out,p,Y,'than-so'); } catch (e) { $('#out').replaceChildren(); $('#er').textContent = e.message; } };
 };
 (() => { const i = MODS.findIndex(m => m[0] === 'big-five'); if (!MODS.some(m => m[0] === 'than-so')) MODS.splice(i + 1, 0, ['than-so', '數', 'Thần số học', 'Số chủ đạo, năm cá nhân, nối với Tử vi – Chiêm tinh', 'Mệnh lý']); })();
 
@@ -6081,6 +6218,7 @@ function showHopDoi(A, B, relK) {
   const tw = r.W;
   $('#out').innerHTML = `<section class="tp" data-label="Tổng quan"><div class="grid2 sec"><div class="card row" style="align-items:center"><svg class="ring" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="70" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C * r.total / 100} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="95" text-anchor="middle" font-size="34" font-weight="800" fill="var(--ink)">${r.total}</text></svg>
    <div><h3>${r.verdict[0]}</h3><p style="margin:0"><b>${esc(na)}</b>${A.name ? ' (' + r.ra.toLowerCase() + ')' : ''} – <b>${esc(nb)}</b>${B.name ? ' (' + r.rb.toLowerCase() + ')' : ''}</p><p class="muted">Quan hệ: ${r.lbl}</p><p style="margin:6px 0 0"><span class="chip ${r.conf[1]}">Độ tin cậy: ${r.conf[0]}</span></p><p class="muted" style="margin:2px 0 0">${r.conf[2]}</p></div></div>
+  ${HA.guide('hop-doi', r.ra+' · '+r.rb+' · '+r.verdict[0], 'Phép đối chiếu Bát tự theo tuổi đạt '+r.hd.score+'/100 và được đọc cùng các phép ở bảng dưới.')}
    <div class="card"><h3>Điểm theo từng phép</h3><table class="mat l"><thead><tr><th>Phép</th><th>Điểm</th><th>Trọng số</th><th>Xét gì</th></tr></thead><tbody>
    ${bar('Bát tự – tuổi', r.hd.score, tw[0], 'chi năm, can năm, nạp âm, nhật chủ, cung phối')}${bar('Bát tự – thập thần chéo', r.sTG, tw[1], 'người kia là thần gì của mình, có bổ khuyết dụng thần không')}${bar('Tử vi chéo', r.sTV, tw[2], r.tv.exact ? 'Mệnh rơi vào cung nào của nhau, Tứ Hóa bay sang' : 'ước tính trung bình trên ' + r.tv.n + ' khả năng giờ sinh')}${bar('Thần số học', r.sNS, tw[3], 'nhóm số chủ đạo')}
    </tbody></table>${r.nMiss ? `<p class="note">Thiếu giờ sinh vẫn luận được phần lớn: <b>Bát tự tuổi</b> (3 trụ năm – tháng – ngày), <b>thập thần chéo</b> (dựa nhật chủ – chỉ sai nếu người đó sinh 23–24 giờ), <b>thần số học</b> và <b>sao hạn</b> không cần giờ. Chỉ <b>Tử vi chéo</b> cần giờ – app ước tính trên mọi giờ có thể và giảm trọng số.</p>` : ''}<p class="muted">Trọng số đổi theo quan hệ: quan hệ có trên – dưới (sếp, thầy, bố mẹ) coi trọng thập thần hơn vì nó cho biết ai "nể" ai.</p></div></div>
@@ -6090,7 +6228,7 @@ function showHopDoi(A, B, relK) {
    : `<p>Không rõ giờ sinh của ${[A.unk && esc(na), B.unk && esc(nb)].filter(Boolean).join(' và ')}, nên chưa biết chắc cung Mệnh. App lập lá số cho <b>đủ ${r.tv.n} khả năng</b> giờ sinh rồi xem kết quả nghiêng về đâu:</p>
    ${r.tv.perHour ? `<div class="scroll"><table class="mat l"><thead><tr><th>Nếu ${esc(A.unk ? na : nb)} sinh giờ</th><th>Mệnh ${esc(nb)} rơi vào cung của ${esc(na)}</th><th>Mệnh ${esc(na)} rơi vào cung của ${esc(nb)}</th><th>Kết quả</th></tr></thead><tbody>${r.tv.perHour.map(h => `<tr><td><b>${T.CHI[h.hz]}</b> <span class="muted">${pad(T.mod(h.hz * 2 - 1, 24))}–${pad(h.hz * 2 + 1)}h</span></td><td>${h.landB}</td><td>${h.landA}</td><td><span class="chip ${h.s > 1 ? 'good' : h.s < -1 ? 'bad' : ''}">${h.s > 1 ? 'thuận' : h.s < -1 ? 'lệch' : 'bình'}</span></td></tr>`).join('')}</tbody></table></div><p class="muted">Bảng trên cho thấy kết quả đổi thế nào theo từng giờ sinh có thể. Nếu nhớ đại khái buổi sinh (sáng, chiều, tối), hãy nhìn các dòng tương ứng.</p>` : ''}
    <ul class="tight">
-   <li>${Math.round(r.tv.pos * 100)}% khả năng cho kết quả thuận, ${Math.round(r.tv.neg * 100)}% khả năng lệch; điểm Tử vi trung bình ${r.sTV}/100.</li>
+   <li>${Math.round(r.tv.pos * 100)}% tổ hợp giờ được chấm thuận, ${Math.round(r.tv.neg * 100)}% tổ hợp giờ lệch; điểm Tử vi trung bình ${r.sTV}/100.</li>
    ${r.good.concat(r.bad).filter(x => /khả năng\)|mọi giờ sinh/.test(x)).map(x => `<li>${x}</li>`).join('')}</ul>
    <p class="muted">Vì là ước tính, phần Tử vi chỉ được tính ${r.nMiss === 1 ? '60' : '40'}% trọng số bình thường. Biết giờ sinh (kể cả giờ ước chừng) thì kết quả rõ hơn – có thể dùng trang <a href="#do-gio">Dò giờ sinh</a>.</p>`}</div>
 
@@ -6142,43 +6280,43 @@ const PMARK_HTML = () => `<div class="pmark" aria-hidden="true"><img class="wm" 
    Gom: tóm tắt 1 trang · Bát tự (tứ trụ, tổng luận, đại vận – lưu niên, sức khỏe – họa – giải) · Tử vi (lá số, tổng luận, 12 cung,
    từng sao, đại hạn – vận năm – hạn 12 tháng – sao hạn, sức khỏe – họa – giải, cải vận – đồng thuận) · Chiêm tinh · Thần số học & định hướng năm.
    Mỗi môn được lập bằng đúng hàm của trang riêng (cùng kết quả), rồi bỏ tab, bỏ nút, mở hết mục để in. */
-const R360_PARTS = [['tom', 'Tóm tắt một trang'], ['bazi', 'Bát tự'], ['tuvi', 'Tử vi đẩu số'], ['astro', 'Chiêm tinh'], ['so', 'Thần số học & định hướng năm']];
+const R360_PARTS = [['tom', 'Tóm tắt'], ['bazi', 'Bát tự'], ['tuvi', 'Tử vi đẩu số'], ['astro', 'Chiêm tinh'], ['so', 'Thần số học & định hướng năm']];
 const R360_SKIP_GON = ['Luận chi tiết', 'Luận 12 cung', 'Luận từng sao'];
 function r360Capture(stage, fn) {
   stage.innerHTML = '<div id="out" class="out"></div>';
-  try { fn(); } catch (e) { return `<p class="err">Không lập được phần này: ${esc(e.message)}</p>`; }
+  try { fn(); } catch (e) { throw new Error('Không lập được phần báo cáo. '+e.message); }
   return stage.querySelector('#out').innerHTML;
 }
 function r360Clean(html, gon) {
-  const d = document.createElement('div'); d.innerHTML = html;
+  const d = document.createElement('div'); d.innerHTML = html; HA.clean(d);
   d.querySelectorAll('.rtabs,.rptbar,.ai,.cta,.sample,.printhead,.printfoot').forEach(x => x.remove());
   d.querySelectorAll('section.tp').forEach(s => {
     const lab = s.dataset.label || '';
     if (lab === 'Hỏi tôi' || (gon && R360_SKIP_GON.includes(lab))) { s.remove(); return; }
-    s.hidden = false; s.classList.remove('tp'); s.classList.add('r360s');
-    const h = document.createElement('h3'); h.className = 'r360h'; h.textContent = lab; s.prepend(h);
+    s.hidden = false; s.classList.remove('tp'); s.removeAttribute('role'); s.classList.add('r360s');
+    const h = document.createElement('h3'); h.className = 'r360h'; h.textContent = lab; if (s.querySelector('h3')?.textContent.trim() !== lab && lab !== 'Lá số') s.prepend(h);
   });
   d.querySelectorAll('details').forEach(x => x.open = true);
   d.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   return d.innerHTML;
 }
 function r360Summary(p, Y) {
-  const b = T.bazi({ ...p, noHour: p.unk }), d = TB2.baziDeep(b, p.unk), H = T.HANH;
+  const b = T.bazi({ ...p, noHour: p.unk, trueSolar: !!p.ts }), d = TB2.baziDeep(b, p.unk, Y), H = T.HANH;
   const t = !p.unk ? TB2.tuviDeep(p, Y) : null, ys = t ? yearScore(t) : null;
   const ln = (d.liuNian || []).find(x => x.Y === Y), vh = TB2.vanHan(b.lunar.year, p.male, Y), sk = (LUAN.SAO[vh.sao] || [])[0];
   const N = numerology(p, Y), A = p.hasCoord ? T.astro(p) : null;
-  const tho = t && t.luu.age >= 13 ? thoRead(t) : null, bh = bzHealth(b, d);
+
   let con = null; try { con = t ? consensusRows(p, t, 1)[0].con : null; } catch (e) {}
   const best = t ? t.cung.slice().sort((x, y) => y.score - x.score).slice(0, 3) : [], weak = t ? t.cung.slice().sort((x, y) => x.score - y.score).slice(0, 3) : [];
   const row = (k, v) => `<tr><td><b>${k}</b></td><td>${v}</td></tr>`;
-  return `<div class="card sec"><h3>${esc(p.name || 'Hồ sơ')} – tóm tắt</h3><table class="mat l"><tbody>
+  return `${HA.guide('ho-so-360', 'Năm '+Y+' · '+b.dmName+' · Năm cá nhân '+N.PY+(t?' · Tiểu hạn '+t.luu.tieuHan.name:' · Chưa rõ giờ'), t?HA.joint(p,t):'Chưa đủ dữ liệu để so cung hạn.')}<div class="card sec"><h3>Thông tin nền</h3><table class="mat l"><tbody>
   ${row('Sinh', `${bornStr(p)} · ${p.male ? 'Nam' : 'Nữ'}${p.cityName ? ' · ' + esc(p.cityName) : ''} · âm lịch ${b.lunar.day}/${b.lunar.month}${b.lunar.leap ? ' nhuận' : ''}/${b.lunar.year}${p.unk ? ' · <i>không rõ giờ sinh</i>' : ''}`)}
   ${row('Bát tự', `${b.cols.slice(0, p.unk ? 3 : 4).map(c => c.g.name).join(' · ')} – nhật chủ <b>${b.dmName}</b>, ${d.level}; ${d.cach}. Dụng <b>${H[d.dung]}</b>, hỷ ${H[d.hy]}, kỵ ${d.ky.map(k => H[k]).join(', ')}`)}
   ${t ? row('Tử vi', `Mệnh ở ${T.CHI[t.menh]}: <b>${t.cung[t.menh].stars.join(', ') || 'vô chính diệu'}</b>; Thân cư ${t.cung[t.than].name}; ${t.menhNapAm}, ${t.cuc}; ${t.amduongLy}`) : row('Tử vi', '<span class="muted">Cần giờ sinh để lập lá số Tử vi.</span>')}
   ${A ? row('Chiêm tinh', `Mặt Trời ${T.SIGNS[A.planets[0].sign]}${p.unk ? ' (tại giờ tham chiếu trong ngày)' : ' · Mặt Trăng ' + T.SIGNS[A.planets[1].sign] + ' · cung mọc ' + T.SIGNS[A.asc.sign]}`) : ''}
   ${row('Thần số', `Số chủ đạo <b>${N.lp}</b> – ${NUM_LP[N.lp][0]} (${NUM_LP[N.lp][1]})`)}
   ${t ? row('Cung mạnh / cung cần giữ', `Mạnh: ${best.map(c => `${c.name} (${c.rate.toLowerCase()})`).join(', ')}. Cần giữ: ${weak.map(c => `${c.name} (${c.rate.toLowerCase()})`).join(', ')}`) : ''}
-  ${row('Sức khỏe nền', `${tho ? 'Tử vi: ' + tho.lv[0] + '. ' : ''}Bát tự: ${bh.items.length ? 'để ý ' + bh.items.slice(0, 3).map(o => TANG[o.h][1].split(',')[0]).join(', ') : 'ngũ hành khá cân bằng'}`)}
+  ${row('Cách dùng', 'Chọn một chủ đề để so sánh từng môn. Biểu tượng sức khỏe chỉ diễn đạt quan niệm truyền thống, không dùng chẩn đoán bệnh hay suy đoán tuổi thọ.')}
   </tbody></table></div>
   <div class="card sec"><h3>Năm ${Y}</h3><table class="mat l"><tbody>
   ${ys ? row('Tử vi', `tiểu hạn ${t.luu.tieuHan.name}, đại hạn ${t.luu.daiHan ? t.luu.daiHan.name : '-'} → <span class="chip ${RATE_CLS(ys.rate)}">${ys.rate}</span>`) : ''}
@@ -6188,11 +6326,11 @@ function r360Summary(p, Y) {
   ${con ? row('Mức đồng thuận', `<span class="chip ${con[1]}">${con[0]}</span>`) : ''}
   </tbody></table><p class="muted">Chi tiết từng phần ở các mục bên dưới. Đây là tham khảo theo văn hóa truyền thống, không phải lời phán.</p></div>`;
 }
-function r360AI(p, Y) {
+function r360AI(p, Y, method = 'viet') {
   try {
-    const b = T.bazi({ ...p, lon: p.lon, trueSolar: p.ts, noHour: p.unk }), d = TB2.baziDeep(b, p.unk), vh = { ...TB2.vanHan(b.lunar.year, p.male, Y), Y };
+    const b = T.bazi({ ...p, lon: p.lon, trueSolar: p.ts, noHour: p.unk }), d = TB2.baziDeep(b, p.unk, Y), vh = { ...TB2.vanHan(b.lunar.year, p.male, Y), Y };
     const parts = [baziText(p, b, d, vh)];
-    if (!p.unk) parts.push(tuviText(p, TB2.tuviDeep(p, Y)));
+    if (!p.unk) parts.push(tuviText(p, { ...TB2.tuviDeep(p, Y), method }));
     const N = numerology(p, Y); parts.push(`Thần số: số chủ đạo ${N.lp}, năm cá nhân ${Y}: ${N.PY} (${NUM_PY[N.PY][0]}).`);
     if (p.hasCoord && !p.unk) {
       const a = T.astro(p);
@@ -6204,28 +6342,35 @@ function r360AI(p, Y) {
   } catch (e) { return 'Lỗi tổng hợp dữ liệu: ' + e.message; }
 }
 function build360(p, Y, opts) {
-  const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:-99999px;top:0;width:1100px'; document.body.append(stage);
+  const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:-99999px;top:0;width:1100px'; document.body.append(stage); stage.setAttribute('aria-hidden','true');
   const outBox = $('#r360'), sec = [];
-  if (opts.tom) sec.push(['tom', 'Tóm tắt một trang', r360Summary(p, Y)]);
-  if (opts.bazi) sec.push(['bazi', 'Bát tự – Tứ trụ', r360Clean(r360Capture(stage, () => showBazi(p)), opts.gon)]);
+  try {
+  if (opts.tom) sec.push(['tom', 'Tóm tắt', r360Summary(p, Y)]);
+  if (opts.bazi) sec.push(['bazi', 'Bát tự – Tứ trụ', r360Clean(r360Capture(stage, () => showBazi(p, Y)), opts.gon)]);
   if (opts.tuvi) sec.push(['tuvi', 'Tử vi đẩu số', p.unk ? '<p class="muted">Không rõ giờ sinh nên không lập lá số Tử vi. Có thể dùng trang Dò giờ sinh để tìm giờ.</p>' : r360Clean(r360Capture(stage, () => showTuvi(p, Y)), opts.gon)]);
   if (opts.astro) sec.push(['astro', 'Chiêm tinh', p.unk ? '<p>Chưa rõ giờ sinh. Phần chiêm tinh theo cung mọc, thiên đỉnh và nhà cần giờ sinh đã xác nhận.</p>' : p.hasCoord ? r360Clean(r360Capture(stage, () => showAstro(p)), opts.gon) : '<p class="muted">Cần tọa độ nơi sinh để dựng bản đồ sao.</p>']);
   if (opts.so) sec.push(['so', 'Thần số học & định hướng năm', r360Clean(thanSoHTML(p, Y, p.name), opts.gon)]);
-  stage.remove();
+
+  } finally { stage.remove(); }
   outBox.id = 'out';
   outBox.innerHTML = `<div class="r360cover"><p class="muted" style="margin:0">Hồ sơ 360°</p><h2 class="r360t">${esc(p.name || 'Hồ sơ không tên')}</h2><p style="margin:4px 0 0">${bornStr(p)} · ${p.male ? 'Nam' : 'Nữ'} · năm xem ${Y} · bản ${opts.gon ? 'gọn' : 'đầy đủ'}</p></div>
-  <div class="r360toc card sec"><b>Mục lục</b><ol>${sec.map(([k, lab]) => `<li><a href="#" data-go="r360-${k}">${lab}</a></li>`).join('')}</ol></div>
-  ${sec.map(([k, lab, html], i) => `<div class="r360part" data-part="r360-${k}"><h2 class="r360p">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}. ${lab}</h2>${html}</div>`).join('')}
-  <div class="r360part"><h2 class="r360p">Hỏi tôi – luận tổng hợp</h2>${aiBox('chuyên gia tổng hợp Bát tự, Tử vi, thần số học và chiêm tinh', () => r360AI(p, Y), { ph: 'VD: Năm nay nên tập trung gì?', extra: 'Tổng hợp các môn thành một bức tranh chung: tính cách, điểm mạnh, điểm cần giữ, sức khỏe nên để ý, năm nay và 3 năm tới; chỉ rõ chỗ các môn đồng ý và chỗ khác nhau.' })}</div>`;
+  <div class="r360toc card sec"><b>Mục lục</b><ol>${sec.map(([k, lab]) => `<li><a href="#r360-${k}" data-go="r360-${k}">${lab}</a></li>`).join('')}</ol></div>
+  ${sec.map(([k, lab, html], i) => `<div class="r360part" id="r360-${k}" data-part="r360-${k}"><h2 class="r360p">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}. ${lab}</h2>${html}</div>`).join('')}
+  <div class="r360part ha-no-print"><h2 class="r360p">Hỏi tôi – luận tổng hợp</h2>${aiBox('chuyên gia tổng hợp Bát tự, Tử vi, thần số học và chiêm tinh', () => r360AI(p, Y, outBox.dataset.method), { focus: !p.unk, ph: 'VD: Năm nay nên tập trung gì?', extra: 'Tổng hợp các môn thành một bức tranh chung: tính cách, điểm mạnh, điểm cần giữ, sức khỏe nên để ý, năm nay và 3 năm tới; chỉ rõ chỗ các môn đồng ý và chỗ khác nhau.' })}</div>`;
   $$('[data-go]', outBox).forEach(a => a.onclick = (e) => { e.preventDefault(); const t = outBox.querySelector(`[data-part="${a.dataset.go}"]`); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+  outBox.dataset.method = 'viet';
+  if (!p.unk && opts.tuvi) HA.bind(outBox, TB2.tuviDeep(p,Y), p);
+  HA.clean(outBox);
   addReportBar(outBox);
+  if(!p.unk && !opts.tuvi && opts.so) HA.calendar(outBox,TB2.tuviDeep(p,Y));
+  HA.syncMonth(outBox); HA.connect(outBox,p,Y,'ho-so-360');
   const pages = Math.round(outBox.scrollHeight / 1050);
   const bar = outBox.querySelector('.rptbar'); if (bar) bar.insertAdjacentHTML('afterbegin', `<span class="muted" style="margin-right:auto">Ước khoảng ${pages} trang A4 khi in</span>`);
 }
 V['ho-so-360'] = () => {
   view.innerHTML = `<h2>Hồ sơ 360°</h2>
   <p class="lead">Toàn bộ cục diện một người trong một báo cáo: tóm tắt một trang, Bát tự, Tử vi, Chiêm tinh, Thần số học và định hướng năm. Lập xong bấm <b>In / Lưu PDF</b> hoặc <b>Tải báo cáo</b> ở đầu báo cáo.</p>
-  <div class="card">${birthForm('h3', { tuvi: true })}
+  <div class="card">${birthForm('h3', { tuvi: true, solar: true })}
   <div class="fg sec"><div class="f c6"><span class="fl">Mức chi tiết</span><div class="seg wrap"><label><input type="radio" name="h3m" value="full" checked>Đầy đủ</label><label><input type="radio" name="h3m" value="gon">Gọn – bỏ luận từng cung, từng sao</label></div></div>
   <div class="f c6"><span class="fl">Gồm các phần</span><div class="opts">${R360_PARTS.map(([k, l]) => `<label class="chk"><input type="checkbox" data-part="${k}" checked>${l}</label>`).join('')}</div></div></div>
   <div class="cta"><label class="f">Năm xem<input type="number" id="h3y" value="${now().y}" style="width:110px"></label><button class="btn p" id="go">Lập hồ sơ 360°</button></div><p class="err" id="er"></p></div>
@@ -6234,14 +6379,18 @@ V['ho-so-360'] = () => {
   $('#go').onclick = () => {
     try {
       $('#er').textContent = '';
-      const p = readBirth('h3'), Y = +$('#h3y').value || now().y, opts = { gon: $('input[name=h3m]:checked').value === 'gon' };
+      const p = readBirth('h3'), Y = +$('#h3y').value, opts = { gon: $('input[name=h3m]:checked').value === 'gon' };
       $$('[data-part]', view).forEach(c => { if (c.tagName === 'INPUT') opts[c.dataset.part] = c.checked; });
+      checkYear(p,Y);
+      if (!R360_PARTS.some(([k]) => opts[k])) throw new Error('Chọn ít nhất một phần để lập hồ sơ.');
+      if (p.unk && opts.tuvi && !opts.tom && !opts.bazi && !opts.astro && !opts.so) throw new Error('Cần giờ sinh cho Tử Vi. Chọn thêm Bát tự hoặc Thần số nếu chưa rõ giờ.');
       const box = $('#out') || $('#r360'); box.id = 'r360'; box.innerHTML = '<p class="muted">Đang lập hồ sơ…</p>';
-      setTimeout(() => { try { build360(p, Y, opts); } catch (e) { $('#er').textContent = e.message; } }, 30);
-    } catch (e) { $('#er').textContent = e.message; }
+      const request = box._request = {};
+      setTimeout(() => { if (!box.isConnected || box._request !== request) return; try { build360(p, Y, opts); } catch (e) { box.innerHTML = ''; $('#er').textContent = e.message; } }, 30);
+    } catch (e) { const old=$('#out')||$('#r360'); if(old){ old._request = null; old.replaceChildren(); } $('#er').textContent = e.message; }
   };
   const pick = store.get('h360pick', null);
-  if (pick != null) { store.set('h360pick', null); const sel = $('#h3 [data-k=prof]'); if (sel) { sel.value = pick; sel.dispatchEvent(new Event('change')); setTimeout(() => $('#go').click(), 50); } }
+  if (pick != null) { store.set('h360pick', null); const sel = $('#h3 [data-k=prof]'); if (sel) { sel.value = pick; sel.dispatchEvent(new Event('change')); const go=$('#go'); setTimeout(() => { if(go.isConnected)go.click() },50); } }
 };
 // Menu + nút "Xem 360°" ở trang Hồ sơ
 (() => { if (!MODS.some(m => m[0] === 'ho-so-360')) MODS.splice(1, 0, ['ho-so-360', '全', 'Hồ sơ 360°', 'Toàn bộ cục diện một người – xem và in một lần', 'Tổng quan']); })();
@@ -6640,13 +6789,427 @@ V['cai-dat-ai'] = () => {
   }
 })();
 
+// Shared reading, chart and report helpers. No external data or AI requests.
+const HA = (() => {
+  const types = ['Lộc','Quyền','Khoa','Kỵ'];
+  const colors = ['#116449','#9f3634','#86570e','#525f70','#162c52'];
+  const actionColors = ['#10614e','#914912','#195383','#9e3434'];
+  const abbrev = {'Mệnh':'Mệnh','Phụ Mẫu':'Phụ','Phúc Đức':'Phúc','Điền Trạch':'Điền','Quan Lộc':'Quan','Nô Bộc':'Nô','Thiên Di':'Di','Tật Ách':'Tật','Tài Bạch':'Tài','Tử Tức':'Tử','Phu Thê':'Phu','Huynh Đệ':'Huynh'};
+  const cache = new WeakMap();
+  const methodName = key => key === 'dauquan' ? 'Đẩu quân' : 'Phép Việt';
+  const spare = {
+    'Đẩu Quân':['Mốc đếm tháng','Lấy chi năm sinh, lùi theo tháng sinh rồi tiến theo giờ sinh. Khác với cung khởi tháng của năm xem.','Khi đối chiếu hai năm, ghi riêng chi của từng năm.'],
+    'Thiên Trù':['Bếp núc và chăm sóc','Cách chuẩn bị bữa ăn, tiếp đãi và chia sẻ điều kiện sinh hoạt.','Xem ai nhận phần chuẩn bị và việc nào nên chia lại.'],
+    'LN Văn Tinh':['Văn thư và học tập','Lưu niên Văn Tinh an theo can năm sinh, cách Lộc Tồn ba cung thuận. Tên có chữ lưu niên nhưng vị trí này thuộc lá số gốc.','Kiểm tra tài liệu, thời hạn và người xác nhận.'],
+    'Đường Phù':['Nề nếp và thủ tục','Nghĩa biểu tượng liên quan cách trình bày và quy trình. Từ Lộc Tồn lùi bảy cung.','Đối chiếu yêu cầu viết ra với việc thực tế đã làm.'],
+    'Quốc Ấn':['Thẩm quyền và trách nhiệm','Liên hệ với việc chịu trách nhiệm thay mặt một nhóm. Từ Lộc Tồn tiến tám cung.','Ghi cụ thể việc bạn được quyết và việc cần hỏi lại.']
+  };
+  const weights = [
+    [12,16,15,7,5],[9,8,7,7,7],[6,8,9,9,12],[7,19,12,12,8],[12,12,10,8,8],[5,6,7,7,6],
+    [9,8,15,13,19],[8,7,6,5,6],[7,5,5,14,8],[8,15,14,5,16],[15,6,14,9,10],[9,16,9,17,6]];
+  function weight(t) {
+    const v = [weights[t.yearG.chi][Math.floor(t.yearG.idx/12)],
+      [6,7,18,9,5,16,9,15,18,8,9,5][t.lunar.month-1],
+      [5,10,8,15,16,15,8,16,8,16,9,17,8,17,10,8,9,18,5,15,10,9,8,9,15,18,7,8,16,6][t.lunar.day-1],
+      [16,6,7,10,9,16,10,8,8,9,6,6][t.hourChi]];
+    const n = v.reduce((s,q)=>s+q,0);
+    return {v, label:`${Math.floor(n/10)} lượng ${n%10} chỉ`};
+  }
+  function field(t) {
+    if (cache.has(t)) return cache.get(t);
+    const C=t.cung, L=t.luu, z=n=>T.mod(n,12);
+    const at=new Map();
+    C.forEach(c=>[...c.stars,...c.minor].forEach(s=>at.set(s,c)));
+    const byCan=(can,from)=>TB2.HOA[can].map((s,k)=>({from,s,k,to:at.get(s)}));
+    const fly=C.map(c=>byCan(c.can,c));
+    const incoming=C.map(c=>fly.flat().filter(e=>e.to===c).sort((a,b)=>a.k-b.k));
+    const period=(g,year)=>{
+      const lt=TB2.LOCTON[g.can], b=g.chi;
+      const arr=[['Lộc Tồn',lt],['Kình Dương',lt+1],['Đà La',lt-1],['Thiên Mã',[2,11,8,5][b%4]]];
+      if(year) arr.push(['Thái Tuế',b],['Tang Môn',b+2],['Bạch Hổ',b+8],['Thiên Khốc',6-b],['Thiên Hư',6+b]);
+      return [...arr.map(([name,chi])=>({name,to:C[z(chi)]})),...byCan(g.can).map(e=>({...e,name:'Hóa '+types[e.k]}))];
+    };
+    const yr=period(L.yG,true), dv=L.daiHan?period(L.daiHan,false):[];
+    const lai=[2,3,4,5,6,7,8,9,10,11].map(i=>C[i]).find(c=>c.can===t.yearG.can);
+    const result={fly,incoming,yr,dv,lai,wt:weight(t),nat:byCan(t.yearG.can)};
+    cache.set(t,result);return result;
+  }
+  function printHits(items,c){
+    return items.filter(v=>v.to===c).map(v=>v.name+(v.s?' ('+v.s+')':'')).join(', ');
+  }
+  function aiData(t) {
+    const f=field(t),list=a=>a.map(e=>e.name+(e.s?' qua '+e.s:'')+' → '+e.to.name).join(', ');
+    return ['Năm '+t.luu.Y+' · '+list(f.yr),'Đại hạn · '+(list(f.dv)||'chưa có đại hạn tương ứng'),'Phi theo can cung, Nhâm Khoa '+TB2.HOA[8][2],...f.fly.map(a=>a[0].from.name+' → '+a.map(v=>types[v.k]+' ('+v.s+') '+v.to.name).join(', '))].join('\n');
+  }
+  function joint(p,t) {
+    const r=consensusRows(p,t,1)[0];
+    return `Tử Vi ở mức ${r.tv.rate.toLowerCase()}, Bát tự ${r.ln?r.ln.rate.toLowerCase():'chưa có dữ liệu'}. ${r.con[0]==='Trái chiều'?'Các hướng đọc khác nhau. Chỉ thử một việc nhỏ, ghi kết quả rồi mới cân nhắc mở rộng.':'Đối chiếu gợi ý với nguồn lực và lịch thực tế. Chọn một việc có thể kiểm tra lại sau một tháng.'}`;
+  }
+  function clean(box, exporting=false){
+    if(!box)return;
+    for(const s of $$('section[data-label],.r360s',box)){
+      const h=s.querySelector('.sech,.r360h');
+      if(h && (h.textContent==='Lá số'||h.textContent===s.querySelector('h3:not(.r360h)')?.textContent))h.remove();
+    }
+    if(exporting){
+      $$('.ha-interactive,.ha-no-print,.ha-tap,.ha-drawer,.ha-nav',box).forEach(q=>q.remove());
+      $$('.ha-board [tabindex]',box).forEach(q=>{q.removeAttribute('tabindex');q.removeAttribute('role')});
+      $$('.ha-zoom',box).forEach(q=>q.classList.remove('ha-zoom'));
+    }
+  }
+  function bind(box,t,p) {
+    if(!box||!$('.ha-board',box))return;
+    const chart=$('.ha-board',box), wrap=chart.closest('.ha-wrap'), drawer=$('.ha-drawer',wrap), btn=$('.ha-mag',wrap);
+    let selected=-1;
+    function show(z,scroll){
+      selected=z;
+      const C=t.cung, c=C[z], f=field(t);
+      $$('.ha-p',chart).forEach(g=>{
+        const d=+g.dataset.p, dist=T.mod(d-z,12), label=z<0?'':({0:'Đang xem',4:'Tam hợp',8:'Tam hợp',6:'Xung chiếu',1:'Giáp',11:'Giáp'}[dist]||'');
+        g.setAttribute('aria-pressed',String(d===z));g.classList.toggle('ha-active',d===z);
+        g.classList.toggle('ha-related',z>=0 && [4,6,8].includes(dist));
+        const chip=$('.ha-call',g);
+        const receive=z<0?[]:f.fly[z].filter(e=>e.to===C[d]).map(e=>types[e.k]);
+        chip.textContent=[label,receive.length?(z===d?'Tự ':'← ')+receive.join(' · '):''].filter(Boolean).join('   ');
+        chip.parentElement.style.display=chip.textContent?'':'none';
+      });
+      drawer.hidden=!c;
+      if(!c)return;
+      const jump=v=>`<button type="button" class="ha-go" data-jump="${v.chi}">${v.name}</button>`;
+      const build=(e,going)=>`<li><b style="color:var(--son)">Hóa ${types[e.k]}</b> · ${e.s} ${e.from===e.to?'↺ tự hóa':(going?'→ ':'← ')+jump(going?e.to:e.from)}</li>`;
+      const r=LUANTV.cung(t,z);
+      drawer.innerHTML=`<div class="row"><h3>${c.name} · ${T.CAN[c.can]} ${T.CHI[z]}</h3><button type="button" class="btn t" data-jump="-1">Bỏ chọn</button></div>
+      <p>${c.bright.map(v=>v.s+' ('+TB2.BNAME[v.b]+')').join(', ')||'Vô chính diệu, đối cung '+r.xung.name} · ${c.rate} (${c.score} điểm). ${take(c.name)}</p>
+      <p>Tam hợp ${jump(r.th[0])} và ${jump(r.th[1])} · Xung chiếu ${jump(r.xung)} · Giáp ${jump(r.nbL)} và ${jump(r.nbR)}</p>
+      <div class="grid2"><div><h4>Phi đi</h4><ul>${f.fly[z].map(e=>build(e,true)).join('')}</ul></div>
+      <div><h4>Nhập về</h4>${f.incoming[z].length?'<ul>'+f.incoming[z].map(e=>build(e,false)).join('')+'</ul>':'Không nhận Hóa theo can 12 cung.'}</div></div>
+      <p>Đại hạn · ${printHits(f.dv,c)||'Không có sao đại vận trong nhóm đang xét.'}<br>Năm ${t.luu.Y} · ${printHits(f.yr,c)||'Không có sao lưu trong nhóm đang xét.'}</p>
+      <p>Tháng ${TB2.luuNguyet(t,t.method).find(v=>v.cung===c).m} âm lịch · ${methodName(t.method)}</p>
+      ${$('.cd[data-z]',box)?'<button type="button" class="btn p ha-jump-reading">Đọc bài luận cung '+c.name+'</button>':''}`;
+      if(scroll && matchMedia('(max-width:760px)').matches)drawer.scrollIntoView({block:'start'});
+    }
+    const listen=()=>{
+      chart.onclick=e=>{const g=e.target.closest('[data-p]');if(g)show(+g.dataset.p,true)};
+      chart.onkeydown=e=>{if(e.target.matches('[data-p]')&&['Enter',' '].includes(e.key)){e.preventDefault();show(+e.target.dataset.p,true)}};
+    };
+    listen();
+    drawer.onclick=e=>{
+      const j=e.target.closest('[data-jump]');if(j)show(+j.dataset.jump,false);
+      if(e.target.closest('.ha-jump-reading')){
+        $$('.rtab',box).find(b=>b.textContent==='Luận 12 cung')?.click();
+        const dest=$('.cd[data-z="'+selected+'"]',box);
+        if(dest){dest.open=true;dest.scrollIntoView({block:'start'});}
+      }
+    };
+    btn.onclick=()=>{const on=wrap.classList.toggle('ha-zoom');btn.textContent=on?'Vừa trang':'Phóng to';btn.setAttribute('aria-pressed',String(on))};
+    box.dataset.method='viet';t.method='viet';
+    const switchMonth=method=>{
+      t.method=method;box.dataset.method=method;
+      const form=$('#h3,#tv');if(form)form.dataset.method=method;
+      const ms=TB2.luuNguyet(t,method);
+      $$('.ha-mo',chart).forEach(e=>e.textContent='Th. '+ms.find(m=>m.cung.chi===+e.dataset.z).m);
+      $$('.ha-method',box).forEach(el=>el.textContent=methodName(method));
+      $$('.ha-months',box).forEach(e=>{e.innerHTML=monthHTML(t,method);if(p)$$('details',e).forEach(d=>d.open=true)});
+      $$('.ha-pick',box).forEach(s=>s.value=method);
+      $$('input[name=mmeth]',box).forEach(q=>q.checked=q.value===method);
+      if(p && $('.ha-calendar',box)){
+        const cal=$('.ha-calendar',box);
+        $$('.ha-calendar tbody tr',box).forEach((row,i)=>{
+          const l=T.solar2lunar(15,i+1,t.luu.Y);if(l.year!==t.luu.Y)return;
+          const m=ms[l.month-1];row.cells[3].innerHTML=`${m.cung.name} <span class="chip ${RATE_CLS(m.rate)}">${m.rate}</span>`;
+        });
+        $('.ha-label',cal).textContent=methodName(method);
+      }
+      $$('.ha-when',box).forEach(el=>el.textContent=ms.find(m=>m.cung.chi===+el.dataset.z).m);
+      if(selected>=0)show(selected,false);
+    };
+    $$('input[name=mmeth],.ha-pick',box).forEach(r=>r.onchange=()=>switchMonth(r.value));
+  }
+
+  function board(p,t,method){
+    const C=t.cung,L=t.luu,F=field(t),M=TB2.luuNguyet(t,method);
+    const slots=[[2,3],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3]];
+    const ink='#172c49',gold='#957030',red='#913532',jade='#176551',paper='#fffaf0',sub='#574c41',edge='#c9b382';
+    const txt=(x,y,text,sz=21,color=ink,bold=false,align='middle',width=370,attr='')=>{
+      text=String(text??'').normalize('NFC');
+      let w=0;for (const ch of text) w+=/[iÌlI1íịỉỳ .,:()·]/.test(ch)?.29:/[WMĐA-HQ-TV-ZƯƠÔẮẤỮỆỌ]/.test(ch)?.79:.55;
+      return `<text x="${x}" y="${y}" text-anchor="${align}" font-size="${sz}" font-weight="${bold?700:400}" fill="${color}" ${sz*w>width?'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"':''} ${attr}>${esc(text)}</text>`;
+    };
+    const rect=(x,y,w,h,fill,stroke='none',r=0,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" ${a}/>`;
+    const line=(x,y,w,col=edge)=>`<path stroke="${col}" d="M${x} ${y}h${w}"/>`;
+    const lotus=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke-width="2" stroke="#dbbb72">${[-68,-43,-22,0,22,43,68].map(r=>`<path transform="rotate(${r})" d="M0 0Q-38-34 0-96Q38-34 0 0Z"/>`).join('')}<path d="M-80 -6Q0 12 80 -6"/></g>`;
+    const cn=c=>T.CAN[c.can]+' '+T.CHI[c.chi], short=c=>abbrev[c.name]||c.name, color=s=>colors[SAOLUAN.STAR[s]?.[0]]||sub;
+    function cell(c){
+      const z=c.chi,[i,j]=slots[z], x=32+i*384,y=122+j*496;
+      const tags=[c.isThan?'THÂN':'',c===L.daiHan?'ĐẠI HẠN':'',c===L.tieuHan?'TIỂU HẠN':'',F.lai===c?'LAI NHÂN':''].filter(Boolean);
+      let h=`<g class="ha-p" role="button" aria-pressed="false" tabindex="0" aria-label="Cung ${c.name}, ${cn(c)}, xem phi hóa" data-p="${z}" transform="translate(${x} ${y})">`;
+      h+=rect(0,0,384,496,j%2===i%2?'#fffaf0':'#fcf5e5','#816336',0,'class="ha-bg"')+rect(1,1,382,43,z===t.menh?'#f3e2bb':'#f2e9d2');
+      h+=txt(10,29,cn(c),19,sub,true,'start',92)+txt(192,30,c.name.toUpperCase(),24,z===t.menh?red:ink,true,'middle',176)+txt(374,29,c.daiHan+'–'+(c.daiHan+9),19,gold,true,'end',85);
+      h+=txt(192,65,tags.join('  ◆  '),17,red,true);
+      h+=c.bright.length?c.bright.map((s,k)=>txt(c.bright.length===1?192:97+190*k,96,s.s+' ('+s.b+')',25,color(s.s),true,'middle',c.bright.length===1?354:180)).join(''):txt(192,95,'Vô chính diệu',23,sub);
+      h+=line(15,107,354);
+      const minus=s=>TB2.SAT.includes(s)||LUANTV.SAT_LIKE(s)||['Phá Toái','Thiên Thương','Thiên Sứ','Thiên La','Địa Võng','Thiên Hư','Thiên Khốc','Cô Thần','Quả Tú','Lưu Hà','Thiên Diêu','Kiếp Sát'].includes(s);
+      const a=[...new Set(c.minor)].filter(s=>![c.bacsi,c.thaitue,c.trangsinh].includes(s));
+      const cols=[a.filter(s=>!minus(s)),a.filter(minus)],rows=Math.max(5,...cols.map(v=>v.length)),step=131/rows;
+      cols.forEach((col,k)=>col.forEach((s,n)=>{
+        const name=s+(SAOLUAN.DAC[s]?(SAOLUAN.DAC[s].includes(z)?' (Đ)':' (H)'):'');
+        h+=txt(k?371:13,111+step*(n+.81),name,Math.min(21.5,step*.96),color(s),/^Hóa /.test(s),k?'end':'start',178);
+      }));
+      const streams=(a,prefix,y,col)=>{
+        const v=a.filter(e=>e.to===c).map(e=>prefix+e.name),split=v.length>1?Math.ceil(v.length/2):1;
+        return v.length?[v.slice(0,split),v.slice(split)].map((row,n)=>row.length?txt(192,y+(v.length===1?11:n*21),row.join(' · '),19,col,true,'middle',360):'').join(''):txt(192,y+11,prefix+' —',17,'#9b8a6b');
+      };
+      h+=line(12,246,360)+streams(F.yr,'L.',266,jade)+streams(F.dv,'ĐV.',309,'#733f68');
+      h+=rect(7,341,370,86,'#f6ecd5','none',4);
+      const row=(n,arr,received)=>{
+        h+=txt(32,n,received?'Nhập':'Phi',17,ink,true,'middle',45);
+        types.forEach((v,k)=>{
+          const e=arr.filter(q=>q.k===k),names=e.map(q=>q.from===q.to?'↺':short(received?q.from:q.to));
+          const x=96+80*k;
+          if(!received)h+=txt(x,359,v,18,actionColors[k],true);
+          const lines=names.length>2?[names.slice(0,Math.ceil(names.length/2)),names.slice(Math.ceil(names.length/2))]:[names];
+          lines.forEach((b,i)=>h+=txt(x,n+(lines.length>1?i*16-8:0),b.join('·')||'–',lines.length===1?18:16,actionColors[k],false,'middle',75));
+        });
+      };
+      row(382,F.fly[z],false);row(412,F.incoming[z],true);
+      h+=txt(192,449,c.bacsi+'   ·   '+c.thaitue,20,sub,true)+line(8,458,368);
+      h+=txt(12,484,'TH '+T.CHI[T.mod(t.yearG.chi+c.tieuHan[0]-1,12)],19,ink,true,'start',96)+txt(192,484,c.trangsinh,21,red,true,'middle',153)+txt(372,484,'Th. '+M.find(m=>m.cung===c).m,19,ink,true,'end',83,`class="ha-mo" data-z="${z}"`);
+      return h+'<g class="ha-tap" style="display:none">'+rect(5,45,374,26,ink,'none',3)+txt(192,65,'',17,'#fff4cf',true,'middle',360,'class="ha-call"')+'</g></g>';
+    }
+    const mid=()=>{
+      const a=t.lunar,d=T.gzIdx(T.jdFromDate(p.d,p.m,p.y)+(p.h>=23?1:0)+49),mon=T.gz(T.mod(t.yearG.can*2+a.month+1,10),(a.month+1)%12),hr=T.gz((d.can*2+t.hourChi)%10,t.hourChi);
+      let h=`<g transform="translate(416 618)">`+rect(1,1,766,990,'#faf1da',gold)+rect(12,12,744,968,'none',edge,9);
+      h+='<g opacity=".15">'+lotus(384,715,3.8)+Array.from({length:12},(_,i)=>`<ellipse cx="384" cy="495" rx="305" ry="139" stroke="#c39950" fill="none" transform="rotate(${15*i} 384 495)"/>`).join('')+'</g>';
+      const m=(y,v,s=24,c=ink,b=false)=>txt(384,y,v,s,c,b,'middle',693);
+      h+=m(57,'THIÊN BÀN   ·   TỬ VI ĐẨU SỐ',26,gold,true)+m(110,p.name||'Lá số cá nhân',42,ink,true)+m(150,t.amduong+'   ·   '+t.yearG.name+'   ·   '+t.amduongLy.split(' – ')[0],24,red,true);
+      h+=line(46,175,676)+m(215,'Dương lịch  ·  '+bornStr(p),26,ink,true)+m(252,`Âm lịch  ·  ${a.day}/${a.month}${a.leap?' nhuận':''}/${a.year}   ·   Giờ ${T.CHI[t.hourChi]}`);
+      [t.yearG,mon,d,hr].forEach((v,i)=>{const x=128+i*170;h+=txt(x,298,['NĂM','THÁNG','NGÀY','GIỜ'][i],18,gold,true)+txt(x,330,v.name,25,ink,true)});
+      h+=line(46,352,676);
+      [[t.menhNapAm,t.cuc],['Mệnh chủ · '+t.menhChu,'Thân chủ · '+t.thanChu],['Thân cư '+C[t.than].name,'Lai nhân · '+F.lai.name]].forEach((a,i)=>a.forEach((v,j)=>h+=txt(213+342*j,394+39*i,v,24,ink,!i,'middle',329)));
+      h+=m(513,t.menhCuc.split(' – ')[0]+'   ·   Cân lượng '+F.wt.label,24,red,true)+line(46,540,676);
+      h+=m(578,'TỨ HÓA NĂM SINH   ·   CAN '+T.CAN[t.yearG.can].toUpperCase(),21,gold,true);
+      F.nat.forEach(e=>{h+=txt(216+336*(e.k%2),620+40*Math.floor(e.k/2),types[e.k]+' · '+e.s+' → '+short(e.to),22,actionColors[e.k],true,'middle',326)});
+      h+=line(46,688,676)+m(730,'Năm xem '+L.Y+'  ·  '+L.yG.name+'  ·  '+L.age+' tuổi âm',28,ink,true);
+      h+=m(769,'Đại hạn '+(L.daiHan?.name||'chưa vào hạn')+'   ·   Tiểu hạn '+L.tieuHan.name,24,red,true);
+      h+=m(810,'Cách cục  ·  '+(t.cach.slice(0,2).map(v=>v[0]).join('  /  ')||'Xem theo từng cung'),23,ink,true);
+      h+=line(46,836,676);
+      T.HANH.forEach((v,i)=>h+=txt(125+i*130,872,'◆ '+v,21,colors[i],true));
+      h+=m(905,'M Miếu   ·   V Vượng   ·   Đ Đắc   ·   B Bình   ·   H Hãm',21,sub);
+      h+=m(939,'L. Lưu năm    ·    ĐV. Đại vận    ·    ↺ Tự hóa    ·    TH Tiểu hạn',20,sub);
+      h+=txt(384,966,methodName(method),18,gold,true,'middle',320,'class="ha-method"');
+      return h+'</g>';
+    };
+    let borders='';
+    const marks=new Map();
+    for(const [a,n] of [[t.tuan,'TUẦN'],[t.triet,'TRIỆT']]){
+      const [u,v]=a.map(z=>slots[z]),x=32+(u[0]+v[0]+1)*192,y=122+(u[1]+v[1]+1)*248;
+      const key=[x,y].join();marks.set(key,[x,y,(marks.get(key)?.[2]||'')+n]);
+    }
+    for(let [x,y,n] of marks.values()){
+      const w=n.length>5?151:82;if(w>90)n='TUẦN · TRIỆT';
+      if ((y-122)%496===0){x+=x<800?105:-105;}borders+=rect(x-w/2,y-10,w,20,ink,gold,4)+txt(x,y+5,n,16,'#ffebb7',true,'middle',w-6);
+    }
+    const svg=`<svg class="ha-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2200" aria-label="Lá số Tử Vi, năm ${L.Y}" role="group" font-family="Georgia, 'Times New Roman',serif">
+    ${rect(0,0,1600,2200,ink)}${rect(13,13,1574,2174,'none','#ddbf78',8,'stroke-width="3"')}${rect(24,114,1552,2000,paper,gold)}
+    <image href="${LOGO_GOLD}" x="40" y="17" width="335" height="90" preserveAspectRatio="xMinYMid meet"/>
+    ${lotus(474,89,.51)}${lotus(1126,89,.51)}${txt(800,75,'LÁ SỐ TỬ VI',44,'#f9e5af',true,'middle',540,'letter-spacing="6"')}
+    ${txt(1552,58,'HỒNG ANH HUYỀN HỌC',24,'#f9e5af',true,'end') }${txt(1552,88,'TỬ VI  ·  '+L.Y,20,'#f9e5af',false,'end')}
+    ${C.map(cell).join('')}${mid()}<g pointer-events="none">${borders}</g>
+    ${txt(800,2159,'HỒNG ANH HUYỀN HỌC    ◆    honganhhuyenhoc.github.io    ◆    Thông tin tham khảo theo quy ước truyền thống',22,'#f5e1b0',false,'middle',1470)}</svg>`;
+    return `<div class="ha-wrap">
+      <div class="ha-interactive ha-tools"><label>Nguyệt hạn <select class="ha-pick"><option value="viet">Phép Việt</option><option value="dauquan">Đẩu quân</option></select></label><button type="button" class="btn t ha-mag" aria-pressed="false">Phóng to</button><button type="button" class="btn t ha-paper">In riêng lá số</button></div>
+      <div class="ha-board">${svg}</div>
+      <p class="muted ha-interactive">Chọn một cung để xem sao nhập, phi đi và các cung liên hệ. Trên điện thoại, phóng to rồi kéo để đọc từng ô.</p>
+      <div class="ha-drawer card ha-interactive" hidden></div></div>
+      ${guide('tu-vi',`Mệnh tại ${T.CHI[t.menh]} · ${C[t.menh].stars.join(' và ')||'Vô chính diệu'} · Thân cư ${C[t.than].name} · Tiểu hạn ${L.Y} ở ${L.tieuHan.name}.`,take(L.tieuHan.name))}
+      <details class="ha-ref"><summary>Đọc ký hiệu và đối chiếu quy ước an sao</summary><p>Trong mỗi ô, bên trái là sao trợ và sao trung tính, bên phải là sao cần chú ý. Ba vòng sao nằm dưới cùng. Chỉ ghi độ sáng khi có bảng. Hai dòng Phi và Nhập viết tắt tên cung, cùng đọc theo bốn cột Lộc, Quyền, Khoa, Kỵ. Dấu ↺ là trường hợp nguồn và đích trùng nhau. Xem từng sao ở phần luận 12 cung.</p>
+      <p>Hóa Khoa can Nhâm theo ${TB2.HOA[8][2]}. Lai nhân lấy cung đồng can năm sinh trong dải Dần đến Hợi. Lộc, Kình, Đà và Tứ Hóa của đại vận theo can cung đại hạn, Thiên Mã theo chi cung ấy. Đẩu Quân gốc dùng năm sinh. Phép tháng đang chọn là <b class="ha-method">${methodName(method)}</b>.</p>
+      <p>Cân lượng năm + tháng + ngày + giờ âm lịch = ${F.wt.v.join(' + ')} chỉ = ${F.wt.label}. Tháng nhuận lấy số tháng gốc. Chỉ hiển thị để đối chiếu, không cộng điểm.</p>
+      <p>Đọc thêm · <a href="https://thuvien.kabala.vn/ebook/Huyen-Hoc-Dong-Phuong/Tu-Vi/Tuvi-trumetin.pdf#page=15" target="_blank" rel="noreferrer">Tử Vi – Trừ Mê Tín</a> · <a href="https://thaiattuvi.com/sao-dau-quan" target="_blank" rel="noreferrer">Đẩu Quân</a> · <a href="https://thientuvi.com/can-xuong-doan-so.html" target="_blank" rel="noreferrer">Bảng cân lượng tham khảo</a>. Các dị bản có thể khác.</p></details>`;
+  }
+
+  const prompts={
+    'Mệnh':['Khi phải tự quyết, bạn ưu tiên điều gì?','Nhìn lại một lựa chọn gần đây. Bạn đã hỏi ý kiến vì cần dữ liệu hay vì sợ chọn sai?','Viết hai tiêu chí trước khi chọn.','Sau bảy ngày, kiểm tra tiêu chí nào thực sự có ích.'],
+    'Phụ Mẫu':['Bạn cần điều gì từ người lớn trong gia đình?','Một lời hỏi thăm có thể bị nghe thành lời nhắc nhở. Thử tách ý định của người nói khỏi điều bạn nghe được.','Nói rõ bạn muốn được lắng nghe hay muốn xin lời khuyên.','Hẹn một việc chăm sóc cụ thể và hỏi lại xem có phù hợp.'],
+    'Phúc Đức':['Điều gì giúp bạn hồi phục sau một tuần khó khăn?','Hãy nhớ một nếp nhà khiến bạn được nâng đỡ và một nếp khiến bạn thấy nặng trách nhiệm.','Giữ một sinh hoạt chung mà cả nhà tự nguyện.','Sau hai tuần, hỏi từng người muốn giữ hay đổi điều gì.'],
+    'Điền Trạch':['Không gian sống đang hỗ trợ hay cản trở sinh hoạt?','Chọn một bất tiện thường lặp lại, như chỗ làm việc bị gián đoạn. Xem nguyên nhân nằm ở cách bố trí hay lịch sử dụng.','Thử thay đổi một góc nhỏ trước khi mua sắm.','Ghi số lần bất tiện lặp lại trong tuần kế tiếp.'],
+    'Quan Lộc':['Bạn làm tốt nhất khi được giao quyền đến đâu?','Nếu một việc thường bị trả lại, thử tìm lúc yêu cầu thay đổi và ai có quyền chốt kết quả.','Chốt đầu ra, người duyệt và hạn hoàn thành bằng văn bản.','Theo dõi số vòng phải làm lại trong hai đầu việc tới.'],
+    'Nô Bộc':['Ai giúp bạn hoàn thành công việc và hai bên đang mong gì?','Khi tiến độ phụ thuộc một người khác, xem lại khâu bàn giao trước khi suy đoán thái độ của họ.','Mỗi người nhắc lại phần mình phụ trách.','Thống nhất cách báo sớm khi có việc trễ hẹn.'],
+    'Thiên Di':['Bạn thích nghi ra sao khi thay đổi môi trường?','Nhớ lần đầu vào một nhóm mới. Điều làm bạn bối rối là thiếu thông tin hay chưa biết hỏi ai?','Tìm một đầu mối có thể xác nhận quy tắc của nhóm.','Sau lần gặp kế tiếp, ghi một điều khác với phỏng đoán ban đầu.'],
+    'Tật Ách':['Thói quen nào dễ mất đi khi bạn bận?','Đọc cung này như lời nhắc về nhịp sống. Sao và điểm cung không cho biết bệnh, tai nạn hay tuổi thọ.','Ghi lịch làm việc, nghỉ ngơi và cảm nhận trong một tuần.','Dành lại một khoảng nghỉ khả thi. Nếu có lo ngại sức khỏe, trao đổi với người có chuyên môn.'],
+    'Tài Bạch':['Bạn có biết nguồn lực đang đi đâu?','Một tháng có nhiều khoản chi nhỏ có thể dễ bị bỏ qua hơn một khoản lớn. Hãy xem sổ thực tế trước khi diễn giải sao Hao.','Phân loại khoản đã chi thành cố định, linh hoạt và phát sinh.','Cuối tháng so với kế hoạch. Không dùng điểm sao để quyết định đầu tư.'],
+    'Tử Tức':['Bạn tạo khoảng tự chủ cho con hoặc người được hướng dẫn thế nào?','Nhớ lần bạn muốn làm thay để tiết kiệm thời gian. Người kia có cơ hội tự chọn cách làm không?','Hỏi họ muốn thử gì và cần bạn hỗ trợ ở đâu.','Hẹn lúc cùng xem lại kết quả. Cung này không xác định khả năng sinh con.'],
+    'Phu Thê':['Hai người thống nhất kỳ vọng bằng cách nào?','Một việc bị bỏ quên có thể do mỗi người hiểu thời hạn khác nhau. Hỏi lại điều đã thống nhất thay vì đoán ý đối phương.','Mỗi người nêu một việc muốn chia sẻ trong tuần.','Chọn thời điểm kiểm tra lại thỏa thuận và điều chỉnh nếu cần.'],
+    'Huynh Đệ':['Bạn và người ngang hàng chia trách nhiệm có rõ ràng không?','Trong một việc chung của gia đình, so sánh phần việc đã hứa với phần mỗi người thực sự có thể làm.','Tách việc gấp khỏi việc có thể luân phiên.','Ghi tên người phụ trách, thời hạn và cách đổi ca khi cần.']
+  };
+  const take=n=>prompts[n]?.[2]||'Đối chiếu điều vừa đọc với một tình huống cụ thể.';
+  const verdict=c=>({'Tốt':'Có nhiều yếu tố hỗ trợ theo thang điểm. Chọn một thế mạnh đã có bằng chứng để phát huy.','Khá':'Có điểm tựa để thử sức trong phạm vi nhỏ và xem phản hồi.','Trung bình':'Các yếu tố đan xen. Kiểm tra điều kiện cụ thể trước khi diễn giải.','Cần lưu ý':'Ưu tiên chuẩn bị phương án dự phòng cho việc dễ vướng.'})[c.rate];
+  function path(t,c,r){
+    const z=c.chi, f=field(t),L=t.luu,a=prompts[c.name],m=TB2.luuNguyet(t,'viet').find(v=>v.cung===c);
+    const focus=['nguồn lực','quyền chủ động','kiến thức và sự ghi nhận','điểm dễ vướng'];
+    const detail=e=>`${types[e.k]} qua ${e.s} ${e.to===e.from?'↺ tự hóa':'→ '+e.to.name}`;
+    const out=f.fly[z],via=f.incoming[z],u=via.find(e=>e.from!==c),g=c.goodHere,b=c.badHere;
+    const during=[L.daiHan===c?'đại hạn':null,L.tieuHan===c?'tiểu hạn':null,L.yG.chi===z?'Lưu Thái Tuế':null].filter(Boolean);
+    return `<div class="ha-path">
+      <h4>${a[0]}</h4>
+      <p>${c.stars.length?c.bright.map(x=>x.s+' '+TB2.BNAME[x.b]).join(' và '):'Vô chính diệu, đọc cùng '+r.xung.name+' ở '+T.CHI[r.xung.chi]}. ${a[1]}</p>
+      <p><b>Chỗ dựa và trở ngại</b> · ${g.length?'Xem tác dụng hỗ trợ của '+g.join(', ')+'.':'Tìm thêm điều kiện hỗ trợ ở '+r.th.map(v=>v.name).join(' và ')+'.'} ${b.length?'Đọc kèm '+b.join(', ')+' trước khi kết luận.':'Kiểm tra thêm đối cung '+r.xung.name+' để tránh chỉ nhìn một phía.'}</p>
+      <p><b>Phi đi từ can ${T.CAN[c.can]}</b> · ${out.map(detail).join(' · ')}.</p>
+      <p><b>Nhập về ${c.name}</b> · ${via.map(e=>types[e.k]+' qua '+e.s+(e.from===c?' ↺':' từ '+e.from.name)).join(' · ')||'Không có đường nhập theo can của 12 cung'}. ${u?'Khi xem '+c.name+', hãy kiểm tra yếu tố '+focus[u.k]+' từ '+u.from.name+' trước. '+take(u.from.name):'Tự hóa được ghi ở cả hai chiều và chỉ xét một lần.'}</p>
+      <p><b>Thời điểm đối chiếu</b> · Đại hạn ${c.daiHan}–${c.daiHan+9} tuổi âm (${t.lunar.year+c.daiHan-1}–${t.lunar.year+c.daiHan+8}). Năm ${L.Y}${during.length?' có '+during.join(', ')+' tại đây':''}, tháng <b class="ha-when" data-z="${z}">${m.m}</b> âm lịch theo <span class="ha-method">Phép Việt</span>.</p>
+      <p><b>Sao đại vận đang xét</b> · ${printHits(f.dv,c)||(L.daiHan?'Không có sao trong nhóm đang xét':'Chưa vào đại hạn hoặc ngoài dải')}<br><b>Sao lưu năm ${L.Y}</b> · ${printHits(f.yr,c)||'Không có sao trong nhóm đang xét'}</p>
+      <ol><li>${a[2]}</li><li>${a[3]}</li></ol>
+      <small>Căn cứ bên dưới gồm vị trí, độ sáng và các cung chiếu. Điểm gốc không cộng thêm phi hóa, sao lưu hoặc số câu luận.</small></div>`;
+  }
+  function starBook(t){
+    const known=new Set(LUANTV.STAR_GROUPS.flatMap(g=>g[1]));
+    const groups=[['Phụ tinh bổ sung',Array.from(new Set(t.cung.flatMap(c=>c.minor))).filter(s=>!known.has(s)&&!SAOLUAN.VONG[s]).sort((a,b)=>a.localeCompare(b,'vi'))],
+      ...['Tràng Sinh','Bác Sĩ','Thái Tuế'].map((s,i)=>['Vòng '+s,Object.keys(SAOLUAN.VONG).slice(i*12,i*12+12)]),['Tuần, Triệt và cung trống',['Tuần','Triệt','Vô chính diệu']]];
+    const sep={'Tuần':'Xét cả hai cung có Tuần, đọc thêm sao xung chiếu. Trong cách chấm này, phần điểm chính tinh tại chỗ được nhân 0,5.','Triệt':'Xem điều kiện nào cần rà lại trước khi bắt đầu. Điểm chính tinh tại chỗ giảm một nửa, kể cả khi có cả Tuần và Triệt.','Vô chính diệu':'Cung không có chính tinh được đọc cùng đối cung. Điểm mượn chính tinh xung chiếu bằng một nửa điểm độ sáng của sao đó.'};
+    function entry(s) {
+      const info=SAOLUAN.STAR[s],more=spare[s],who=t.cung.filter(c=>s==='Tuần'?c.tuan:s==='Triệt'?c.triet:s==='Vô chính diệu'?!c.stars.length:c.minor.includes(s)||[c.trangsinh,c.bacsi,c.thaitue].includes(s));
+      const base=sep[s]||more?.[1]||SAOLUAN.VONG[s]||info?.[2]||'';
+      const pos=who.map(c=>c.name+' · '+T.CHI[c.chi]+(SAOLUAN.DAC[s]?(SAOLUAN.DAC[s].includes(c.chi)?' (Đ)':' (H)'):'')).join(' / ');
+      return `<details class="ha-star"><summary><b>${s}</b> ⋅ ${pos||'Không xuất hiện'}</summary>
+      <p>${more?.[0]||info?.[1]||'Theo quy ước Tử Vi'} · ${esc(cap(base))}${/[.?!]$/.test(base)?'':'.'}</p>
+      ${who.map(c=>{const v=t.cung[(c.chi+6)%12];return `<p>Ở ${c.name}, đọc cùng ${c.stars.join(' và ')||'các phụ tinh tại chỗ'} và đối cung ${v.name} (${v.stars.join(', ')||'vô chính diệu'}). ${more?.[2]||take(c.name)}</p>`}).join('')}</details>`;
+    }
+    return `<div class="ha-glossary"><h3>Tra thêm ${groups.reduce((n,g)=>n+g[1].length,0)} chủ đề</h3><p>Mỗi sao chỉ có một thẻ, kể cả khi được liệt kê trong một vòng sao. Đọc các tên gọi truyền thống như biểu tượng, tránh suy diễn sự kiện cụ thể chỉ từ một sao.</p>
+       ${groups.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(entry).join('')).join('')}</div>`;
+  }
+
+  const subjects={
+    'tu-vi':['Bạn muốn hiểu bản thân hay xem một giai đoạn?','Kiểm tra giờ, âm lịch, năm xem. Đọc Mệnh và Thân trước khi bấm cung muốn tìm hiểu.','Mệnh gợi cách bạn phản ứng. Thân là mảng hay đặt công sức. Đối chiếu với hai cung tam hợp và cung đối diện để tìm bối cảnh.','Chọn một việc thuộc cung tiểu hạn, ghi điều đã xảy ra, sau đó mới đọc các sao lưu.','Các mốc hạn là lớp diễn giải theo thời gian. Một sao đơn lẻ không xác định kết quả.','ho-so-360'],
+    'bat-tu':['Điều gì đang giúp bạn giữ nhịp làm việc?','Xác nhận nơi sinh, giờ sinh, năm xem. Đọc Nhật chủ rồi xem lệnh tháng.','Nhật chủ làm mốc so sánh. Lệnh tháng và căn ở các chi làm thay đổi sức của từng hành. Vì vậy, đếm hành thiếu chưa đủ để chọn dụng thần.','So một tuần thuận lợi với một tuần hay quá tải. Chọn một thay đổi trong cách giao việc và ghi kết quả.','Đại vận kéo dài nhiều năm. Dòng lưu niên chỉ dùng cho năm ghi trên dòng đó.','ho-so-360'],
+    'ho-so-360':['Bạn muốn trả lời một câu hỏi nào trong năm này?','Dùng cùng ngày, giờ và nơi sinh cho các môn. Bản đầy đủ có luận từng cung và từng sao.','Xem chủ đề nào lặp lại và phần nào trái chiều. Bát tự xét tiết khí, Tử Vi dùng lịch âm, Thần số dùng ngày dương. Khác mốc năm có thể dẫn tới kết quả khác.','Ghi một quan sát ủng hộ và một ví dụ ngược lại. Chọn một việc có thể thử trong 30 ngày, rồi đánh giá bằng kết quả thực.','Nhiều môn cùng dùng dữ kiện sinh. Sự trùng hợp không đo xác suất xảy ra.','phuong-phap'],
+    'chiem-tinh':['Bạn thể hiện ra ngoài có giống điều bạn cần bên trong?','Kiểm tra nơi sinh, múi giờ và độ chính xác của giờ sinh.','Mặt Trời gợi động lực, Mặt Trăng gợi nhu cầu cảm xúc, cung mọc mô tả cách bạn bước vào môi trường mới. Góc chiếu cho bối cảnh của các nét này.','Nhớ lần gần nhất vào một nhóm mới. Ghi điều bạn muốn, điều bạn làm và phản hồi nhận được.','Giờ sinh chưa chắc chắn làm cung mọc và vị trí các nhà kém ổn định.','big-five'],
+    'luc-hao':['Điều kiện nào có thể làm tình thế thay đổi?','Chốt một câu hỏi, một thời hạn và một đối tượng trước khi gieo sáu hào.','Đọc Thế và Ứng để định vị hai phía. Chọn dụng thần theo việc đã hỏi rồi xem vượng suy, hào động và quan hệ sinh khắc.','Viết điều kiện có thể xác nhận từ phía bên kia. Đến hạn, ghi điều đã xảy ra và điều khác dự kiến.','Quẻ tĩnh vẫn đọc theo quẻ chủ. Tránh gieo lại chỉ để tìm câu trả lời vừa ý.','mai-hoa'],
+    'mai-hoa':['Bạn đang tác động vào việc hay phải thích nghi?','Ghi rõ cách lập quẻ theo thời điểm hay con số và giữ nguyên câu hỏi.','Thể biểu trưng phía bạn. Dụng biểu trưng điều kiện bên ngoài. Hào động nối hiện trạng với một kịch bản thay đổi, quẻ hỗ bổ sung diễn biến.','Chia giấy làm hai cột việc tự làm được và việc cần chờ. Kiểm tra một điều kiện ở cột thứ hai.','Kịch bản của quẻ biến còn phụ thuộc hành động thực tế.','luc-hao'],
+    'ky-mon':['Phương án nào khả thi vào thời điểm đã chọn?','Xác định ngày giờ, vị trí xuất phát và việc cần làm.','Bát môn gợi tính chất hành động. Đọc cùng sao, thần và hai lớp thiên bàn, địa bàn của đúng cung. Điểm hướng là tổng theo các yếu tố đó.','So sánh hai hướng với thời gian đi lại, lịch hẹn và điều kiện thực tế. Loại phương án bất tiện trước.','Đây là cách chuyển bàn. Không dùng điểm để thay thế thông tin đường đi hay an toàn.','xem-ngay'],
+    'luc-nham':['Bạn đang chờ thông tin hay có thể chủ động?','Chọn đúng thời điểm xem. Ghi một việc ngắn và thời hạn cụ thể.','Cung giờ được đếm tiếp từ cung ngày và cung tháng âm. Đọc tên cung như một lời nhắc về nhịp xử lý việc.','Nếu chờ người khác, thống nhất giờ phản hồi. Nếu đã đủ dữ liệu, thử phần việc có thể đổi lại.','Sáu cung là phân loại dân gian, không cho biết chắc thời gian một người sẽ hồi âm.','xem-ngay'],
+    'tarot':['Bạn có thể thay đổi điều gì trong tình huống này?','Đặt câu hỏi mở, chọn số lá theo số khía cạnh muốn xem.','Vị trí xác định câu hỏi cho mỗi lá. Đọc chiều xuôi hoặc ngược trong ngữ cảnh ấy. Khi hai lá trái ý, thử xem chúng có nói về hai nhu cầu khác nhau.','Viết lại một từ khóa thành câu bắt đầu bằng “Tôi có thể…”. Chọn hành động nhỏ và ghi phản hồi sau một tuần.','Lá bài không chứng minh suy nghĩ hay hành vi của người khác.','giai-mong'],
+    'mbti':['Bạn thường ra quyết định theo cách nào?','Trả lời theo hành vi thường ngày, tránh chọn hình mẫu mong muốn.','Bốn cặp thiên hướng mô tả cách lấy năng lượng, nhận thông tin, cân nhắc và tổ chức. Trục gần cân bằng dễ đổi khi hoàn cảnh thay đổi.','Thử cách ngược thói quen ở một cuộc họp. So sánh mức thoải mái và độ rõ của quyết định.','Đây là bài tham khảo. Không dùng kết quả để tuyển hoặc loại một người.','big-five'],
+    'big-five':['Nét nào của bạn thay đổi theo môi trường?','Nghĩ đến vài tuần gần đây khi trả lời cả câu thuận và câu đảo.','Năm đặc điểm là năm thang riêng. Một điểm cao có thể hữu ích ở hoàn cảnh này và cần điều chỉnh ở hoàn cảnh khác.','Chọn một thang, ghi hai hành vi tương ứng ở nhà và ở nơi làm việc. Hỏi người gần gũi xem họ có nhận thấy như vậy.','Phần trăm là vị trí trên thang trả lời, không phải thứ hạng trong dân số.','mbti'],
+    'xem-ngay':['Ngày đang xem có phù hợp với lịch của bạn?','Chọn ngày dương, đối chiếu ngày âm và giờ địa phương.','Trực nói về nhóm việc. Can chi, sao ngày và giờ hoàng đạo là các lớp riêng, có thể cho gợi ý khác nhau.','Chốt khung giờ mà mọi người đều có mặt trước. Chọn thêm một khung dự phòng.','Lịch dân gian không xác định mức an toàn hay kết quả công việc.','chon-ngay'],
+    'chon-ngay':['Bạn có những ngày thay thế nào?','Chọn đúng loại việc và khoảng ngày. Chỉ nhập tuổi của người liên quan.','Xem lý do loại trước khi so điểm. Hai ngày cùng điểm có thể phù hợp vì những yếu tố khác nhau.','Lọc ngày theo lịch của các bên và các hạn bắt buộc. So hai ngày còn lại về thời gian và chi phí.','Khi không còn ngày đáp ứng, thử mở rộng khoảng tìm hoặc xem lại điều kiện đã chọn.','xem-ngay'],
+    'van-trinh':['Bạn muốn dành sức cho việc gì hôm đó?','Kiểm tra ngày sinh và ngày cần xem, đặc biệt khi xem lại quá khứ.','Thập thần của ngày nói về tình huống ngắn, thập thần tháng gợi bối cảnh. Xem riêng từng mảng rồi đối chiếu cả tuần.','Chọn một mục tiêu của ngày, ghi giờ dự định và kết quả cuối ngày. Điều chỉnh lịch ngày sau dựa vào thực tế.','Điểm giữa các mảng dùng để so trong bảng, không đo mức rủi ro thực.','bat-tu'],
+    'van-han':['Năm này có điều gì cần chuẩn bị sớm?','Dùng năm sinh âm lịch. Kiểm tra tuổi âm và năm muốn xem.','Sao năm và hạn năm thuộc hai chu kỳ riêng. Các mục Thái Tuế, Tam tai, Kim Lâu dùng điều kiện khác và có thể cùng xuất hiện.','Ghi một việc quan trọng đã có lịch và một cách ứng phó nếu trễ. Đối chiếu lại vào giữa năm.','Không cộng số tên hạn để suy ra mức nguy hiểm hay chi tiền giải hạn.','canh-giac'],
+    'duyen-phan':['Hai người đang kỳ vọng điều gì ở nhau?','Kiểm tra giờ sinh từng người và vai trò trong mối quan hệ.','Đọc lần lượt từ A sang B và từ B sang A. Cùng một hóa nhưng rơi vào hai cung khác nhau sẽ gợi hai chủ đề trao đổi.','Mỗi người ghi một điều cần hỗ trợ và một giới hạn. Đổi câu trả lời và hỏi lại cho rõ.','Điểm số không đại diện cho sự đồng thuận, lòng tin hay tương lai của một cặp đôi.','hop-doi'],
+    'gia-dinh':['Cả nhà cần chia việc gì cho công bằng hơn?','Kiểm tra đúng vai trò và ngày giờ của từng thành viên.','Đọc theo từng cặp trong ma trận. Mỗi ô đặt hai hồ sơ vào một quan hệ, nên cùng một người có thể có nhận xét khác nhau.','Chọn một việc hay gây căng thẳng. Hỏi từng người có thể nhận phần nào rồi thử luân phiên một tuần.','Không xếp hạng tình cảm, năng lực hay giá trị của trẻ theo điểm của lá số.','hop-doi'],
+    'do-gio':['Dữ kiện nào giúp phân biệt các khung giờ?','Ưu tiên giấy tờ hoặc ký ức độc lập. Nhập các năm sự kiện bạn biết rõ.','Chỉ những dấu hiệu khác nhau giữa các khung mới giúp phân biệt. Cùng một sự kiện được kể lại nhiều lần vẫn chỉ là một dữ kiện.','Giữ lại một sự kiện chưa nhập, xem thứ tự có đổi khi bổ sung sự kiện đó. Nếu sát điểm, giữ cả hai giả thuyết.','Bảng đối chiếu không xác nhận chính xác giờ sinh.','tu-vi'],
+    'hop-doi':['Hai bên cần thống nhất cách phối hợp ở đâu?','Chọn đúng quan hệ và vai trò từng bên. Đánh dấu nếu thiếu giờ sinh.','Xem từng phép cùng trọng số. Chỗ bất đồng giữa các phép có thể gợi một câu hỏi cụ thể về cách hai người chia trách nhiệm.','Mỗi bên kể lại một lần phối hợp tốt và lần vướng nhất. Thống nhất cách báo sớm trước lần tới.','Điểm tổng phụ thuộc những phép có đủ dữ liệu. Tránh dùng làm căn cứ duy nhất cho quyết định quan hệ.','duyen-phan'],
+    'giai-mong':['Bạn nhớ cảm xúc nào nhất khi tỉnh dậy?','Tìm hình ảnh nổi bật, đọc riêng lớp dân gian và góc nhìn tâm lý.','Cùng một hình ảnh có thể gợi hai trải nghiệm trái ngược. Hãy đặt nó cạnh cảm xúc trong mơ và chuyện vừa xảy ra.','Ghi ba chi tiết, cảm xúc sau khi tỉnh và điều khiến bạn bận tâm hôm trước. Xem lại sau vài ngày.','Một giấc mơ không xác nhận điềm báo hay chẩn đoán tâm lý.','cai-van'],
+    'cai-van':['Bạn muốn lặp lại hành động nào vào ngày mai?','Ghi một hành vi đã quan sát được và tác động của nó.','Nhìn số lần ghi cùng với tổng điểm. Tháng ít ghi chưa đủ để so trực tiếp với tháng ghi đều.','Chọn một việc muốn sửa, đặt lời nhắc vào cùng thời điểm và ghi lại kết quả sau bảy ngày.','Số điểm là quy ước tự đánh giá. Người dùng chung thiết bị có thể thấy dữ liệu.','big-five'],
+    'thien-ban':['Vị trí trên bầu trời thay đổi thế nào trong ngày?','Xem mốc giờ, hướng và vị trí Mặt Trăng.','Tách chuyển động theo giờ của vòng trời khỏi thay đổi pha trăng qua nhiều ngày. Dùng mốc hướng Nam ở trên để đọc đúng hướng.','So hình ở cùng một giờ hai ngày liên tiếp và ghi lại phần thay đổi.','Mô phỏng dùng mốc địa lý của trang. Tầm nhìn thực còn tùy vị trí quan sát.','xem-ngay'],
+    'canh-giac':['Có ai đang thúc ép bạn làm điều mình chưa muốn?','Đánh dấu hành vi đã gặp. Chú ý yêu cầu giữ bí mật và chuyển tiền gấp.','Một hành vi gây áp lực cũng đáng để xem lại. Số dấu hiệu chỉ gợi điều cần kiểm tra, mỗi dấu hiệu có mức độ khác nhau.','Tạm dừng giao dịch, giữ lại trao đổi và hỏi người tin cậy qua một kênh khác.','Không có dấu hiệu được chọn chưa đủ để xác minh một người.','phuong-phap'],
+    'than-so':['Chủ đề năm này có gợi đúng việc bạn muốn làm?','Dùng ngày dương lịch. Kiểm tra cách viết họ tên và năm cần xem.','Số chủ đạo lấy từ ngày sinh đầy đủ. Năm cá nhân thay năm sinh bằng năm xem. Tháng cá nhân đi theo lịch dương, nên phải đọc đúng cột khi đối chiếu Tử Vi.','Viết một mục tiêu có thể kiểm tra trong tháng, ghi ngày rà lại và một dấu hiệu cho thấy cần đổi kế hoạch.','Các chu kỳ là khung tự quan sát, không xác định thời điểm một sự kiện phải xảy ra.','ho-so-360']
+  };
+  function guide(k,evidence,focus=''){
+    const [title,,why,action,bound,next]=subjects[k];
+    return `<article class="ha-guide" data-read="${k}"><h3>${title}</h3><p class="ha-data"><b>Dữ kiện</b> · ${esc(evidence)}</p>
+    <p>${why} ${esc(focus)}</p><p><b>Thử áp dụng</b> · ${action}</p><div class="muted">${bound}</div>
+    <a class="ha-no-print" href="#${next}">Đọc tiếp · ${MODS.find(m=>m[0]===next)?.[2]||'Đối chiếu'} →</a></article>`;
+  }
+  let obs;
+  function open(k){
+    obs?.disconnect();
+    if(!subjects[k])return;
+    const [title,how]=subjects[k];
+    const intro=$('.lead',view)||$('h2',view);
+    intro?.insertAdjacentHTML('afterend',`<div class="ha-nav"><b>Trước khi xem</b> · ${how}</div>`);
+    const out=$('#out');
+    if(out&&k!=='ho-so-360'){
+      const fix=()=>{if(out.querySelector('.ha-guide')&&!out.querySelector('.rptbar'))addReportBar(out)};
+      obs=new MutationObserver(fix);obs.observe(out,{childList:true});fix();
+    }
+  }
+  let closed=[];
+  addEventListener('beforeprint',()=>{
+    if($('.ha-solo'))return;
+    closed=$$('#out details:not([open])');closed.forEach(d=>d.open=true);
+  });
+  addEventListener('afterprint',()=>{
+    closed.forEach(d=>d.open=false);closed=[];$('.ha-solo')?.remove();
+  });
+  document.addEventListener('click',e=>{
+    const print=e.target.closest('.ha-paper');if(!print)return;
+    const copy=print.closest('.ha-wrap').querySelector('.ha-board').cloneNode(true);
+    copy.classList.add('ha-solo');document.body.append(copy);
+    try{window.print()}finally{setTimeout(()=>copy.remove(),1000)}
+  });
+  // Transfer an explicitly selected result without saving personal details in a URL or local storage.
+  const linkForms={'tu-vi':['tv','yv'],'bat-tu':['bz','bzy'],'ho-so-360':['h3','h3y'],'than-so':['ts','tsy'],'chiem-tinh':['as',null]};
+  let pending=null;
+  function connect(box,p,Y,origin){
+    if(!box||box.closest('[aria-hidden=true]')||!box.querySelector('.rptbar'))return;
+    const row=document.createElement('div');
+    row.className='ha-switch ha-no-print';row.innerHTML='<b>Đọc cùng hồ sơ</b>';
+    for(const [key,[id]] of Object.entries(linkForms)){
+      if(key===origin||p.unk&&['tv','as'].includes(id)||!p.hasCoord&&id==='as')continue;
+      const go=document.createElement('button');
+      go.type='button';go.className='ha-go';go.textContent=MODS.find(m=>m[0]===key)[2];
+      go.onclick=()=>{
+        pending={key,p,Y,method:box.dataset.method||'viet'};
+        location.hash=key;
+      };
+      row.append(go);
+    }
+    box.querySelector('.rptbar').after(row);if(["bat-tu","chiem-tinh"].includes(origin))box.dataset.method=$("#as,#bz")?.dataset.method||"viet";
+  }
+  function resume(k){
+    const state=pending;pending=null;
+    if(!state||state.key!==k)return false;
+    const [id,year]=linkForms[k],form=$('#'+id);
+    if(!form)return false;
+    const input=key=>$('[data-k="'+key+'"]',form),p=state.p,c=p.clock||p;
+    const data={name:p.name||'',d:c.d,m:c.m,y:c.y,hh:c.h,mm:c.mi,city:p.city??0,ftz:p.ftz??7,flat:p.flat??'',flon:p.flon??'',tzm:p.tzMode||'auto',lm:p.leapMode||'split'};
+    for(const [key,v] of Object.entries(data)){const el=input(key);if(el)el.value=v}
+    input('city').dispatchEvent(new Event('change'));
+    for(const key of ['unk','ts'])if(input(key))input(key).checked=!!p[key];
+    $('input[name='+id+'g][value="'+Number(p.male)+'"]',form).checked=true;
+    if(year)$('#'+year).value=state.Y;
+    form.dataset.method=state.method;
+    form._linkOpts={ts:!!p.ts,lm:p.leapMode||'split',year:state.Y};
+    $('#go').click();
+    return true;
+  }
+  function calendar(box,t){
+    const sel=$('.ha-pick',box); if(!sel||!t)return;
+    const year=t.luu.Y;
+    const change=method=>{
+      const ms=TB2.luuNguyet(t,method);
+      box.dataset.method=method;
+      const form=$('#h3,#ts');if(form)form.dataset.method=method;
+      $$('.ha-calendar tbody tr',box).forEach((row,i)=>{
+        const l=T.solar2lunar(15,i+1,year);if(l.year!==year)return;
+        const m=ms[l.month-1];row.cells[3].innerHTML=`${m.cung.name} <span class="chip ${RATE_CLS(m.rate)}">${m.rate}</span>`;
+      });
+      $$('.ha-label',box).forEach(e=>e.textContent=methodName(method));
+      $$('.ha-pick',box).forEach(s=>s.value=method);
+    };
+    sel.onchange=()=>change(sel.value);
+    change($('#ts,#h3')?.dataset.method||'viet');
+  }
+  function syncMonth(box){
+    const prev=$('#tv,#ts,#h3')?.dataset.method;
+    if(prev==='dauquan'){
+      const sel=$('.ha-pick',box);if(sel){sel.value=prev;sel.dispatchEvent(new Event('change'))}
+    }
+  }
+
+return {connect,resume,syncMonth,calendar,hits:(t,c)=>printHits(field(t).yr,c)||"Không có trong nhóm đang xét", board, path, starBook, verdict, take, bind, open, clean, methodName, joint, aiData, guide};
+})();
+function checkYear(p,Y) {
+  if (!Number.isInteger(Y) || Y < (p.clock||p).y || Y < 1900 || Y > 2100) throw new Error('Năm xem phải từ năm sinh đến 2100.');
+}
+
 /* ---------- Điều hướng ---------- */
 function route() {
   document.body.classList.remove('nav-open'); $('#menuBtn')?.setAttribute('aria-expanded', 'false');
   let k = location.hash.slice(1);
   if (!V[k]) k = 'home';
   renderNav(k);
-  try { V[k](); if (SAMPLE_MODS[k] && $('#go')) { $('#go').click(); const o = $('#out'); if (o && o.innerHTML.trim()) o.insertAdjacentHTML('afterbegin', SAMPLE(...SAMPLE_MODS[k])); } } catch (e) { view.innerHTML = '<p class="err">Có lỗi khi mở trang: ' + esc(e.message) + '</p>'; }
+  try { V[k](); HA.open(k); if (!HA.resume(k) && SAMPLE_MODS[k] && $('#go')) { $('#go').click(); const o = $('#out'); if (o && o.innerHTML.trim()) o.insertAdjacentHTML('afterbegin', SAMPLE(...SAMPLE_MODS[k])); } } catch (e) { view.innerHTML = '<p class="err">Có lỗi khi mở trang: ' + esc(e.message) + '</p>'; }
   if (k !== 'home') window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
