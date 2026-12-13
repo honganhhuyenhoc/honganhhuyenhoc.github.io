@@ -834,6 +834,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media print{.r360cover{min-height:178mm;display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18mm 14mm!important;border:1px solid #c9a24a!important;outline:3px double #e3d3a3;outline-offset:-5mm;margin:0 0 8mm!important}
  .r360cover .r360t{font-size:36pt;margin:6mm 0 4mm}.r360cover p{font-size:12pt}.r360cover .muted{font-size:13pt;letter-spacing:.3em;text-transform:uppercase}.r360sub{margin-top:14mm!important;font-size:11pt!important}
  .r360toc{padding:6mm 10mm!important}.r360toc ol{columns:2}.r360chart{break-before:page;margin-top:0}}
+.pcover{display:none}
+@media print{.pcover{break-after:page;min-height:230mm}.pcover:has(~ .r360cover),.pcover:has(~ * .r360cover){display:none!important}body:has(.ha-solo) .pcover,.r360part .pcover{display:none!important}}
 .ns-doi{border-left:4px solid var(--gold,#b8892b);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;line-height:1.65}.ns-doi .muted{display:block;margin-top:6px}
 .ns-pair{border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.65;background:var(--panel)}
 .ns-tech{margin:8px 0;border-top:1px dashed var(--line)}.cd .ns-tech>summary{min-height:0;padding:8px 0;font-size:var(--t2);color:var(--muted,#666);cursor:pointer}
@@ -5374,7 +5376,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.2.0 · 14/12/2026';
+const APP_VER = 'v7.2.1 · 14/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -5511,6 +5513,14 @@ function addReportBar(box) {
   bar.innerHTML = '<button type="button" class="btn" data-r="print">In / Lưu PDF</button><button type="button" class="btn t" data-r="dl">Tải báo cáo (.html)</button>';
   box.prepend(bar);
   const title = () => (view.querySelector('h2')?.textContent || 'Báo cáo').trim();
+  if (!box.querySelector('.r360cover')) { // trang bìa cho bản in của mọi môn
+    const f = view.querySelector('.bf'), v = k => { const e = f && f.querySelector('[data-k=' + k + ']'); return e ? String(e.value || '').trim() : ''; }, pad2 = x => String(x).padStart(2, '0');
+    const g = f && f.querySelector('input[type=radio]:checked'), yv = view.querySelector('input[id$=y][type=number],#tvy,#h3y');
+    const born = v('d') && v('m') && v('y') ? `${v('d')}/${v('m')}/${v('y')}${v('hh') !== '' ? ' ' + pad2(v('hh')) + ':' + pad2(v('mm') || 0) : ''}${g ? ' · ' + (g.value === '1' ? 'Nam' : 'Nữ') : ''}` : '';
+    const cv = document.createElement('div'); cv.className = 'r360cover pcover';
+    cv.innerHTML = `<p class="muted" style="margin:0">${esc(title())}</p><h2 class="r360t">${esc(v('name') || 'Hồng Anh Huyền Học')}</h2>${born ? `<p style="margin:4px 0 0">${esc(born)}</p>` : ''}<p class="r360sub">Hồng Anh Huyền Học · lập ngày ${new Date().toLocaleDateString('vi-VN')}</p>`;
+    box.prepend(cv);
+  }
   bar.querySelector('[data-r=print]').onclick = async ev => {
     const trigger=ev.currentTarget;
     if(trigger.disabled)return;
@@ -6588,7 +6598,7 @@ function build360(p, Y, opts) {
   <div class="r360toc card sec"><b>Mục lục</b><ol>${sec.map(([k, lab]) => `<li><a href="#r360-${k}" data-go="r360-${k}">${lab}</a></li>`).join('')}</ol></div>
   ${sec.map(([k, lab, html], i) => `<div class="r360part" id="r360-${k}" data-part="r360-${k}"><h2 class="r360p">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}. ${lab}</h2>${html}</div>`).join('')}
   <div class="r360part ha-no-print"><h2 class="r360p">Hỏi tôi – luận tổng hợp</h2>${aiBox('chuyên gia tổng hợp Bát tự, Tử vi, thần số học và chiêm tinh', () => r360AI(p, Y, outBox.dataset.method), { focus: !p.unk, ph: 'VD: Năm nay nên tập trung gì?', extra: 'Tổng hợp các môn thành một bức tranh chung: tính cách, điểm mạnh, điểm cần giữ, sức khỏe nên để ý, năm nay và 3 năm tới; chỉ rõ chỗ các môn đồng ý và chỗ khác nhau.' })}</div>`;
-  { const w = outBox.querySelector('.r360part[data-part="r360-tuvi"] .ha-wrap'), toc = outBox.querySelector('.r360toc'); if (w && toc) { w.classList.add('r360chart'); toc.after(w); } }
+  { const w = outBox.querySelector('.r360part[data-part="r360-tuvi"] .ha-wrap'), toc = outBox.querySelector('.r360toc'); outBox.querySelectorAll('.pcover').forEach(x => x.remove()); if (w && toc) { w.classList.add('r360chart'); toc.after(w); } }
   $$('[data-go]', outBox).forEach(a => a.onclick = (e) => { e.preventDefault(); const t = outBox.querySelector(`[data-part="${a.dataset.go}"]`); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
   outBox.dataset.method = 'viet';
   if (!p.unk && opts.tuvi) HA.bind(outBox, TB2.tuviDeep(p,Y), p);
