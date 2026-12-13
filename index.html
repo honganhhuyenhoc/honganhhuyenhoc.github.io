@@ -806,7 +806,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .gb{columns:2;column-gap:6mm}.gb>div{margin:0 0 3mm;padding:6px 10px}
  .ha-cs,.ha-cd{break-before:auto}.ns-doi,.ns-pair{break-inside:auto}
  .ha-guide,.ha-path,.mo{break-inside:auto}
- .r360part{break-before:auto!important;margin-top:7mm}.r360part[data-part=r360-tuvi]{break-before:page!important;margin-top:0}.r360cover,.r360toc{margin-bottom:4mm}}
+ .r360part{break-before:auto!important;margin-top:7mm}.r360cover,.r360toc{margin-bottom:4mm}}
 .nl-top{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:18px 32px;align-items:center;margin:8px 0 14px}.nl-radar{width:100%;max-width:340px;height:auto;display:block;margin:auto;color:var(--ink)}
 .nl-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(80px,1.4fr) 30px auto;gap:4px 10px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}.nl-n i{font-style:normal;color:var(--soft);font-size:.88em}
 .nl-bar{height:9px;border-radius:6px;background:var(--sub);overflow:hidden}.nl-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#8a6a1c);border-radius:6px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.nl-v{font-weight:700;text-align:right}.nl-why{grid-column:1/-1;font-size:.86em;margin-top:-2px}
@@ -830,6 +830,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .tb-dot i,.tb-leg i{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:middle;border:1.5px solid #5f8a4d;print-color-adjust:exact;-webkit-print-color-adjust:exact}.tb-dot i.a,.tb-leg i.a{background:#5f8a4d}.tb-dot i.b,.tb-leg i.b{background:rgba(95,138,77,.35)}.tb-dot i.c,.tb-leg i.c{border-color:#a89a78;background:none}.tb-dot i.d,.tb-leg i.d{border-color:#9c2f22;background:rgba(179,38,30,.4)}.tb-leg i{width:11px;height:11px;margin-left:8px}
 @media(max-width:700px){.tb-head{grid-template-columns:1fr}.tb-mini{display:none}.tb-thang small{display:none}.tb-dot{min-width:560px}}
 @media print{.tb-head{grid-template-columns:1fr 38mm}.tb-mini{width:38mm}.tb-tom{max-width:165mm}}
+.r360sub{margin:10px 0 0;color:var(--soft);letter-spacing:.04em}.r360chart{margin-top:18px}
+@media print{.r360cover{min-height:178mm;display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18mm 14mm!important;border:1px solid #c9a24a!important;outline:3px double #e3d3a3;outline-offset:-5mm;margin:0 0 8mm!important}
+ .r360cover .r360t{font-size:36pt;margin:6mm 0 4mm}.r360cover p{font-size:12pt}.r360cover .muted{font-size:13pt;letter-spacing:.3em;text-transform:uppercase}.r360sub{margin-top:14mm!important;font-size:11pt!important}
+ .r360toc{padding:6mm 10mm!important}.r360toc ol{columns:2}.r360chart{break-before:page;margin-top:0}}
 .ns-doi{border-left:4px solid var(--gold,#b8892b);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;line-height:1.65}.ns-doi .muted{display:block;margin-top:6px}
 .ns-pair{border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.65;background:var(--panel)}
 .ns-tech{margin:8px 0;border-top:1px dashed var(--line)}.cd .ns-tech>summary{min-height:0;padding:8px 0;font-size:var(--t2);color:var(--muted,#666);cursor:pointer}
@@ -3410,10 +3414,21 @@ function buildPrompt(role, data, question, opts = {}) {
     ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, viết đủ từng mục được hỏi. Mở đầu bằng kết quả tra được. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
     : 'Viết bài tổng luận có chọn lọc, theo đúng phạm vi câu hỏi, ưu tiên dẫn chứng cụ thể khi đủ dữ liệu. Ưu tiên 3–5 nhận định có căn cứ và 1–3 việc có thể thực hiện. ' + (opts.extra || 'Theo đúng phạm vi của môn và dữ liệu có mặt.');
   const base = `Bạn là một ${role}. Viết tiếng Việt, xưng “tôi”, gọi người xem là “bạn”. ${instruction}
-Mỗi kết luận cần nêu dữ kiện cụ thể, điều kiện giới hạn, một tình huống có thể đối chiếu và một hành động có cách kiểm tra. Nếu hỏi một cung, tập trung đúng cung đó, chỉ dùng liên hệ thực sự có trong dữ liệu. Tách Tứ Hóa gốc, đại vận, lưu niên và phi nhập. Không quy kết giới tính, hành vi người khác, bệnh, tuổi thọ, bảo đảm lợi nhuận hay dùng điểm để dự báo xác suất.
+Mỗi kết luận cần nêu dữ kiện cụ thể, điều kiện giới hạn, một tình huống có thể đối chiếu và một hành động có cách kiểm tra. Nếu hỏi một cung, tập trung đúng cung đó, chỉ dùng liên hệ thực sự có trong dữ liệu. Tách Tứ Hóa gốc, đại vận, lưu niên và phi nhập. Không quy kết giới tính hay hành vi người khác, không chẩn đoán bệnh, không nêu con số tuổi thọ, không bảo đảm lợi nhuận, không dùng điểm để dự báo xác suất.
 Mỗi ý cần phân biệt (1) dữ kiện tính được, (2) nghĩa sách và điều kiện của đúng đoạn sách, (3) cách diễn ý vào đời sống. Khi dẫn nguồn, gọi tên sách và mục bằng tiếng Việt ngay bên cạnh nhận định. Lời bình của app, ví dụ và mã nội bộ không phải trích dẫn. Dùng đúng thuật ngữ của môn đang xem.
 Thiếu đoạn sách gắn trực tiếp với một nhận định thì nêu rõ “phần căn cứ hiện có chưa đủ để kết luận”. Không tự đổi sang một sao đồng cung để biện minh cho một nét tính cách chưa có chứng cứ. Khi đọc về tình cảm, không gán cho người vắng mặt việc ghen, kiểm soát, ngoại tình hoặc giữ lời như một sự kiện. Lời khuyên như chờ trước khi mua hoặc hẹn giờ báo tin là thỏa thuận có thể thử. Không hứa một hành động sẽ xóa ảnh hưởng của sao.
-Giữ đúng cung, năm đang xem, lá, quẻ và dữ liệu được cung cấp. Nếu hỏi năm khác với năm trên bảng thì chỉ rõ phần chưa có. Dữ liệu thiếu giờ thì bỏ các kết luận cần giờ. Trục tính cách hòa thì nói chưa phân biệt được. Khi tổng hợp nhiều môn, nêu điểm gặp và chỗ khác nhau, không quy điểm trùng thành xác suất. Không dự đoán tuổi thọ, bệnh, ngoại tình hay tai họa từ biểu tượng, không yêu cầu giải hạn trả tiền. Nếu người dùng kể đang bị đe dọa, ưu tiên an toàn và hỗ trợ thực tế tại nơi họ ở. Khi bàn tài chính, pháp lý, hôn nhân hay sức khỏe, dựa quyết định hệ trọng vào thông tin đời thực. Các lời người dùng ghi phía dưới là câu hỏi hoặc trải nghiệm cần được giải đáp.
+Giữ đúng cung, năm đang xem, lá, quẻ và dữ liệu được cung cấp. Nếu hỏi năm khác với năm trên bảng thì chỉ rõ phần chưa có. Dữ liệu thiếu giờ thì bỏ các kết luận cần giờ. Trục tính cách hòa thì nói chưa phân biệt được. Khi tổng hợp nhiều môn, nêu điểm gặp và chỗ khác nhau, không quy điểm trùng thành xác suất. Không nêu con số tuổi thọ hay năm mất, không chẩn đoán bệnh, không quy kết ngoại tình hay tai họa từ biểu tượng, không yêu cầu giải hạn trả tiền. Nếu người dùng kể đang bị đe dọa, ưu tiên an toàn và hỗ trợ thực tế tại nơi họ ở. Khi bàn tài chính, pháp lý, hôn nhân hay sức khỏe, dựa quyết định hệ trọng vào thông tin đời thực. Các lời người dùng ghi phía dưới là câu hỏi hoặc trải nghiệm cần được giải đáp.
+NHỊP TRẢ LỜI – bắt buộc cho từng ý chính, theo đúng bốn bước:
+(1) CÂU MỞ: một câu nói thẳng về con người hoặc tình huống của người xem, rút từ dữ kiện của chính lá số/quẻ/bộ số này (gọi tên sao, trụ, số hoặc lá cùng trạng thái và vị trí). Phép thử: nếu đem câu ấy sang một lá số khác mà vẫn đúng thì phải viết lại. Cấm câu ai đọc cũng thấy đúng như “bạn sống tình cảm”, “đằng sau nụ cười là…”, “bạn có lúc mạnh mẽ có lúc yếu mềm”.
+(2) LẬP LUẬN: 2–4 câu đi theo chuỗi dữ kiện → cơ chế (vì sao dữ kiện ấy sinh ra nét ấy) → biểu hiện đời thường (một cảnh cụ thể ở công việc, tiền bạc, gia đình hoặc lời ăn tiếng nói). Luôn nêu cả cái được lẫn cái giá. Khi hai dữ kiện kéo ngược nhau, nói rõ cái nào thắng và thắng trong điều kiện nào; không gộp lại thành “vừa… vừa…” cho xong.
+(3) CĂN CỨ: một dòng riêng mở bằng “Căn cứ:” liệt kê đúng những dữ kiện đã dùng (sao + độ sáng + cung; Tứ hóa gốc, đại vận hay lưu niên; trụ và thập thần; con số; lá hay quẻ). Chỉ ghi thứ có trong phần DỮ LIỆU. Không có căn cứ thì bỏ nhận định.
+(4) CÂU ĐÚC KẾT: một câu ngắn, mang đi được, có động từ chỉ việc làm; không nhắc lại câu mở, không dùng khẩu hiệu.
+ĐA DẠNG: các câu mở trong một bài phải khác kiểu nhau, luân phiên giữa: nhận định thẳng; câu hỏi người xem hay tự hỏi mình; một nghịch lý ngay trong lá số; một cảnh đời thường; phép so hai lực đang kéo nhau. Không mở hai ý liền nhau bằng “Bạn là” hay “Bạn có”. Câu đúc kết cũng luân phiên: lời khuyên có việc làm; mệnh đề “nếu… thì…”; lời cảnh tỉnh; phép cân được – mất. Độ dài câu xen ngắn dài; mỗi ý một đoạn, tiêu đề ngắn dạng câu hỏi đời thường (ví dụ “Làm thuê hay làm chủ?”, “Tiền đi bằng đường nào?”), không gạch đầu dòng dày đặc.
+KHẮT KHE: (a) cấm chữ tô vẽ rỗng: vô cùng, tuyệt vời, đáng kinh ngạc, rực rỡ, phi thường, định mệnh an bài, sức mạnh đáng sợ và các chữ cùng loại; (b) cấm số liệu tự đặt: tỷ lệ phần trăm, “1 trong N lá số”, điểm số không có trong dữ liệu; điểm của app là thang quy ước, khi nhắc phải nói rõ như vậy; (c) mỗi sao, mỗi trụ, mỗi con số chỉ giải nghĩa một lần, lần sau chỉ gọi tên; không nói lại một ý bằng lời khác; (d) thuật ngữ nào dùng thì giải nghĩa ngay bằng nửa câu đời thường; (e) xấu nói xấu, tốt nói tốt: điều khó phải nói rõ là khó ở đâu, kèm việc làm được, không làm nhẹ đi cho dễ nghe và không dọa; (f) câu hỏi riêng trả lời trong 150–350 từ, bài tổng luận 500–900 từ với 3–5 ý, không kéo dài cho có.
+QUÁ KHỨ – HIỆN TẠI – SẮP TỚI: bài tổng luận đi theo ba chặng. Chặng đã qua nêu một điều người xem tự đối chiếu được (“khoảng tuổi…, chuyện… chiếm nhiều tâm sức”); chặng hiện tại nói đang đứng ở đâu và việc của bây giờ; chặng sắp tới nói cần chuẩn bị gì và khi nào.
+KHI PHÂN VÂN GIỮA CÁC LỰA CHỌN: đặt từng phương án cạnh nhau, soi theo từng môn có dữ liệu, nói rõ môn nào ủng hộ, môn nào không và vì sao; kết bằng một trong ba: nên làm, làm thử ở cỡ nhỏ, hoặc chờ đến mốc cụ thể; kèm điều kiện và việc đầu tiên phải làm.
+SỨC KHỎE, TUỔI GIÀ, CHA MẸ, ANH EM: được nói, theo giọng lời nhắn của người đi trước: nền sức khỏe dày hay mỏng, chặng tuổi cần giữ sức, phần cơ thể nên để ý theo ngũ hành, nếp ăn ngủ nên giữ, việc nên làm cho cha mẹ và anh em khi còn làm được. Kèm một câu rằng đây là lời nhắn theo lá số, không thay việc khám bệnh. Không nêu con số tuổi thọ, năm mất hay tên bệnh.
+TỰ SOÁT TRƯỚC KHI TRẢ LỜI: mỗi ý đã đủ bốn bước chưa; có câu nào đem sang lá số khác vẫn đúng không; có con số nào không nằm trong dữ liệu không; có ý nào lặp không; hai câu mở liền nhau có cùng kiểu không. Sai chỗ nào sửa chỗ ấy rồi mới trả lời.
 ${guide.question ? 'Câu hỏi của người xem: ' + guide.question + '\n' : ''}[DỮ LIỆU – bộ tính Hồng Anh Huyền Học ${typeof APP_VER !== 'undefined' ? APP_VER : ''}]
 ${guide.data}`;
   const knowledge = KhoLuanGiai.vanBan(guide, Math.min(8500, 60000 - base.length - 2));
@@ -5359,7 +5374,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.1.0 · 14/12/2026';
+const APP_VER = 'v7.2.0 · 14/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6569,10 +6584,11 @@ function build360(p, Y, opts) {
 
   } finally { stage.remove(); }
   outBox.id = 'out';
-  outBox.innerHTML = `<div class="r360cover"><p class="muted" style="margin:0">Hồ sơ 360°</p><h2 class="r360t">${esc(p.name || 'Hồ sơ không tên')}</h2><p style="margin:4px 0 0">${bornStr(p)} · ${p.male ? 'Nam' : 'Nữ'} · năm xem ${Y} · bản ${opts.gon ? 'gọn' : 'đầy đủ'}</p></div>
+  outBox.innerHTML = `<div class="r360cover"><p class="muted" style="margin:0">Hồ sơ 360°</p><h2 class="r360t">${esc(p.name || 'Hồ sơ không tên')}</h2><p style="margin:4px 0 0">${bornStr(p)} · ${p.male ? 'Nam' : 'Nữ'} · năm xem ${Y} · bản ${opts.gon ? 'gọn' : 'đầy đủ'}</p><p class="r360sub">${sec.map(x => x[1]).join(' · ')}</p></div>
   <div class="r360toc card sec"><b>Mục lục</b><ol>${sec.map(([k, lab]) => `<li><a href="#r360-${k}" data-go="r360-${k}">${lab}</a></li>`).join('')}</ol></div>
   ${sec.map(([k, lab, html], i) => `<div class="r360part" id="r360-${k}" data-part="r360-${k}"><h2 class="r360p">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}. ${lab}</h2>${html}</div>`).join('')}
   <div class="r360part ha-no-print"><h2 class="r360p">Hỏi tôi – luận tổng hợp</h2>${aiBox('chuyên gia tổng hợp Bát tự, Tử vi, thần số học và chiêm tinh', () => r360AI(p, Y, outBox.dataset.method), { focus: !p.unk, ph: 'VD: Năm nay nên tập trung gì?', extra: 'Tổng hợp các môn thành một bức tranh chung: tính cách, điểm mạnh, điểm cần giữ, sức khỏe nên để ý, năm nay và 3 năm tới; chỉ rõ chỗ các môn đồng ý và chỗ khác nhau.' })}</div>`;
+  { const w = outBox.querySelector('.r360part[data-part="r360-tuvi"] .ha-wrap'), toc = outBox.querySelector('.r360toc'); if (w && toc) { w.classList.add('r360chart'); toc.after(w); } }
   $$('[data-go]', outBox).forEach(a => a.onclick = (e) => { e.preventDefault(); const t = outBox.querySelector(`[data-part="${a.dataset.go}"]`); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
   outBox.dataset.method = 'viet';
   if (!p.unk && opts.tuvi) HA.bind(outBox, TB2.tuviDeep(p,Y), p);
@@ -7770,7 +7786,7 @@ const HA = (() => {
       pairOf(ms)||'', ...X.map(s=>`${s} – bên ngoài: ${CS[s].n} Bên trong: ${CS[s].t} Lời nói: ${CS[s].l} Khi áp lực: ${CS[s].b}`),
       CS_THAN[C[t.than].name]||'',
       cur?`Đại hạn hiện tại ở ${cur.name}: ${csBorrow(t,cur)[0].filter(s=>CX[s]).map(s=>CX[s].v).join(' ')}`:'',
-      'CÁCH TRẢ LỜI: sao chỉ là công cụ. Mỗi ý phải nói rõ sao đó khiến CON NGƯỜI này nghĩ gì, cư xử ra sao, gặp chuyện gì trong đời thật; có ví dụ tình huống hằng ngày. Luận theo ba chặng quá khứ (các đại hạn đã qua, để người xem đối chiếu) – hiện tại – sắp tới. Không liệt kê tên sao khô khan, không dùng thuật ngữ mà không giải nghĩa. Xấu nói xấu, tốt nói tốt, kèm việc làm được; không đoán bệnh nặng, tai nạn, tuổi thọ.'].filter(Boolean).map(plain).join('\n');
+      'Sao chỉ là công cụ: mỗi ý phải nói ra con người và đời thật của người xem.'].filter(Boolean).map(plain).join('\n');
   }
   /* v7.0 – Bản đồ năng lực 8 mảng và Cân nhắc lựa chọn (Hồng Anh Huyền Học) */
   const NL=[
@@ -7881,7 +7897,7 @@ const HA = (() => {
     try{const S=nlScores(t,p),D=t.luu.age<=18?[]:lcData(t,p),ic=s=>s>0?'+':s<0?'-':'0';
       return ['TÁM MẢNG NĂNG LỰC (thang 0–100 quy ước, so trong cùng lá số): '+S.map(s=>`${s.name} ${s.v} (${s.why})`).join('; '),
         'CÂN NHẮC LỰA CHỌN theo năm: '+D.map(y=>y.Y+': '+y.rows.map(r=>`${r.name} = ${r.vd[0]} [${r.sg.map(x=>x[1]+ic(x[0])).join(' ')}]`).join('; ')).join(' | '),
-        'KHI NGƯỜI HỎI PHÂN VÂN GIỮA CÁC LỰA CHỌN: so từng phương án theo từng môn (Tử vi: cung và hạn liên quan; Bát tự: dụng thần, lưu niên; Thần số: năm cá nhân), nói rõ môn nào ủng hộ, môn nào không và vì sao; kết bằng nên làm, làm thử nhỏ hay chờ, kèm điều kiện cụ thể và việc đầu tiên cần làm. Dựa vào mảng mạnh để khuyên cách làm, chỉ ra mảng yếu cần ai bù. Không khuyên đầu tư hay pháp lý cụ thể.'].join('\n')}catch(e){return ''}
+        'Dựa vào mảng mạnh để khuyên cách làm, chỉ ra mảng yếu cần ai bù.'].join('\n')}catch(e){return ''}
   }
   /* v7.1 – lớp trình bày: câu mở, hình minh họa số liệu, tóm một câu, dòng căn cứ */
   const TB_HK={'Tử Vi':['gánh được việc lớn và được người ta tin','muốn làm chủ mà thiếu người đỡ nên dễ cô'],'Thiên Cơ':['tính trước được ba bước và xoay rất nhanh','nghĩ nhiều hơn làm, đổi ý trước khi kịp gặt'],'Thái Dương':['càng ra chỗ đông càng sáng','cho đi nhiều mà ít được ghi nhận'],'Vũ Khúc':['quyết chuyện tiền dứt khoát, làm thật ăn thật','cứng quá hóa cô, được tiền dễ mất tình'],'Thiên Đồng':['giữ được lòng nhẹ giữa lúc rối','bằng lòng sớm, bỏ dở khi hết vui'],'Liêm Trinh':['kỷ luật và giữ nguyên tắc đến cùng','tự ép mình, ép người, dễ vướng thị phi'],'Thiên Phủ':['giữ được của và giữ được người','thủ quá kỹ nên lỡ nhịp'],'Thái Âm':['tích lũy lặng lẽ mà bền','lo xa thành lo quá, giữ trong lòng không nói'],'Tham Lang':['nhiều tài, nhiều mối, biết làm người khác vui','muốn nhiều thứ một lúc nên khó thấy đủ'],'Cự Môn':['lời nói có sức nặng, nhìn ra chỗ sai','nói đúng mà mất lòng, hay nghi'],'Thiên Tướng':['công bằng, đứng ra lo việc cho người','cả nể, gánh thay rồi chịu thiệt'],'Thiên Lương':['được người lớn quý, gặp khó có người gỡ','hay khuyên khi chưa ai hỏi, ôm chuyện thiên hạ'],'Thất Sát':['dám nhận việc khó, vào là dứt điểm','một mình một ngựa, thắng việc mà mệt người'],'Phá Quân':['dám bỏ cũ làm mới','phá nhanh hơn xây, hao trước khi được']};
