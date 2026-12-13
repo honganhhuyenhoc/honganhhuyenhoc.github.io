@@ -779,6 +779,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 @media(prefers-reduced-motion:reduce){.w-sp,.deco *, .ha-board *{animation:none!important;transition:none!important}}
 
+
+/* v6.6 · Luận cục diện theo phi hóa */
+.ha-cd{margin:18px 0}.ha-cd h3{margin-top:0}
+.cd-it{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.cd-it summary{cursor:pointer;color:var(--navy);font-size:1.02em}.cd-it p{margin:6px 0;line-height:1.55}
+.cd-it .chip{margin-left:6px}
+@media print{.ha-cd{break-before:page}.cd-it{break-inside:auto;background:#fff!important;padding:7px 10px;margin:5px 0}.cd-it summary{break-after:avoid}.cd-it p{margin:3px 0;orphans:2;widows:2}}
 </style>
 <script>
 /* Thái Bốc – engine tính toán thuần JS (không AI). Lịch âm theo thuật toán Hồ Ngọc Đức, tiết khí theo kinh độ Mặt Trời. */
@@ -5298,7 +5305,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.5.1 · 13/12/2026';
+const APP_VER = 'v6.6.0 · 13/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -7328,11 +7335,75 @@ const HA = (() => {
       <p class="muted ha-interactive">Chọn một cung để xem các cung liên hệ, sao nhập và phi hóa. Phóng to rồi kéo để đọc từng ô.</p>
       <div class="ha-drawer card ha-interactive" hidden></div>
       <details class="ha-supplement"><summary>Bảng phi hóa 12 cung và sao lưu</summary><div class="ha-table">${table}</div></details></div>
+      ${cucDien(t,F,L)}
       ${guide('tu-vi',`Mệnh tại ${T.CHI[t.menh]} · ${C[t.menh].stars.join(' và ')||'Vô chính diệu'} · Thân cư ${C[t.than].name} · Tiểu hạn ${L.Y} ở ${L.tieuHan.name}.`,take(L.tieuHan.name))}
       <details class="ha-ref"><summary>Đọc ký hiệu và đối chiếu quy ước an sao</summary><p>Trong mỗi ô, bên trái là sao trợ và sao trung tính, bên phải là sao cần chú ý. Sao vòng Bác Sĩ và Thái Tuế nằm cùng phụ tinh. Chân ô ghi chi tiểu hạn, vòng Trường Sinh và tháng âm lịch. LƯU là sao năm, ĐV là sao đại vận. Chỉ ghi độ sáng khi có bảng. Hai dòng Phi và Nhập viết tắt tên cung, cùng đọc theo bốn cột Lộc, Quyền, Khoa, Kỵ. Chữ “Tự” chỉ trường hợp nguồn và đích trùng nhau. Xem từng sao ở phần luận 12 cung.</p>
       <p>Hóa Khoa can Nhâm theo ${TB2.HOA[8][2]}. Lai nhân lấy cung đồng can năm sinh trong dải Dần đến Hợi. Lộc, Kình, Đà và Tứ Hóa của đại vận theo can cung đại hạn, Thiên Mã theo chi cung ấy. Đẩu Quân gốc dùng năm sinh. Phép tháng đang chọn là <b class="ha-method">${methodName(method)}</b>.</p>
       <p>Cân lượng năm + tháng + ngày + giờ âm lịch = ${F.wt.v.join(' + ')} chỉ = ${F.wt.label}. Tháng nhuận lấy số tháng gốc. Chỉ hiển thị để đối chiếu, không cộng điểm.</p>
       <p>Đọc thêm · <a href="https://thuvien.kabala.vn/ebook/Huyen-Hoc-Dong-Phuong/Tu-Vi/Tuvi-trumetin.pdf#page=15" target="_blank" rel="noreferrer">Tử Vi – Trừ Mê Tín</a> · <a href="https://thaiattuvi.com/sao-dau-quan" target="_blank" rel="noreferrer">Đẩu Quân</a> · <a href="https://thientuvi.com/can-xuong-doan-so.html" target="_blank" rel="noreferrer">Bảng cân lượng tham khảo</a>. Các dị bản có thể khác.</p></details>`;
+  }
+
+  /* ===== v6.6 · Luận cục diện theo phi hóa: nối sao tọa thủ – tam phương – Tứ Hóa gốc – phi/nhập/tự hóa – đại vận – lưu niên ===== */
+  const CD_DOM={'Mệnh':'bản thân và cách ra quyết định','Huynh Đệ':'anh chị em, cộng sự ngang hàng','Phu Thê':'hôn nhân và người đồng hành','Tử Tức':'con cái, người được dìu dắt, sản phẩm mình tạo ra','Tài Bạch':'nguồn thu, cách kiếm và giữ tiền','Tật Ách':'thể chất và nhịp sinh hoạt','Thiên Di':'môi trường bên ngoài, đi xa, đối tác bên ngoài','Nô Bộc':'bạn bè, đồng nghiệp, cấp dưới, khách hàng','Quan Lộc':'công việc và sự nghiệp','Điền Trạch':'nhà cửa, tài sản tích lũy','Phúc Đức':'đời sống tinh thần, nếp nhà','Phụ Mẫu':'cha mẹ, cấp trên, giấy tờ'};
+  const CD_ACT={
+    'Mệnh':['Nhận vai trò chính ở việc mình có thế mạnh, tự đặt mốc và chịu trách nhiệm đến cùng.','Trước quyết định lớn, viết ra hai tiêu chí và hỏi một người ngoài cuộc phản biện.'],
+    'Huynh Đệ':['Chủ động rủ người ngang hàng cùng làm một việc có đầu ra rõ.','Góp sức với anh em hay bạn thân thì ghi rõ phần mỗi người và cách rút ra.'],
+    'Phu Thê':['Dành thời gian cùng nhau lên kế hoạch chung; người đồng hành là điểm tựa thật.','Chốt sớm việc nhà, tiền chung và lịch riêng; đừng để hiểu lầm nhỏ tích lại.'],
+    'Tử Tức':['Đầu tư vào việc dìu dắt, dạy nghề hoặc sản phẩm của riêng mình.','Kiên nhẫn, làm gương thay vì áp đặt; với dự án riêng, đi từng bước nhỏ.'],
+    'Tài Bạch':['Mở thêm nguồn thu từ chuyên môn chính, tích lũy theo tỷ lệ cố định mỗi tháng.','Tách tiền chi tiêu, tiền dự phòng và tiền đầu tư; không bảo lãnh, không vay nóng.'],
+    'Tật Ách':['Giữ nếp vận động và ngủ đều; cơ thể là vốn cho các mảng khác.','Khám sức khỏe định kỳ, không chủ quan triệu chứng kéo dài; giảm làm việc quá sức.'],
+    'Thiên Di':['Ra ngoài, đi xa, mở rộng quan hệ – cơ hội đến từ môi trường mới.','Khi đổi môi trường, chuẩn bị giấy tờ, phương án dự phòng và người đầu mối tin cậy.'],
+    'Nô Bộc':['Xây đội nhóm, giao việc rõ ràng; người xung quanh sẵn sàng góp sức.','Giao việc kèm cách kiểm tra; tránh cho vay, tránh để người khác đứng tên thay.'],
+    'Quan Lộc':['Nhận việc có trách nhiệm cao, cạnh tranh vị trí có thẩm quyền.','Chốt đầu ra, người duyệt và hạn bằng văn bản; giữ chữ tín trong công việc.'],
+    'Điền Trạch':['Thuận tích lũy tài sản bền như nhà đất, quỹ dài hạn.','Mua bán nhà đất phải kiểm pháp lý kỹ, không xuống tiền vội; giữ gìn nơi ở ổn định.'],
+    'Phúc Đức':['Nuôi dưỡng đời sống tinh thần, nếp nhà tốt; đây là nguồn hồi phục.','Giữ tâm an, bớt lo nghĩ; làm việc thiện vừa sức thay vì nghi lễ tốn kém.'],
+    'Phụ Mẫu':['Tận dụng sự nâng đỡ của cha mẹ, cấp trên; giấy tờ, thi cử thuận.','Giữ liên lạc đều với cha mẹ; mọi giấy tờ, hợp đồng đọc kỹ trước khi ký.']
+  };
+  const CD_S={'Mệnh':'bản thân','Huynh Đệ':'anh em, cộng sự','Phu Thê':'hôn nhân','Tử Tức':'con cái, dự án riêng','Tài Bạch':'tiền bạc','Tật Ách':'sức khỏe','Thiên Di':'môi trường bên ngoài','Nô Bộc':'bạn bè, đồng nghiệp','Quan Lộc':'công việc','Điền Trạch':'nhà cửa, tài sản','Phúc Đức':'tinh thần, nếp nhà','Phụ Mẫu':'cha mẹ, cấp trên, giấy tờ'};
+  const CD_HOA=[
+    (a,b)=>`nguồn lực và cơ hội từ ${a} chảy sang ${b}`,
+    (a,b)=>`${a} thúc đẩy, nắm quyền chủ động ở ${b}`,
+    (a,b)=>`${a} đem uy tín, quý nhân, cách giải hòa cho ${b}`,
+    (a,b)=>`${a} đặt trách nhiệm, vướng mắc vào ${b}`];
+  function cucDien(t,F,L){
+    const C=t.cung, z=n=>T.mod(n,12), nm=c=>c?c.name:'', dom=c=>CD_DOM[c.name]||c.name.toLowerCase();
+    const bright=c=>c.bright.length?c.bright.map(s=>s.s+' ('+s.b+')').join(', '):'vô chính diệu';
+    const bw={M:1,V:1,'Đ':.5,B:0,H:-1};
+    const order=[0,4,8,6,2,10,7,5,11,1,3,9].map(k=>C[z(t.menh+k)]);   // Mệnh → tam phương → các cung còn lại
+    const ranked=[];
+    const blocks=order.map(c=>{
+      const zc=c.chi, opp=C[z(zc+6)], tri=[C[z(zc+4)],C[z(zc+8)]];
+      let sc=c.bright.reduce((s,x)=>s+(bw[x.b]||0),0)*.8, why=[];
+      const hit=(list,w,src)=>list.filter(e=>e.to===c&&e.s).forEach(e=>{const v=[2,1,1,-2][e.k]*w;sc+=v;why.push([Math.abs(v),`${src} Hóa ${types[e.k]} (${e.s})`+(v>0?' tăng lực':' gây vướng')]);});
+      hit(F.nat,1.5,'gốc');hit(F.dv,1,'đại vận');hit(F.yr.filter(e=>e.s),.7,'năm '+L.Y);
+      F.incoming[zc].filter(e=>e.from!==c).forEach(e=>{const v=[1.2,.6,.6,-1.2][e.k];sc+=v;});
+      const self=F.fly[zc].filter(e=>e.to===c);
+      self.forEach(e=>{sc+=e.k===0?-.8:e.k===3?.5:0;});
+      [...F.nat,...F.dv].filter(e=>e.k===3&&e.to===opp).forEach(e=>{sc-=1;why.push([1,`Kỵ ${e.s} ở ${opp.name} xung chiếu sang`]);});
+      const rate=sc>=1.5?['Thuận','good']:sc<=-1.5?['Cần giữ','bad']:['Cân bằng',''];
+      ranked.push([sc,c]);
+      why.sort((a,b)=>b[0]-a[0]);
+      const out=F.fly[zc].filter(e=>e.to&&e.to!==c), inn=F.incoming[zc].filter(e=>e.from!==c);
+      const lines=[];
+      lines.push(`<b>Tọa thủ:</b> ${bright(c)}${c.isThan?' · <b>Thân cư</b>':''}. <b>Tam phương:</b> ${tri.map(q=>q.name+' ('+bright(q)+')').join(', ')}; <b>xung chiếu</b> ${opp.name} (${bright(opp)}).`);
+      const nat=F.nat.filter(e=>e.to&&[c,opp,...tri].includes(e.to));
+      if(nat.length)lines.push(`<b>Tứ Hóa gốc chạm trục này:</b> ${nat.map(e=>`${types[e.k]} ${e.s} ở ${e.to===c?'chính cung':e.to.name}`).join('; ')}.`);
+      if(out.length)lines.push(`<b>Phi hóa đi</b> (can ${T.CAN[c.can]}): ${out.map(e=>`${types[e.k]} ${e.s} → ${e.to.name}: ${CD_HOA[e.k](CD_S[c.name]||c.name,CD_S[e.to.name]||e.to.name)}${e.k===3?`, đồng thời xung ${C[z(e.to.chi+6)].name}`:''}`).join('; ')}.`);
+      if(inn.length)lines.push(`<b>Nhận phi hóa:</b> ${inn.map(e=>`${types[e.k]} từ ${e.from.name} (${e.s})`).join(', ')} – ${(()=>{const L0=inn.some(e=>e.k===0),K=inn.some(e=>e.k===3),QK=inn.some(e=>e.k===1||e.k===2);return L0&&K?'vừa được tiếp sức vừa phải gánh phần việc từ mảng khác':L0?'được các mảng đó tiếp sức':K?'mảng khác gửi trách nhiệm, việc dồn vào đây':QK?'được thúc đẩy và giữ uy tín, có người hậu thuẫn':'';})()}.`);
+      if(self.length)lines.push(`<b>Tự hóa:</b> ${self.map(e=>types[e.k]+' '+e.s).join(', ')} – ${self.some(e=>e.k===0)?'có được nhưng dễ tiêu tán, cần giữ lại':''}${self.some(e=>e.k===3)?'vướng mắc tự sinh rồi tự tháo, khó bền một hướng':''}${self.every(e=>e.k===1||e.k===2)?'tự chủ, tự tạo uy tín':''}.`);
+      const tv=[...F.dv.filter(e=>e.to===c).map(e=>'ĐV '+e.name+(e.s?' ('+e.s+')':'')),...F.yr.filter(e=>e.to===c).map(e=>'L. '+e.name+(e.s?' ('+e.s+')':''))];
+      if(tv.length)lines.push(`<b>Vận đang chạm:</b> ${tv.join(', ')}.`);
+      const act=CD_ACT[c.name]||['',''];
+      const key=why.slice(0,2).map(w=>w[1]).join('; ');
+      lines.push(`<b>Định hướng:</b> ${rate[0]==='Cần giữ'?act[1]:rate[0]==='Thuận'?act[0]:act[0]+' Song song: '+act[1].charAt(0).toLowerCase()+act[1].slice(1)}${key?` <span class="muted">(Yếu tố quyết định: ${key}.)</span>`:''}`);
+      return `<details class="cd-it" open><summary><b>${c.name}</b> · ${T.CAN[c.can]} ${T.CHI[zc]} · ${bright(c)} <span class="chip ${rate[1]}">${rate[0]}</span></summary><p>${lines.join('</p><p>')}</p></details>`;
+    });
+    ranked.sort((a,b)=>b[0]-a[0]);
+    const top=ranked.slice(0,3).map(r=>r[1].name), low=ranked.slice(-3).map(r=>r[1].name);
+    const menh=C[t.menh], kyM=F.fly[t.menh].find(e=>e.k===3), lcM=F.fly[t.menh].find(e=>e.k===0);
+    const head=`<p><b>Trục chính của lá số:</b> Mệnh ${bright(menh)} · Thân cư ${C[t.than].name}. Mệnh phi Lộc ${lcM?.s||''} vào ${nm(lcM?.to)} – đây là nơi bạn tự nhiên dồn sức; phi Kỵ ${kyM?.s||''} vào ${nm(kyM?.to)} – mảng bạn hay ôm trách nhiệm, cần đặt giới hạn.</p>
+      <p><b>Mạnh nhất theo phi hóa:</b> ${top.join(', ')}. <b>Cần giữ nhất:</b> ${low.join(', ')}. Năm ${L.Y}: tiểu hạn ở ${L.tieuHan.name}${L.daiHan?', đại hạn ở '+L.daiHan.name:''} – đọc kỹ hai cung này trước.</p>`;
+    return `<section class="card ha-cd"><h3>Luận cục diện theo phi hóa</h3><p class="muted">Mỗi cung xét: sao tọa thủ và độ sáng, tam phương tứ chính, Tứ Hóa năm sinh, phi hóa theo can cung (đi – nhận – tự hóa), Tứ Hóa đại vận và sao lưu năm. Điểm thuận/cần giữ cộng có trọng số; dòng "Yếu tố quyết định" cho biết căn cứ chính. Phép phi hóa theo phái Tứ Hóa, tham khảo.</p>${head}${blocks.join('')}</section>`;
   }
 
   const prompts={
