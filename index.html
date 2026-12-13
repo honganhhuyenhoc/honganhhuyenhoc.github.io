@@ -792,6 +792,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ha-cs ul{margin:0;padding-left:20px}.ha-cs li{margin:5px 0;line-height:1.55}
 .cs-who{width:100%;border-collapse:collapse}.cs-who th,.cs-who td{border-top:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;line-height:1.5}.cs-who th{width:27%;font-weight:700;color:var(--navy)}
 .cs-who .good{color:#1d6b3f}.cs-who .bad{color:#b3261e}
+.ns-doi{border-left:4px solid var(--gold,#b8892b);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;line-height:1.65}.ns-doi .muted{display:block;margin-top:6px}
+.ns-pair{border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.65;background:var(--panel)}
+.ns-tech{margin:8px 0;border-top:1px dashed var(--line)}.cd .ns-tech>summary{min-height:0;padding:8px 0;font-size:var(--t2);color:var(--muted,#666);cursor:pointer}
+.cs-who tr.ns-now>th,.cs-who tr.ns-now>td{background:rgba(184,137,43,.10)}.ns-life th{min-width:92px}.ns-kid .cs-who th{width:120px}
+@media print{.ns-doi,.ns-pair{background:#fff!important;break-inside:avoid}.ns-tech>summary{display:none}.ns-kid{break-before:page}}
 .cs-mo{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:8px 0;background:var(--panel)}.cs-mo summary{cursor:pointer;color:var(--navy)}.cs-mo p{margin:6px 0;line-height:1.55}
 @media(max-width:620px){.cs-who th{width:34%}}
 @media print{.ha-cs{break-before:page}.cs-mo{background:#fff!important;break-inside:auto;padding:6px 10px;margin:5px 0}.cs-mo summary{break-after:avoid}.cs-mo p{margin:3px 0}.cs-who tr{break-inside:avoid}}
@@ -4047,7 +4052,9 @@ function cungDeepHTML(t, z, open) {
   const RC = { 'Tốt': 'rg', 'Khá': 'rn', 'Trung bình': 'rn', 'Cần lưu ý': 'rb' };
 
   return `<details class="cd" data-z="${z}" ${open ? 'open' : ''}><summary><b>${c.name}</b><span class="muted">${T.CHI[c.chi]} · ${c.stars.join(' + ') || 'Vô chính diệu'}</span><span class="rt ${RC[c.rate]}">${c.rate}</span></summary>
+  ${HA.doi(t,c)}
   ${HA.path(t,c,r)}
+  <details class="ns-tech"><summary>Xem căn cứ: sao, tam phương, cách cục (cho người muốn tìm hiểu sâu)</summary>
   <blockquote>${r.phu.tho.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>
   <p><b>Vị trí:</b> cung ${c.name} an tại <b>${T.CHI[c.chi]}</b> (đất ${HN(r.lH)}), can ${T.CAN[c.can]}; chủ về ${g[0]}. Đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi${c.isThan ? '; <b>Thân cư tại đây</b> – cung này ảnh hưởng mạnh từ trung niên' : ''}${c.tuan ? '; có <b>Tuần</b>' : ''}${c.triet ? '; có <b>Triệt</b>' : ''}.</p>
   <h4>Chính tinh</h4>${r.mains.length ? r.mains.map(m => `<p><b>${m.name}</b> (${HN(m.info[0])}, ${m.info[1]}) – <i>${m.br.txt}</i>. Ngũ hành: ${m.dr[1]}. <br><span class="muted">Ứng:</span> ${esc(m.effect)}.${m.warn ? ` <span class="muted">Đề phòng:</span> ${esc(m.warn)}.` : ''}</p>`).join('') + `<p>${esc(r.phu.body)}</p>`
@@ -4059,7 +4066,7 @@ function cungDeepHTML(t, z, open) {
    <li><b>Giáp</b> hai bên: ${r.nbL.name} (${keyStarsTxt(r.nbL)}) | ${r.nbR.name} (${keyStarsTxt(r.nbR)})</li>
    <li><b>Vòng sao</b>: ${c.trangsinh} – ${SAOLUAN.VONG[c.trangsinh]}; ${c.bacsi} – ${SAOLUAN.VONG[c.bacsi]}; ${c.thaitue} – ${SAOLUAN.VONG[c.thaitue]}</li></ul>
   ${r.rules.length ? `<h4>Cách cục hình thành tại cung</h4>${r.rules.map(x => `<p><span class="chip ${x.g > 0 ? 'good' : x.g < 0 ? 'bad' : ''}">${x.n}</span> ${x.x}</p>`).join('')}` : ''}
-  ${listGB(r.good, r.bad)}
+  ${listGB(r.good, r.bad)}</details>
   <p class="concl"><b>Kết luận</b> · ${c.name} · <b>${c.rate}</b> (${c.score} điểm). ${HA.verdict(c)} ${HA.take(c.name)}</p></details>`;
 }
 function starCardsHTML(t) {
@@ -5314,7 +5321,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.7.0 · 13/12/2026';
+const APP_VER = 'v6.8.0 · 13/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -7345,7 +7352,9 @@ const HA = (() => {
       <p class="muted ha-interactive">Chọn một cung để xem các cung liên hệ, sao nhập và phi hóa. Phóng to rồi kéo để đọc từng ô.</p>
       <div class="ha-drawer card ha-interactive" hidden></div>
       <details class="ha-supplement"><summary>Bảng phi hóa 12 cung và sao lưu</summary><div class="ha-table">${table}</div></details></div>
+      ${treEm(t,L,p)}
       ${chanDung(t,F,L)}
+      ${dongDoi(t,F,L)}
       ${cucDien(t,F,L)}
       <section class="card ha-cs"><h3>12 tháng: việc dễ đến và lời ăn tiếng nói</h3><div class="ha-thang12">${thang12(t,method)}</div></section>
       ${guide('tu-vi',`Mệnh tại ${T.CHI[t.menh]} · ${C[t.menh].stars.join(' và ')||'Vô chính diệu'} · Thân cư ${C[t.than].name} · Tiểu hạn ${L.Y} ở ${L.tieuHan.name}.`,take(L.tieuHan.name))}
@@ -7588,6 +7597,7 @@ const HA = (() => {
       return `<tr><th>${ROLE[n]}<br><span class="muted">${n}${b?' · mượn sao xung chiếu':''}</span></th><td>${h.join('<br>')||'Không có chính tinh rõ: người ở mảng này thay đổi theo hoàn cảnh, đừng đóng khung họ.'}${lc?`<br><span class="good">Có Hóa Lộc: mảng người này đem lợi cho bạn – nên vun.</span>`:''}${ky?`<br><span class="bad">Có Hóa Kỵ: dễ vướng mắc, nợ nần tình cảm ở đây – rõ ràng từ đầu, đừng im lặng chịu.</span>`:''}${sx.length?`<br><span class="muted">Có ${sx.join(', ')}: quan hệ dễ va chạm hoặc được mất bất ngờ; giữ khoảng cách vừa đủ, tiền bạc viết ra.</span>`:''}</td></tr>`;}).join('');
     return `<section class="card ha-cs"><h3>Chân dung từ trong ra ngoài</h3>
       <p class="muted">Đọc theo sao tọa Mệnh, Thân, Phúc Đức và Thiên Di. Đây là thiên hướng theo nghĩa truyền thống của sao; bạn là người biết rõ nhất câu nào đúng với mình.</p>
+      ${pairOf(ms)?`<p class="ns-pair"><b>Bộ sao ${ms.join(' – ')} đi cùng nhau:</b> ${pairOf(ms)}</p>`:''}
       <h4>1. Người ngoài nhìn thấy gì ở bạn</h4><ul>${li([...stars(ms,'n'),...mm.filter(s=>!sat.includes(s)).slice(0,4).map(s=>`<b>${s}:</b> ${CP[s][0]}`)])}</ul>
       <h4>2. Bên trong bạn thế nào</h4><ul>${li([...stars(ms,'t'),CS_THAN[C[t.than].name],ps.length?`<b>Phúc Đức (${ps.join(', ')}):</b> đời sống tinh thần – ${ps.filter(s=>CS[s]).map(s=>CS[s].t.split('. ')[0].toLowerCase()).join('; ')}.`:''])}</ul>
       <h4>3. Lời ăn tiếng nói</h4><ul>${li([...stars(ms,'l'),mm.includes('Thái Tuế')?`<b>Thái Tuế:</b> ${CP['Thái Tuế'][0]} Thắng lý mà thua tình thì vẫn là thua.`:'',mm.includes('Hóa Kỵ')?'<b>Hóa Kỵ tại Mệnh:</b> một câu nói thừa dễ thành điều tiếng; viết ra thay vì nói miệng khi việc quan trọng.':''])}</ul>
@@ -7612,6 +7622,115 @@ const HA = (() => {
         <p><b>Lời ăn tiếng nói:</b> ${noi.join(' ')||'Nói vừa đủ, nghe nhiều hơn.'}</p></details>`;}).join('');
   }
 
+  /* ===== v6.8 · Từ sao đến con người: bộ đôi đồng cung · 12 cung nói theo đời thường · dòng đời quá khứ – hiện tại – tương lai · chân dung trẻ cho cha mẹ · dữ liệu cho AI ===== */
+  const PAIR={
+   'Thiên Phủ+Tử Vi':'Tử Vi – Thiên Phủ: hai sao đứng đầu cùng một nhà. Bạn vừa muốn dẫn dắt vừa muốn giữ chắc, nên sống đàng hoàng, có của, có vị thế. Cái khó là trong bạn có hai ông chủ: một bên muốn tiến, một bên muốn thủ, thành ra hay chần chừ ở đúng lúc cần quyết. Hợp việc quản lý lâu dài hơn là khởi nghiệp liều.',
+   'Tham Lang+Tử Vi':'Tử Vi – Tham Lang: người có chí lớn và ham muốn lớn đi cùng nhau. Bạn có duyên, khéo, thích cái đẹp và cuộc sống đủ đầy. Khi có kỷ luật thì thành người tài hoa đa năng; khi buông thì sa vào vui chơi, quan hệ rộng mà hời hợt. Càng về sau càng tìm đến tu dưỡng, tâm linh.',
+   'Thiên Tướng+Tử Vi':'Tử Vi – Thiên Tướng: vua có ấn. Bạn đĩnh đạc, trọng danh dự và lẽ phải, được tin giao việc lớn. Bên trong lại không thích bon chen, hay muốn lui về một mình. Vì đứng ở đất Thìn Tuất (La Võng) nên đời thường có một tầng ràng buộc: muốn bứt lên phải vượt qua khuôn khổ, quy định, hoặc chính sự cầu toàn của mình. Người giỏi tổ chức, giỏi làm thầy.',
+   'Thất Sát+Tử Vi':'Tử Vi – Thất Sát: vua cầm gươm. Bạn có uy, quyết đoán, dám gánh việc khó và không chịu ở dưới ai lâu. Làm được việc lớn từ hai bàn tay, nhưng dễ thành độc đoán và cô độc ở trên cao. Cần người dám nói thật bên cạnh.',
+   'Phá Quân+Tử Vi':'Tử Vi – Phá Quân: vừa muốn dựng vừa muốn phá. Bạn không chịu được cái cũ kỹ, đời nhiều lần đổi hướng, mỗi lần đổi là một lần làm lại lớn. Có sức bật và dám chịu trách nhiệm; phải học cách đổi mới mà không đốt hết cầu sau lưng.',
+   'Liêm Trinh+Thiên Phủ':'Liêm Trinh – Thiên Phủ: kỷ luật gặp kho của. Bạn nghiêm, chắc, giữ nguyên tắc và giữ được tiền; làm quản lý, tài chính, hành chính rất hợp. Tình cảm kín, ít nói lời ngọt nhưng lo cho người thân bằng việc làm.',
+   'Liêm Trinh+Tham Lang':'Liêm Trinh – Tham Lang: hai sao đào hoa đứng chung, cảm xúc và ham muốn đều mạnh. Bạn có sức hút, nhiều tài lẻ, giao thiệp rộng; cũng dễ vướng chuyện tình cảm, tiền bạc và điều tiếng. Đời lên xuống rõ, phải tự đặt kỷ luật thì tài mới thành danh.',
+   'Liêm Trinh+Thiên Tướng':'Liêm Trinh – Thiên Tướng: nguyên tắc đi cùng lẽ phải. Bạn ngay thẳng, làm việc có trên có dưới, hợp nơi cần sự chuẩn mực. Điểm yếu là cứng với mình và hay gánh lỗi thay người khác.',
+   'Liêm Trinh+Thất Sát':'Liêm Trinh – Thất Sát: ý chí rất mạnh, chịu được áp lực và việc nặng. Bạn đã làm là làm tới cùng, hợp việc cần bản lĩnh. Nóng và cực đoan lúc căng; tuổi trẻ thường vất vả, va vấp nhiều rồi mới thành.',
+   'Liêm Trinh+Phá Quân':'Liêm Trinh – Phá Quân: người phá cách. Bạn thẳng, liều, không sợ va chạm và ghét sự giả tạo. Đời có những lần gãy đổ rồi dựng lại; nên chọn nghề cho phép mình đổi mới thay vì gò mình vào khuôn.',
+   'Thiên Phủ+Vũ Khúc':'Vũ Khúc – Thiên Phủ: tiền gặp kho. Đây là bộ sao của người biết kiếm và biết giữ: thực tế, sòng phẳng, tính xa. Tiền bạc đủ đầy nhờ làm chắc chứ không nhờ may. Cái giá là hay lo toan, đặt chuyện tiền lên trước, và khó mở lòng.',
+   'Tham Lang+Vũ Khúc':'Vũ Khúc – Tham Lang: có chí làm giàu và dám làm. Thường phát muộn – sau 30 tuổi mới vào guồng – vì thời trẻ còn ham thử. Giỏi kinh doanh, nhạy cơ hội; coi chừng tham nhiều việc một lúc.',
+   'Thiên Tướng+Vũ Khúc':'Vũ Khúc – Thiên Tướng: sòng phẳng mà có tình. Bạn làm tiền đàng hoàng, giữ chữ tín, hay được giao giữ quỹ, giữ việc. Hợp làm phó giỏi, người điều phối hơn là đứng mũi chịu sào một mình.',
+   'Thất Sát+Vũ Khúc':'Vũ Khúc – Thất Sát: cứng gặp cứng. Bạn quyết liệt, nóng, làm nhanh, chịu được việc nặng và cạnh tranh. Tiền kiếm bằng mồ hôi và sự liều; quan hệ dễ gãy vì lời cộc. Phải tập chậm một nhịp.',
+   'Phá Quân+Vũ Khúc':'Vũ Khúc – Phá Quân: tiền vào ra đều lớn. Bạn dám đầu tư, dám bỏ, ghét tính toán vụn vặt. Lúc được thì được nhiều, lúc mất cũng nhanh; cần một người giữ sổ hoặc một quy tắc để dành cố định.',
+   'Thiên Cơ+Thái Âm':'Thiên Cơ – Thái Âm: đầu óc nhanh và tâm hồn nhạy. Bạn tinh tế, khéo, giỏi tính toán hậu trường, có duyên với việc phải đi lại, thay đổi. Hay nghĩ ngợi, dễ mất ngủ vì lo xa.',
+   'Cự Môn+Thiên Cơ':'Thiên Cơ – Cự Môn: mưu trí cộng với tài ăn nói. Bạn học nhanh, lập luận sắc, hợp nghề cần phân tích và thuyết phục. Thường tự lập, rời nhà sớm, trước khó sau dễ. Cái hại lớn nhất là nghĩ nhiều thành nghi, nói nhiều thành thị phi.',
+   'Thiên Cơ+Thiên Lương':'Thiên Cơ – Thiên Lương: người quân sư. Bạn nhìn xa, nói có lý, thích bàn chuyện lớn và hay được hỏi ý kiến. Giỏi cố vấn, giảng dạy, hoạch định; yếu ở khâu tự tay làm đến cùng.',
+   'Thiên Đồng+Thái Âm':'Thiên Đồng – Thái Âm: hiền, tình cảm, thích yên ấm. Bạn dịu, được thương, có phúc về nhà cửa khi sao sáng. Dễ dựa dẫm và ngại cạnh tranh; cần một mục tiêu rõ để không trôi.',
+   'Cự Môn+Thiên Đồng':'Thiên Đồng – Cự Môn: ngoài vui trong buồn. Bạn hiền nhưng nhiều tâm sự khó nói, hay bị hiểu lầm, tình cảm lắm khúc mắc. Nói ra được thì nhẹ; giữ trong lòng thì thành trách móc.',
+   'Thiên Đồng+Thiên Lương':'Thiên Đồng – Thiên Lương: phúc tinh gặp ấm tinh. Bạn hiền lành, thương người, gặp khó thường có người đỡ. Đời thong dong hơn người, hợp y tế, giáo dục, công việc giúp người. Coi chừng dễ dãi và thiếu quyết liệt.',
+   'Thái Dương+Thái Âm':'Thái Dương – Thái Âm đồng cung: mặt trời mặt trăng cùng một chỗ. Trong bạn có cả hai tính: lúc hướng ngoại, nhiệt tình, lúc thu mình, suy tư – người ngoài thấy bạn thay đổi thất thường. Thông minh, đa cảm, lo cho cả hai bên nội ngoại. Quyết việc hay phân vân vì nhìn thấy cả hai mặt.',
+   'Cự Môn+Thái Dương':'Thái Dương – Cự Môn: ánh sáng soi vào chỗ tối. Bạn nói năng có sức thuyết phục, hợp nghề dùng tiếng nói: dạy học, luật, truyền thông, ngoại giao. Danh đến trước lợi; phải chịu được lời ra tiếng vào.',
+   'Thái Dương+Thiên Lương':'Thái Dương – Thiên Lương: sáng và chính trực. Bạn trọng danh dự, thích giúp người, có khiếu học và dạy. Dễ thành danh qua con đường học vấn, chuyên môn; đôi lúc cứng nhắc vì quá nguyên tắc.'
+  };
+  const pairOf=ss=>ss.length===2?PAIR[[...ss].sort((a,b)=>a.localeCompare(b,'vi')).join('+')]||PAIR[ss.join('+')]||PAIR[[ss[1],ss[0]].join('+')]:'';
+  /* q: cách làm việc/nghề · c: cách kiếm – giữ tiền · v: khi cả một vận 10 năm đi qua · k: đứa trẻ mang sao này */
+  const CX={
+   'Tử Vi':{q:'Bạn làm tốt nhất khi được giao quyền và chịu trách nhiệm trọn một mảng: quản lý, điều hành, đứng tên.',c:'Tiền đến theo vị trí và uy tín; chi cho thể diện nhiều hơn bạn nghĩ.',v:'Mười năm của việc tự đứng ra làm chủ: được trao quyền, gánh trách nhiệm lớn hơn, sống cho ra dáng hơn.',k:'Trẻ có lòng tự trọng cao, thích được giao việc và được hỏi ý kiến. Mắng trước mặt người khác là điều làm con tổn thương nhất; hãy giao cho con một "lãnh địa" để tự lo.'},
+   'Thiên Cơ':{q:'Hợp việc dùng đầu óc: kế hoạch, kỹ thuật, phân tích, tham mưu. Chán việc lặp lại.',c:'Kiếm tiền bằng chất xám và sự xoay xở; nguồn thu hay đổi, nên có khoản cố định.',v:'Mười năm nhiều thay đổi và tính toán: đổi việc, đổi chỗ, học cái mới. Động thì thuận, ngồi yên thì bí.',k:'Trẻ hỏi suốt ngày, học nhanh, chán nhanh. Cho con câu đố, lắp ráp, lập trình; dạy con làm xong một việc rồi mới sang việc khác.'},
+   'Thái Dương':{q:'Hợp việc lộ diện, vì cái chung: giáo dục, truyền thông, công quyền, đối ngoại. Làm vì danh dự hơn vì tiền.',c:'Tiền đến nhờ danh tiếng; tay rộng, hay chi cho người khác.',v:'Mười năm ra ánh sáng: được biết đến, làm việc công khai, gánh việc chung. Vất vả mà có danh.',k:'Trẻ nhiệt tình, thích được khen và thích giúp. Hãy khen cụ thể việc con làm; đừng so sánh con với bạn. Quan hệ với bố ảnh hưởng con rất nhiều.'},
+   'Vũ Khúc':{q:'Hợp tài chính, kế toán, kinh doanh, kỹ thuật – nơi kết quả đo được bằng con số.',c:'Kiếm tiền bằng sức mình và sự quyết đoán; giữ được, nhưng vì tiền mà nhọc lòng.',v:'Mười năm của tiền bạc và tự lực: làm thật ăn thật, quyết việc lớn về tài chính.',k:'Trẻ cứng cỏi, ít nói, tự làm, không thích bị ôm ấp quá. Dạy con quản tiền tiêu vặt sớm và dạy con nói ra cảm xúc.'},
+   'Thiên Đồng':{q:'Hợp môi trường ôn hòa, dịch vụ, chăm sóc, sáng tạo nhẹ nhàng. Không hợp cạnh tranh khốc liệt.',c:'Tiền vừa đủ dùng, đến nhẹ nhàng; ít tham nên ít khổ vì tiền.',v:'Mười năm dễ thở hơn: hưởng thành quả, lo gia đình, sức khỏe, niềm vui riêng. Dễ chùng nếu không có mục tiêu.',k:'Trẻ hiền, dễ chiều, sợ bị la. Con cần nề nếp nhẹ nhàng nhưng đều; đừng làm thay con mọi việc.'},
+   'Liêm Trinh':{q:'Hợp nơi có kỷ luật và chuẩn mực: pháp chế, kiểm soát, nhân sự, hành chính, kỹ thuật chính xác.',c:'Tiền đến qua công việc chính danh; kỵ đường tắt và việc mập mờ.',v:'Mười năm nhiều ràng buộc và trách nhiệm: việc dồn, quy định chặt, tình cảm có thử thách. Giữ được nguyên tắc thì lên.',k:'Trẻ có cá tính mạnh, đúng sai rõ ràng, dễ nóng. Nói lý với con, giữ lời hứa với con; phạt phải công bằng.'},
+   'Thiên Phủ':{q:'Hợp quản lý tài sản, kho quỹ, vận hành, những việc cần sự chắc chắn lâu dài.',c:'Giữ tiền rất giỏi, tích lũy đều; giàu bền hơn giàu nhanh.',v:'Mười năm tích lũy và ổn định: gom tài sản, củng cố vị trí, mở rộng quan hệ.',k:'Trẻ ngoan, chậm mà chắc, thích ăn ngon và được an toàn. Đừng thúc con nhanh; cho con thời gian chuẩn bị trước thay đổi.'},
+   'Thái Âm':{q:'Hợp việc tỉ mỉ, hậu trường: tài chính, bất động sản, thiết kế, chăm sóc, nghiên cứu.',c:'Tích lũy âm thầm, có duyên nhà đất; tiền đến đều chứ không ồ ạt.',v:'Mười năm hướng về nhà: mua sắm, an cư, chăm người thân, đời sống nội tâm sâu hơn.',k:'Trẻ nhạy cảm, tinh ý, nhớ lâu lời nói nặng. Con cần góc riêng yên tĩnh và sự dịu dàng; quan hệ với mẹ rất quan trọng.'},
+   'Tham Lang':{q:'Hợp kinh doanh, giao tế, giải trí, nghệ thuật, bán hàng – nơi cần duyên và sự nhanh nhạy.',c:'Tiền đến từ quan hệ và cơ hội; kiếm giỏi mà tiêu cũng giỏi.',v:'Mười năm nhiều cơ hội và cám dỗ: mở rộng làm ăn, quan hệ, hưởng thụ. Biết điểm dừng thì phát.',k:'Trẻ hoạt bát, nhiều năng khiếu, cái gì cũng muốn thử. Cho con thử nhiều môn nhưng yêu cầu theo một môn đến cùng.'},
+   'Cự Môn':{q:'Hợp nghề dùng lời và lý: luật, giảng dạy, tư vấn, bán hàng, nghiên cứu, truyền thông.',c:'Kiếm tiền bằng miệng và chuyên môn; tiền hay kèm tranh cãi, nên giấy trắng mực đen.',v:'Mười năm phải dùng lời nói nhiều: thuyết phục, tranh luận, học sâu. Dễ có thị phi; nói ít đúng chỗ thì thành danh.',k:'Trẻ hay cãi, hay hỏi "tại sao", khó tin ngay. Đừng dập; dạy con tranh luận có lễ và lắng nghe con nói hết.'},
+   'Thiên Tướng':{q:'Hợp hành chính, nhân sự, pháp chế, dịch vụ, trợ lý cấp cao – việc cần sự công bằng và tin cậy.',c:'Thu nhập đều từ công việc đàng hoàng; hay tốn vì giúp người.',v:'Mười năm đứng ra lo việc cho người khác: giấy tờ, bảo lãnh, giữ dấu, giúp đỡ. Được tín nhiệm.',k:'Trẻ ngoan, công bằng, hay nhường và hay bị bạn nhờ. Dạy con biết nói "không" và tự bảo vệ phần của mình.'},
+   'Thiên Lương':{q:'Hợp y tế, giáo dục, tư vấn, công tác xã hội, giám sát – việc che chở và chỉ dẫn.',c:'Tiền đến theo uy tín nghề; không giàu nhanh nhưng lúc cần thường có.',v:'Mười năm làm người đi trước: dạy dỗ, che chở, có quý nhân, việc khó hóa dễ.',k:'Trẻ chững chạc trước tuổi, thích làm anh chị, thích lý lẽ. Giao con việc trông em, chăm cây, giúp bạn; tránh để con thành "ông cụ non" hay phán xét.'},
+   'Thất Sát':{q:'Hợp việc cần quyết đoán, độc lập: kinh doanh riêng, kỹ thuật, lực lượng, dự án khó.',c:'Tiền đến theo từng trận đánh; lúc nhiều lúc ít, không đều.',v:'Mười năm xông pha: thay đổi mạnh, tự mình mở đường, vất vả mà nên việc.',k:'Trẻ gan, bướng, thích tự làm và ghét bị kèm. Thể thao là lối ra tốt nhất; cho con mục tiêu khó thay vì cấm đoán.'},
+   'Phá Quân':{q:'Hợp việc đổi mới, cải tổ, sáng tạo, khai phá thị trường – không hợp giữ nếp cũ.',c:'Tiền vào ra lớn, hao cho thay đổi; cần quy tắc để dành.',v:'Mười năm bỏ cũ làm mới: đổi nghề, đổi nơi, đập đi xây lại. Hao trước được sau.',k:'Trẻ nghịch, phá để hiểu, không sợ ai. Cho con được tháo lắp, thử sai trong giới hạn an toàn; nói trước hậu quả thay vì dọa.'}
+  };
+  const HOA_DOI=['có lộc: mảng này là nơi cơ hội và sự dễ chịu tự tìm đến','có quyền: ở mảng này bạn muốn và thường được nắm phần quyết','có danh: mảng này đem tiếng tốt, gặp khó có người gỡ','có Kỵ: đây là nút thắt của lá số – nơi bạn bận lòng nhất, cố chấp nhất và phải học buông nhất'];
+  function doi(t,c){
+    const F=field(t),L=t.luu,[ss,b]=csBorrow(t,c),X=ss.filter(s=>CS[s]);
+    const people=['Phu Thê','Nô Bộc','Phụ Mẫu','Huynh Đệ','Tử Tức'].includes(c.name);
+    let core=pairOf(ss);
+    if(c.name==='Mệnh')core=(core?core+' ':'')+X.map(s=>CS[s].t).join(' ');
+    else if(people)core=({'Phu Thê':'Người bạn đời','Nô Bộc':'Bạn bè, đồng nghiệp','Phụ Mẫu':'Cha mẹ, người bề trên','Huynh Đệ':'Anh chị em, cộng sự','Tử Tức':'Con cái, học trò'})[c.name]+' của bạn thường thuộc kiểu người dưới đây, kèm cách cư xử hợp với họ. '+(core?core.replace(/Bạn/g,'Họ').replace(/bạn/g,'họ').replace(/Trong họ/,'Trong họ')+' ':'')+X.map(s=>CS[s].h).join(' ');
+    else if(c.name==='Quan Lộc')core=X.map(s=>CX[s].q).join(' ');
+    else if(c.name==='Tài Bạch')core=X.map(s=>CX[s].c).join(' ');
+    else if(c.name==='Thiên Di')core='Ra ngoài, người ta gặp ở bạn: '+X.map(s=>CS[s].n).join(' ');
+    else if(c.name==='Phúc Đức')core='Tận sâu bên trong: '+X.map(s=>CS[s].t).join(' ');
+    else if(c.name==='Điền Trạch')core=X.map(s=>({'Thái Âm':'Có duyên nhà đất, nơi ở là chỗ nạp năng lượng.','Thiên Phủ':'Giữ được nhà cửa, tài sản tích dần.','Vũ Khúc':'Nhà cửa do tự tay làm ra.','Phá Quân':'Nơi ở hay thay đổi, sửa sang.','Thất Sát':'Tự lập nghiệp nhà, ít nhờ của tổ.','Thiên Cơ':'Hay đổi chỗ ở hoặc sửa nhà.'}[s]||('Nhà cửa mang nét '+s+': '+CX[s].v.split(':')[0].toLowerCase()+'.'))).join(' ');
+    else if(c.name==='Tật Ách')core='Cung này nói về nhịp sống và cách bạn tiêu hao sức: '+X.map(s=>CS[s].b).join(' ')+' Đây là thói quen cần để ý, không phải chẩn đoán bệnh.';
+    if(!X.length)core='Cung không có chính tinh: mảng này của đời bạn không có khuôn cố định, tùy hoàn cảnh và người bạn gặp mà thành. Tự do hơn, nhưng phải tự đặt hướng.';
+    const hs=F.nat.filter(e=>e.to===c).map(e=>'Hóa '+types[e.k]+' – '+HOA_DOI[e.k]);
+    const mi=[...new Set(c.minor)],sat=mi.filter(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp'].includes(s)),cat=mi.filter(s=>['Tả Phù','Hữu Bật','Văn Xương','Văn Khúc','Thiên Khôi','Thiên Việt','Lộc Tồn'].includes(s));
+    const ext=[];
+    if(hs.length)ext.push(hs.join('; ')+'.');
+    if(cat.length)ext.push(`Có ${cat.join(', ')} đỡ: ở mảng này bạn không đơn độc, có người và có may.`);
+    if(sat.length)ext.push(`Có ${sat.join(', ')}: mảng này không êm – ${sat.some(s=>/Không|Kiếp/.test(s))?'từng hoặc sẽ có lúc được mất bất ngờ; ':''}${sat.some(s=>/Kình|Đà/.test(s))?'hay va chạm, dây dưa; ':''}${sat.some(s=>/Hỏa|Linh/.test(s))?'dễ nóng vội; ':''}chính chỗ khó này rèn bạn.`);
+    if(c.tuan||c.triet)ext.push(`Có ${[c.tuan?'Tuần':'',c.triet?'Triệt':''].filter(Boolean).join(', ')}: việc ở mảng này thường đến muộn hoặc trắc trở lúc đầu, về sau mới thông${c.triet?' (rõ nhất trước 30 tuổi)':''}.`);
+    const a=c.daiHan,age=L.age,when=age>a+9?`Bạn đã đi qua đại hạn của cung này năm ${a}–${a+9} tuổi: nhìn lại, đó là quãng mà chuyện ${CD_S[c.name]||c.name} chiếm nhiều tâm sức nhất.`:age>=a?`Bạn đang ở đúng đại hạn của cung này (${a}–${a+9} tuổi): chuyện ${CD_S[c.name]||c.name} là trọng tâm của mười năm này.`:`Đại hạn của cung này đến lúc ${a}–${a+9} tuổi: khi ấy chuyện ${CD_S[c.name]||c.name} sẽ lên hàng đầu.`;
+    return `<div class="ns-doi"><b>Nói theo đời thường${b?' (mượn sao cung đối diện)':''}:</b> ${core} ${ext.join(' ')} <span class="muted">${when}</span></div>`;
+  }
+  function dongDoi(t,F,L){
+    const C=t.cung,by=t.lunar.year,list=[...C].sort((a,b)=>a.daiHan-b.daiHan).filter(c=>c.daiHan<=84);
+    const rows=list.map(c=>{const a=c.daiHan,st=L.age>a+9?['Đã qua','']:L.age>=a?['Hiện tại','good']:['Sắp tới',''];
+      const [ss,b]=csBorrow(t,c),X=ss.filter(s=>CX[s]),h=TB2.HOA[c.can],at=s=>C.find(q=>q.stars.includes(s)||q.minor.includes(s));
+      const lo=at(h[0]),ky=at(h[3]);
+      const mi=[...new Set(c.minor)],hard=mi.filter(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Hóa Kỵ'].includes(s));
+      const txt=(a+9<18?'Lúc này bạn còn nhỏ, nên các nét dưới đây hiện ra qua nếp nhà, việc học và hoàn cảnh gia đình. ':'')+(X.length?X.map(s=>CX[s].v).join(' '):'Mười năm không có khuôn sẵn, theo hoàn cảnh mà đi; người bạn chọn đi cùng quyết định nhiều.')+
+        ` Trọng tâm là ${CD_S[c.name]||c.name}.`+(lo?` Cái được của vận này đổ về ${CD_S[lo.name]||lo.name}`:'')+(ky?`; cái phải trả giá, phải lo nằm ở ${CD_S[ky.name]||ky.name}.`:'.')+
+        (hard.length?` Có ${hard.join(', ')} nên là quãng có va vấp, mất mát hoặc áp lực thật – không êm nhưng rèn người.`:'')+(c.tuan||c.triet?' Gặp Tuần/Triệt: nửa đầu vận trắc trở, nửa sau mới thông.':'');
+      const ask=st[0]==='Đã qua'?' <i>Bạn thử nhớ lại quãng ấy xem có đúng không.</i>':st[0]==='Hiện tại'?' <i>Đây là việc của bây giờ.</i>':'';
+      return `<tr class="${st[0]==='Hiện tại'?'ns-now':''}"><th>${a}–${a+9} tuổi<br><span class="muted">${by+a-1}–${by+a+8}</span><br><span class="chip ${st[1]}">${st[0]}</span></th><td><b>${c.name}</b> · ${ss.join(', ')||'vô chính diệu'}${b?' (mượn)':''}<br>${txt}${ask}</td></tr>`;}).join('');
+    return `<section class="card ha-cs"><h3>Dòng đời: quá khứ – hiện tại – tương lai</h3><p class="muted">Mỗi mười năm (đại hạn) đời bạn đi qua một cung. Quãng đã qua để bạn tự đối chiếu xem lá số nói có đúng không; quãng hiện tại để biết mình đang ở đâu; quãng sắp tới để chuẩn bị. Tuổi tính theo tuổi âm.</p><div class="scroll"><table class="cs-who ns-life">${rows}</table></div></section>`;
+  }
+  const NS_G=[[['Thất Sát','Phá Quân','Tham Lang','Liêm Trinh'],'nhóm hành động (Sát – Phá – Tham – Liêm)',['Cần vận động nhiều, khám phá bằng tay chân. Đặt giới hạn an toàn rõ, ít mà chắc; tránh cấm đoán vụn vặt.','Giai đoạn bộc lộ năng khiếu và sự bướng. Thể thao, thi đấu, việc có thử thách giúp con dồn sức đúng chỗ. Kỷ luật bằng thỏa thuận, không bằng roi.','Con muốn tự quyết và thử cái mới, dễ theo bạn. Hãy làm người đồng hành: cho con tự chịu hậu quả nhỏ để tránh hậu quả lớn.','Hợp tự lập sớm, đi xa, khởi sự riêng. Cha mẹ giúp con bằng vốn kinh nghiệm hơn là vốn tiền.']],
+    [['Thiên Cơ','Thái Âm','Thiên Đồng','Thiên Lương'],'nhóm trí – tình (Cơ – Nguyệt – Đồng – Lương)',['Cần sự êm ấm, đều đặn, đọc sách cùng cha mẹ. Con nhạy với không khí gia đình – cha mẹ to tiếng là con thu mình.','Học tốt khi được khen và hiểu lý do. Nuôi thói quen đọc, viết, một môn nghệ thuật; rèn thêm sự dạn dĩ.','Con suy nghĩ nhiều, dễ tự ti hoặc mơ mộng. Cần người lớn lắng nghe không phán xét; định hướng theo chuyên môn sâu.','Hợp con đường học vấn, chuyên môn, công việc ổn định. Đừng ép con vào môi trường tranh giành.']],
+    [['Tử Vi','Thiên Phủ','Vũ Khúc','Thiên Tướng'],'nhóm gánh vác (Tử – Phủ – Vũ – Tướng)',['Cần được tôn trọng như một người nhỏ: giải thích lý do, cho con chọn trong hai phương án.','Thích làm lớp trưởng, tổ trưởng, giữ quỹ. Giao trách nhiệm thật trong nhà; dạy con nhận sai mà không mất mặt.','Tự trọng cao, áp lực thành tích. Giúp con hiểu thất bại là bình thường; dạy quản lý tiền và thời gian.','Hợp quản lý, tài chính, tổ chức. Nên có trải nghiệm làm việc thật sớm để thấy mình đứng được.']],
+    [['Thái Dương','Cự Môn'],'nhóm tiếng nói (Nhật – Cự)',['Nói sớm, hỏi nhiều. Trả lời con nghiêm túc; đọc truyện, kể chuyện cùng con.','Giỏi trình bày, hay cãi lý. Cho con thi hùng biện, làm MC lớp; dạy con nghe hết rồi mới đáp.','Dễ va chạm với thầy cô, cha mẹ vì lời nói. Thỏa thuận quy tắc tranh luận trong nhà; khuyến khích viết.','Hợp nghề dùng lời: sư phạm, luật, truyền thông, ngoại ngữ.']]];
+  function treEm(t,L,p){
+    if(L.age>18)return '';
+    const C=t.cung,[ms,b]=csBorrow(t,C[t.menh]),X=ms.filter(s=>CX[s]),g=NS_G.find(v=>X.some(s=>v[0].includes(s)))||NS_G[1];
+    const ph=C.find(c=>c.name==='Phụ Mẫu'),[fs]=csBorrow(t,ph),stg=['0–6 tuổi','7–12 tuổi','13–18 tuổi','19–25 tuổi'],cur=L.age<=6?0:L.age<=12?1:L.age<=18?2:3;
+    const mi=[...new Set(C[t.menh].minor)];
+    return `<section class="card ha-cs ns-kid"><h3>Dành cho cha mẹ: hiểu con để đồng hành</h3><p class="muted">${p&&p.name?esc(p.name)+' ':'Con '}năm ${L.Y} được ${L.age} tuổi âm. Phần này viết cho cha mẹ đọc, theo sao ở Mệnh và cung Phụ Mẫu của con. Đây là thiên hướng; đứa trẻ thật trước mắt bạn mới là căn cứ chính.</p>
+      <h4>Con là đứa trẻ thế nào</h4><ul>${pairOf(ms)?`<li>${pairOf(ms).replace(/Bạn/g,'Con').replace(/bạn/g,'con')}</li>`:''}${X.map(s=>`<li><b>${s}:</b> ${CX[s].k}</li>`).join('')||'<li>Mệnh vô chính diệu: con uyển chuyển, dễ chịu ảnh hưởng của môi trường và bạn bè. Chọn trường, chọn thầy, chọn bạn cho con quan trọng hơn với trẻ khác.</li>'}${b&&X.length?'<li>Mệnh vô chính diệu, mượn sao đối cung: các nét trên hiện rõ khi con ra ngoài hơn là ở nhà.</li>':''}
+      ${mi.includes('Địa Kiếp')||mi.includes('Địa Không')?'<li><b>Không/Kiếp tại Mệnh:</b> con nghĩ khác bạn bè, cảm xúc sâu, dễ thấy lạc lõng. Đừng ép con giống số đông; giúp con gọi tên cảm xúc.</li>':''}${mi.includes('Kình Dương')||mi.includes('Hỏa Tinh')?'<li><b>Kình/Hỏa tại Mệnh:</b> con nóng và nhanh; dạy con dừng lại ba giây và cho con vận động nhiều.</li>':''}${mi.includes('Văn Xương')||mi.includes('Văn Khúc')?'<li><b>Xương/Khúc:</b> con có khiếu chữ nghĩa, nghệ thuật – nên nuôi.</li>':''}</ul>
+      <h4>Con cần gì ở cha mẹ</h4><p>Cung Phụ Mẫu của con có ${fs.join(', ')||'không chính tinh'}: ${fs.filter(s=>CS[s]).map(s=>'con nhìn cha mẹ như người '+CS[s].n.split('.')[0].toLowerCase()).join('; ')||'con không có hình mẫu cố định về cha mẹ, cha mẹ thế nào con theo thế ấy'}. ${F_KY(t,ph)?'Có Hóa Kỵ ở đây: giữa con và cha mẹ dễ có khoảng cách hoặc kỳ vọng nặng – nói chuyện đều mỗi ngày quan trọng hơn dạy bảo.':'Giữ lời hứa với con là cách dạy mạnh nhất.'}</p>
+      ${(q=>{const qs=csBorrow(t,q)[0].filter(s=>CX[s]);return qs.length?`<h4>Thiên hướng học và nghề về sau</h4><p>Cung Quan Lộc của con có ${qs.join(', ')}: ${qs.map(s=>CX[s].q).join(' ')} Đây là hướng để cha mẹ quan sát và tạo điều kiện, đừng ép sớm.</p>`:''})(C.find(c=>c.name==='Quan Lộc'))}
+      <h4>Theo từng giai đoạn tuổi – ${g[1]}</h4><div class="scroll"><table class="cs-who">${stg.map((s,i)=>`<tr class="${i===cur?'ns-now':''}"><th>${s}${i===cur?'<br><span class="chip good">Hiện tại</span>':''}</th><td>${g[2][i]}</td></tr>`).join('')}</table></div>
+      <p class="muted">Lá số không quyết định con thành ai. Nó chỉ gợi ý con dễ học theo cách nào và dễ tổn thương ở đâu.</p></section>`;
+  }
+  const F_KY=(t,c)=>field(t).nat.some(e=>e.k===3&&e.to===c);
+  function aiNote(t){
+    const C=t.cung,L=t.luu,[ms]=csBorrow(t,C[t.menh]),X=ms.filter(s=>CS[s]),cur=L.daiHan;
+    const plain=s=>s.replace(/<[^>]+>/g,'');
+    return ['CHÂN DUNG CON NGƯỜI (app đã luận, hãy bám vào và nói bằng lời đời thường):',
+      pairOf(ms)||'', ...X.map(s=>`${s} – bên ngoài: ${CS[s].n} Bên trong: ${CS[s].t} Lời nói: ${CS[s].l} Khi áp lực: ${CS[s].b}`),
+      CS_THAN[C[t.than].name]||'',
+      cur?`Đại hạn hiện tại ở ${cur.name}: ${csBorrow(t,cur)[0].filter(s=>CX[s]).map(s=>CX[s].v).join(' ')}`:'',
+      'CÁCH TRẢ LỜI: sao chỉ là công cụ. Mỗi ý phải nói rõ sao đó khiến CON NGƯỜI này nghĩ gì, cư xử ra sao, gặp chuyện gì trong đời thật; có ví dụ tình huống hằng ngày. Luận theo ba chặng quá khứ (các đại hạn đã qua, để người xem đối chiếu) – hiện tại – sắp tới. Không liệt kê tên sao khô khan, không dùng thuật ngữ mà không giải nghĩa. Xấu nói xấu, tốt nói tốt, kèm việc làm được; không đoán bệnh nặng, tai nạn, tuổi thọ.'].filter(Boolean).map(plain).join('\n');
+  }
   const prompts={
     'Mệnh':['Khi phải tự quyết, bạn ưu tiên điều gì?','Nhìn lại một lựa chọn gần đây. Bạn đã hỏi ý kiến vì cần dữ liệu hay vì sợ chọn sai?','Viết hai tiêu chí trước khi chọn.','Sau bảy ngày, kiểm tra tiêu chí nào thực sự có ích.'],
     'Phụ Mẫu':['Bạn cần điều gì từ người lớn trong gia đình?','Một lời hỏi thăm có thể bị nghe thành lời nhắc nhở. Thử tách ý định của người nói khỏi điều bạn nghe được.','Nói rõ bạn muốn được lắng nghe hay muốn xin lời khuyên.','Hẹn một việc chăm sóc cụ thể và hỏi lại xem có phù hợp.'],
@@ -7627,7 +7746,7 @@ const HA = (() => {
     'Huynh Đệ':['Bạn và người ngang hàng chia trách nhiệm có rõ ràng không?','Trong một việc chung của gia đình, so sánh phần việc đã hứa với phần mỗi người thực sự có thể làm.','Tách việc gấp khỏi việc có thể luân phiên.','Ghi tên người phụ trách, thời hạn và cách đổi ca khi cần.']
   };
   const take=n=>prompts[n]?.[2]||'Đối chiếu điều vừa đọc với một tình huống cụ thể.';
-  const verdict=c=>({'Tốt':'Có nhiều yếu tố hỗ trợ theo thang điểm. Chọn một thế mạnh đã có bằng chứng để phát huy.','Khá':'Có điểm tựa để thử sức trong phạm vi nhỏ và xem phản hồi.','Trung bình':'Các yếu tố đan xen. Kiểm tra điều kiện cụ thể trước khi diễn giải.','Cần lưu ý':'Ưu tiên chuẩn bị phương án dự phòng cho việc dễ vướng.'})[c.rate];
+  const verdict=c=>{const d=CD_S[c.name]||c.name;return ({'Tốt':`Đây là mảng thuận của đời bạn: chuyện ${d} thường đến dễ hơn người khác. Dễ thì hay chủ quan – biết giữ thì hưởng lâu.`,'Khá':`Chuyện ${d} của bạn có nền tốt; có lúc vướng nhưng gỡ được. Bỏ công vào đây thì thấy kết quả.`,'Trung bình':`Chuyện ${d} của bạn có cả cái được lẫn cái vướng. Nó không tự đến mà cũng không bế tắc: bỏ công bao nhiêu nhận bấy nhiêu.`,'Cần lưu ý':`Đây là mảng khó của lá số: chuyện ${d} đòi bạn nhiều công và nhiều kiên nhẫn hơn người khác. Biết trước để chuẩn bị kỹ và bớt tự trách, không phải để sợ.`})[c.rate]};
   function path(t,c,r){
     const z=c.chi, f=field(t),L=t.luu,a=prompts[c.name],m=TB2.luuNguyet(t,'viet').find(v=>v.cung===c);
     const focus=['nguồn lực','quyền chủ động','kiến thức và sự ghi nhận','điểm dễ vướng'];
@@ -7797,7 +7916,7 @@ const HA = (() => {
     }
   }
 
-return {connect,resume,syncMonth,calendar,hits:(t,c)=>printHits(field(t).yr,c)||"Không có trong nhóm đang xét", board, path, starBook, verdict, take, bind, open, clean, methodName, joint, aiData, guide};
+return {connect,resume,syncMonth,calendar,hits:(t,c)=>printHits(field(t).yr,c)||"Không có trong nhóm đang xét", board, path, starBook, verdict, take, bind, open, clean, methodName, joint, aiData:t=>aiData(t)+'\n'+aiNote(t), guide, doi};
 })();
 function checkYear(p,Y) {
   if (!Number.isInteger(Y) || Y < (p.clock||p).y || Y < 1900 || Y > 2100) throw new Error('Năm xem phải từ năm sinh đến 2100.');
