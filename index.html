@@ -416,7 +416,7 @@ main > .psig{display:flex}
 .r360p{font-size:var(--t5);margin:40px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--gold);color:var(--h2c)}
 .r360h{font-size:var(--t4);margin:28px 0 6px;color:var(--son)}
 @media(max-width:600px){.r360toc ol{columns:1}}
-@media print{.r360part{break-before:page}.r360part:first-of-type{break-before:auto}.r360toc{break-after:page}.r360cover{border-color:#bbb}}
+@media print{.r360part{break-before:page}.r360part:first-of-type{break-before:auto}.r360cover{border-color:#bbb}}
 
 /* v5.8 – logo "Hồnganh Huyền Học" cho chữ ký; nền họa tiết chìm phủ mọi trang in */
 .hlogo{width:190px;aspect-ratio:720/195}nav .navsig .hlogo{width:160px}
@@ -785,21 +785,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .cd-it{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel)}
 .cd-it summary{cursor:pointer;color:var(--navy);font-size:1.02em}.cd-it p{margin:6px 0;line-height:1.55}
 .cd-it .chip{margin-left:6px}
-@media print{.ha-cd{break-before:page}.cd-it{break-inside:auto;background:#fff!important;padding:7px 10px;margin:5px 0}.cd-it summary{break-after:avoid}.cd-it p{margin:3px 0;orphans:2;widows:2}}
+@media print{.cd-it{break-inside:auto;background:#fff!important;padding:7px 10px;margin:5px 0}.cd-it summary{break-after:avoid}.cd-it p{margin:3px 0;orphans:2;widows:2}}
 
 /* v6.7 · Chân dung – gặp người – 12 tháng */
 .ha-cs{margin:18px 0}.ha-cs h3{margin-top:0}.ha-cs h4{margin:16px 0 6px;color:var(--son)}
 .ha-cs ul{margin:0;padding-left:20px}.ha-cs li{margin:5px 0;line-height:1.55}
 .cs-who{width:100%;border-collapse:collapse}.cs-who th,.cs-who td{border-top:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;line-height:1.5}.cs-who th{width:27%;font-weight:700;color:var(--navy)}
 .cs-who .good{color:#1d6b3f}.cs-who .bad{color:#b3261e}
+/* v6.9 – bố cục lấp đầy bề ngang: chữ dài tự chia hai cột khi khung đủ rộng */
+@media screen and (min-width:1000px){main p,main li,main .lead{max-width:none}}
+.ha-guide,.ha-path,.cd-it[open],.cs-mo[open],.ns-tech[open],.ns-doi,.ns-pair,.ha-ref[open],.ha-glossary{columns:2 400px;column-gap:44px;column-rule:1px solid var(--line)}
+.ha-guide>h3,.ha-path>h4:first-child,.cd-it>summary,.cs-mo>summary,.ns-tech>summary,.ha-ref>summary,.ha-glossary>h3,.ha-glossary>h4,.ha-glossary>p,.ns-tech .gb,.ns-tech>blockquote{column-span:all}
+.ha-guide>*,.ha-path>*,.cd-it>*,.cs-mo>*,.ns-tech>p,.ns-tech>ul>li,.ns-tech>h4,.ha-star,.ha-ref>*{break-inside:avoid}
+.ns-tech>h4,.ha-path>h4{break-after:avoid}
+.ns-doi .muted{break-inside:avoid}
+@media screen and (min-width:1000px){.ha-cs>ul{columns:2 400px;column-gap:44px}.ha-cs>ul>li{break-inside:avoid}}
+@media print{p,li,.lead{max-width:none!important}
+ .ha-guide,.ha-path,.cd-it[open],.cs-mo[open],.ns-tech[open],.ns-doi,.ns-pair,.ha-ref[open]{columns:auto}
+ .ha-glossary{display:block!important;columns:2;column-gap:7mm}.ha-star{padding:5px 9px!important;margin:4px 0!important}.ha-star p{margin:2px 0}
+ .gb{columns:2;column-gap:6mm}.gb>div{margin:0 0 3mm;padding:6px 10px}
+ .ha-cs,.ha-cd{break-before:auto}.ns-doi,.ns-pair{break-inside:auto}
+ .ha-guide,.ha-path,.mo{break-inside:auto}
+ .r360part{break-before:auto!important;margin-top:7mm}.r360part[data-part=r360-tuvi]{break-before:page!important;margin-top:0}.r360cover,.r360toc{margin-bottom:4mm}}
 .ns-doi{border-left:4px solid var(--gold,#b8892b);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;line-height:1.65}.ns-doi .muted{display:block;margin-top:6px}
 .ns-pair{border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.65;background:var(--panel)}
 .ns-tech{margin:8px 0;border-top:1px dashed var(--line)}.cd .ns-tech>summary{min-height:0;padding:8px 0;font-size:var(--t2);color:var(--muted,#666);cursor:pointer}
 .cs-who tr.ns-now>th,.cs-who tr.ns-now>td{background:rgba(184,137,43,.10)}.ns-life th{min-width:92px}.ns-kid .cs-who th{width:120px}
-@media print{.ns-doi,.ns-pair{background:#fff!important;break-inside:avoid}.ns-tech>summary{display:none}.ns-kid{break-before:page}}
+@media print{.ns-doi,.ns-pair{background:#fff!important;break-inside:avoid}.ns-tech>summary{display:none}}
 .cs-mo{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:8px 0;background:var(--panel)}.cs-mo summary{cursor:pointer;color:var(--navy)}.cs-mo p{margin:6px 0;line-height:1.55}
 @media(max-width:620px){.cs-who th{width:34%}}
-@media print{.ha-cs{break-before:page}.cs-mo{background:#fff!important;break-inside:auto;padding:6px 10px;margin:5px 0}.cs-mo summary{break-after:avoid}.cs-mo p{margin:3px 0}.cs-who tr{break-inside:avoid}}
+@media print{.cs-mo{background:#fff!important;break-inside:auto;padding:6px 10px;margin:5px 0}.cs-mo summary{break-after:avoid}.cs-mo p{margin:3px 0}.cs-who tr{break-inside:avoid}}
 </style>
 <script>
 /* Thái Bốc – engine tính toán thuần JS (không AI). Lịch âm theo thuật toán Hồ Ngọc Đức, tiết khí theo kinh độ Mặt Trời. */
@@ -5321,7 +5336,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.8.0 · 13/12/2026';
+const APP_VER = 'v6.9.0 · 13/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
