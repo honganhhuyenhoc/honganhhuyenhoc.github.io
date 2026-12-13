@@ -786,6 +786,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .cd-it summary{cursor:pointer;color:var(--navy);font-size:1.02em}.cd-it p{margin:6px 0;line-height:1.55}
 .cd-it .chip{margin-left:6px}
 @media print{.ha-cd{break-before:page}.cd-it{break-inside:auto;background:#fff!important;padding:7px 10px;margin:5px 0}.cd-it summary{break-after:avoid}.cd-it p{margin:3px 0;orphans:2;widows:2}}
+
+/* v6.7 · Chân dung – gặp người – 12 tháng */
+.ha-cs{margin:18px 0}.ha-cs h3{margin-top:0}.ha-cs h4{margin:16px 0 6px;color:var(--son)}
+.ha-cs ul{margin:0;padding-left:20px}.ha-cs li{margin:5px 0;line-height:1.55}
+.cs-who{width:100%;border-collapse:collapse}.cs-who th,.cs-who td{border-top:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;line-height:1.5}.cs-who th{width:27%;font-weight:700;color:var(--navy)}
+.cs-who .good{color:#1d6b3f}.cs-who .bad{color:#b3261e}
+.cs-mo{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:8px 0;background:var(--panel)}.cs-mo summary{cursor:pointer;color:var(--navy)}.cs-mo p{margin:6px 0;line-height:1.55}
+@media(max-width:620px){.cs-who th{width:34%}}
+@media print{.ha-cs{break-before:page}.cs-mo{background:#fff!important;break-inside:auto;padding:6px 10px;margin:5px 0}.cs-mo summary{break-after:avoid}.cs-mo p{margin:3px 0}.cs-who tr{break-inside:avoid}}
 </style>
 <script>
 /* Thái Bốc – engine tính toán thuần JS (không AI). Lịch âm theo thuật toán Hồ Ngọc Đức, tiết khí theo kinh độ Mặt Trời. */
@@ -5305,7 +5314,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v6.6.0 · 13/12/2026';
+const APP_VER = 'v6.7.0 · 13/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -7081,6 +7090,7 @@ const HA = (() => {
       redraw();
       $$('.ha-method',box).forEach(el=>el.textContent=methodName(method));
       $$('.ha-months',box).forEach(e=>{e.innerHTML=monthHTML(t,method);if(p)$$('details',e).forEach(d=>d.open=true)});
+      $$('.ha-thang12',box).forEach(e=>e.innerHTML=thang12(t,method));
       $$('.ha-pick',box).forEach(s=>s.value=method);
       $$('input[name=mmeth]',box).forEach(q=>q.checked=q.value===method);
       if(p && $('.ha-calendar',box)){
@@ -7335,7 +7345,9 @@ const HA = (() => {
       <p class="muted ha-interactive">Chọn một cung để xem các cung liên hệ, sao nhập và phi hóa. Phóng to rồi kéo để đọc từng ô.</p>
       <div class="ha-drawer card ha-interactive" hidden></div>
       <details class="ha-supplement"><summary>Bảng phi hóa 12 cung và sao lưu</summary><div class="ha-table">${table}</div></details></div>
+      ${chanDung(t,F,L)}
       ${cucDien(t,F,L)}
+      <section class="card ha-cs"><h3>12 tháng: việc dễ đến và lời ăn tiếng nói</h3><div class="ha-thang12">${thang12(t,method)}</div></section>
       ${guide('tu-vi',`Mệnh tại ${T.CHI[t.menh]} · ${C[t.menh].stars.join(' và ')||'Vô chính diệu'} · Thân cư ${C[t.than].name} · Tiểu hạn ${L.Y} ở ${L.tieuHan.name}.`,take(L.tieuHan.name))}
       <details class="ha-ref"><summary>Đọc ký hiệu và đối chiếu quy ước an sao</summary><p>Trong mỗi ô, bên trái là sao trợ và sao trung tính, bên phải là sao cần chú ý. Sao vòng Bác Sĩ và Thái Tuế nằm cùng phụ tinh. Chân ô ghi chi tiểu hạn, vòng Trường Sinh và tháng âm lịch. LƯU là sao năm, ĐV là sao đại vận. Chỉ ghi độ sáng khi có bảng. Hai dòng Phi và Nhập viết tắt tên cung, cùng đọc theo bốn cột Lộc, Quyền, Khoa, Kỵ. Chữ “Tự” chỉ trường hợp nguồn và đích trùng nhau. Xem từng sao ở phần luận 12 cung.</p>
       <p>Hóa Khoa can Nhâm theo ${TB2.HOA[8][2]}. Lai nhân lấy cung đồng can năm sinh trong dải Dần đến Hợi. Lộc, Kình, Đà và Tứ Hóa của đại vận theo can cung đại hạn, Thiên Mã theo chi cung ấy. Đẩu Quân gốc dùng năm sinh. Phép tháng đang chọn là <b class="ha-method">${methodName(method)}</b>.</p>
@@ -7404,6 +7416,200 @@ const HA = (() => {
     const head=`<p><b>Trục chính của lá số:</b> Mệnh ${bright(menh)} · Thân cư ${C[t.than].name}. Mệnh phi Lộc ${lcM?.s||''} vào ${nm(lcM?.to)} – đây là nơi bạn tự nhiên dồn sức; phi Kỵ ${kyM?.s||''} vào ${nm(kyM?.to)} – mảng bạn hay ôm trách nhiệm, cần đặt giới hạn.</p>
       <p><b>Mạnh nhất theo phi hóa:</b> ${top.join(', ')}. <b>Cần giữ nhất:</b> ${low.join(', ')}. Năm ${L.Y}: tiểu hạn ở ${L.tieuHan.name}${L.daiHan?', đại hạn ở '+L.daiHan.name:''} – đọc kỹ hai cung này trước.</p>`;
     return `<section class="card ha-cd"><h3>Luận cục diện theo phi hóa</h3><p class="muted">Mỗi cung xét: sao tọa thủ và độ sáng, tam phương tứ chính, Tứ Hóa năm sinh, phi hóa theo can cung (đi – nhận – tự hóa), Tứ Hóa đại vận và sao lưu năm. Điểm thuận/cần giữ cộng có trọng số; dòng "Yếu tố quyết định" cho biết căn cứ chính. Phép phi hóa theo phái Tứ Hóa, tham khảo.</p>${head}${blocks.join('')}</section>`;
+  }
+
+  /* ===== v6.7 · Chân dung từ trong ra ngoài · Gặp người nào hành xử ra sao · 12 tháng: việc và lời ăn tiếng nói =====
+     Kho lời luận viết riêng cho app, theo nghĩa truyền thống của sao; không đoán bệnh, tai nạn, tuổi thọ. */
+  const CS={
+   'Tử Vi':{n:'Phong thái đĩnh đạc, chậm rãi, ăn mặc chỉn chu. Người mới gặp thường thấy bạn khó gần, có khoảng cách, nhưng tin được.',
+     t:'Bên trong rất trọng thể diện và cần được tôn trọng. Bạn muốn tự quyết, khó chịu khi bị sai khiến hay bị xem nhẹ. Độ lượng, không để bụng chuyện nhỏ, nhưng cả tin với người mình đã quý.',
+     l:'Nói ít, từ tốn, chắc từng câu. Lời của bạn có sức nặng nên một câu chê cũng làm người khác nhớ lâu. Khen cụ thể trước rồi mới góp ý.',
+     b:'Khi áp lực bạn dễ ôm hết việc vào mình và ngại nhờ. Bị trái ý thì im lặng, lạnh đi – người xung quanh không biết bạn đang nghĩ gì.',
+     h:'Là người trọng thể diện. Góp ý riêng, đừng sửa họ trước đám đông; đưa phương án để họ chọn thay vì bảo họ phải làm.',
+     m:'Tháng dễ được giao việc chính, đứng tên, ra mặt thay người khác. Hợp để chốt việc lớn đã chuẩn bị, gặp người có chức trách.',
+     ml:'Nói ít mà chắc. Đừng hứa thay phần của người khác; lời của bạn tháng này dễ được coi là cam kết.'},
+   'Thiên Cơ':{n:'Nhanh nhẹn, mắt quan sát liên tục, hay hỏi và hay góp ý. Người ngoài thấy bạn thông minh, tháo vát, nhiều sáng kiến.',
+     t:'Đầu óc không nghỉ: luôn tính phương án hai, phương án ba. Lòng thiện, hay lo thay người khác, nhưng nghĩ nhiều quá thành mất ngủ và đổi ý.',
+     l:'Nói nhanh, nhiều ý, hay nhảy chủ đề. Người nghe dễ theo không kịp. Chốt một câu kết luận sau mỗi lần trình bày.',
+     b:'Lúc căng thẳng dễ tính quá kỹ rồi không quyết, hoặc đổi kế hoạch liên tục làm người đi cùng mệt.',
+     h:'Là người nhiều ý tưởng và hay đổi. Hỏi họ "phương án cuối là gì" và ghi lại; giao việc cần sáng kiến, đừng giao việc lặp lại.',
+     m:'Tháng nhiều việc phải tính toán, sắp xếp, đổi lịch, mua sắm vật dụng. Có người tìm đến nhờ góp ý – giúp được thì nên giúp.',
+     ml:'Đừng nói ra khi kế hoạch còn đang đổi. Chốt xong rồi hãy báo, tránh mang tiếng nói một đằng làm một nẻo.'},
+   'Thái Dương':{n:'Cởi mở, thẳng, nhiệt tình, hay đứng ra lo việc chung. Người ngoài thấy bạn sáng sủa, hào phóng, đôi lúc hơi nóng.',
+     t:'Bên trong cần được ghi nhận và sợ bị coi là vô dụng. Cho đi nhiều hơn nhận, lo cho người khác trước mình, rồi âm thầm mệt.',
+     l:'Nói thẳng, to, rõ, ít rào đón. Đúng nhưng dễ làm người yếu thế tủi. Hạ giọng một bậc và hỏi trước khi nhận xét.',
+     b:'Áp lực thì nóng lên nhanh, nói xong mới thấy quá lời. Hay làm thay việc người khác rồi trách họ ỷ lại.',
+     h:'Là người thẳng và cần được ghi nhận. Nói rõ ràng, cảm ơn công khai; đừng vòng vo hay giấu việc – họ ghét bị che mắt.',
+     m:'Tháng lộ diện: việc công khai, họp hành, được nhìn thấy nhiều. Hợp trình bày, xin việc, ra mắt. Việc liên quan cha, chồng, con trai hoặc cấp trên nam dễ nổi lên.',
+     ml:'Bạn nói gì cũng có người nghe và nhớ. Tránh phê bình ai trước đám đông; lời khen công khai thì rất được.'},
+   'Vũ Khúc':{n:'Gọn gàng, dứt khoát, ít biểu cảm, nói chuyện đi thẳng vào việc. Người ngoài thấy bạn cứng, thực tế, giỏi tiền bạc.',
+     t:'Bên trong coi trọng chữ tín và sự sòng phẳng. Tự gánh, ít kể khổ, nên hay cô đơn dù quanh mình nhiều người.',
+     l:'Câu ngắn, khô, nhiều con số. Không ác ý nhưng nghe như ra lệnh. Thêm một câu hỏi thăm trước khi vào việc.',
+     b:'Căng thẳng thì càng im và càng cứng; dễ lấy tiền và công việc để đo mọi thứ, kể cả tình cảm.',
+     h:'Là người sòng phẳng. Nói thẳng con số, thời hạn; hứa gì làm nấy. Đừng mặc cả tình cảm hay xin xỏ kéo dài.',
+     m:'Tháng của tiền bạc và quyết định dứt khoát: thu chi, hợp đồng, thanh toán, chốt giá. Việc cần cứng rắn sẽ đến.',
+     ml:'Nói chuyện tiền phải rõ từng khoản và ghi lại. Tránh giọng ra lệnh với người nhà; cứng với việc, mềm với người.'},
+   'Thiên Đồng':{n:'Hiền, dễ chịu, mặt tươi, ít tranh giành. Người ngoài thấy bạn dễ gần, trẻ hơn tuổi, vô tư.',
+     t:'Bên trong nhạy cảm, cần bình yên và sợ xung đột. Thích hưởng thụ vừa phải; dễ thay đổi theo tâm trạng, thiếu người đẩy thì chùng.',
+     l:'Nói nhẹ, hay đùa, ngại từ chối. Chữ "ừ" nói ra để yên chuyện rồi làm không kịp. Tập nói "để em xem lại rồi trả lời".',
+     b:'Áp lực thì né, trì hoãn, tìm việc vui để quên. Chuyện không nói ra tích lại thành dỗi.',
+     h:'Là người mềm, ngại va chạm. Hỏi nhẹ nhàng họ mới nói thật; giao việc kèm hạn cụ thể và nhắc giữa chừng, đừng quát.',
+     m:'Tháng nhẹ nhàng hơn, có ăn uống, gặp gỡ, nghỉ ngơi. Hợp hàn gắn, thăm hỏi, chăm sức khỏe. Việc lớn dễ chậm một nhịp.',
+     ml:'Dễ nhận lời cho xong. Việc gì chưa chắc làm được thì hẹn lại, đừng "ừ" ngay.'},
+   'Liêm Trinh':{n:'Nghiêm, sắc, có nguyên tắc, ánh mắt xét nét. Người ngoài thấy bạn khó, kỹ tính, nhưng thẳng và rõ ràng; lúc vui lại rất duyên.',
+     t:'Bên trong giằng co giữa kỷ luật và cảm xúc mạnh. Tự đặt chuẩn cao cho mình, hay tự trói bằng trách nhiệm; đã tin ai thì hết lòng, bị phản thì khó tha.',
+     l:'Lời sắc, hay bắt lỗi, đúng luật đúng lý. Lúc nóng nói câu nào đau câu ấy. Nói về việc, đừng nói về con người.',
+     b:'Áp lực dồn lại thành nóng nảy hoặc tự giam mình trong công việc. Dễ ghen và dễ nghi khi thiếu thông tin.',
+     h:'Là người nguyên tắc. Làm đúng quy định, đúng giờ, có giấy tờ; sai thì nhận ngay. Đừng đùa quá trớn về chuyện riêng của họ.',
+     m:'Tháng việc dồn dập, nhiều áp lực và ràng buộc: quy định, kiểm tra, giấy tờ, hạn chót. Làm đúng quy trình thì qua êm.',
+     ml:'Dễ có hiểu lầm, ghen tuông, lời qua tiếng lại vì nóng. Chậm một nhịp trước khi nhắn; chuyện tình cảm nói trực tiếp, đừng qua người thứ ba.'},
+   'Thiên Phủ':{n:'Đôn hậu, đủng đỉnh, chắc chắn, tạo cảm giác an tâm. Người ngoài thấy bạn có của, biết lo xa, giữ gìn.',
+     t:'Bên trong cần an toàn và ổn định; cẩn trọng, tính đường lui trước khi bước. Bao dung nhưng không dễ thay đổi nếp đã quen.',
+     l:'Nói ôn tồn, chừng mực, hay giảng hòa. Đôi khi né nói thẳng điều khó. Việc cần từ chối thì nói rõ một lần.',
+     b:'Áp lực thì co lại giữ cái đang có, bỏ lỡ lúc cần đổi mới. Dễ bảo thủ với người trẻ hơn.',
+     h:'Là người chắc chắn, giữ của. Trình bày có số liệu và phương án an toàn; đừng thúc họ liều. Tôn trọng nếp của họ.',
+     m:'Tháng mở rộng quan hệ, nhiều tiệc tùng, cưới hỏi, gặp gỡ. Hợp gom lại, tích lũy, sắp xếp tài sản, mua đồ bền.',
+     ml:'Lời ôn hòa của bạn tháng này giảng hòa được chuyện của người khác. Chi tiêu thể diện nên có mức.'},
+   'Thái Âm':{n:'Nhẹ nhàng, kín đáo, tinh tế, chăm chút chi tiết. Người ngoài thấy bạn dịu, sâu, có gu và hơi khó đoán.',
+     t:'Bên trong giàu cảm xúc, hay nghĩ về đêm, nhớ lâu cả ơn lẫn buồn. Cần một chốn riêng yên tĩnh; lo về nhà cửa và người thân nhiều hơn nói ra.',
+     l:'Nói ít, ý tứ, hay nói vòng để giữ hòa khí. Người vô tâm sẽ không hiểu. Điều quan trọng thì nói thẳng một câu.',
+     b:'Áp lực thì thu mình, nghĩ ngợi, tự trách. Chuyện cũ dễ quay lại làm buồn.',
+     h:'Là người tinh tế, để ý từng chi tiết. Nhẹ lời, giữ kín chuyện họ kể; quan tâm bằng việc nhỏ đúng lúc hơn là lời to tát.',
+     m:'Tháng của nhà cửa, tiền tích lũy, việc phía sau hậu trường; chuyện liên quan mẹ, vợ, con gái hoặc phụ nữ trong nhà dễ nổi lên.',
+     ml:'Điều chưa chắc thì đừng nói ra; tháng này tin riêng dễ lan. Chuyện trong nhà nói với đúng người trong nhà.'},
+   'Tham Lang':{n:'Hoạt bát, có duyên, giao thiệp rộng, biết hưởng thụ. Người ngoài thấy bạn đa tài, khéo, nhiều mối quan hệ.',
+     t:'Bên trong nhiều ham muốn và hiếu thắng: muốn biết, muốn thử, muốn hơn. Chóng chán khi hết mới; có thiên hướng tìm đến tâm linh khi về sau.',
+     l:'Khéo, vui, nói đúng điều người khác muốn nghe. Dễ nói quá lên hoặc hứa lúc đang hứng.',
+     b:'Áp lực thì tìm cuộc vui, tiêu tiền, ôm thêm việc mới để quên việc cũ.',
+     h:'Là người khéo và nhiều mối. Vui vẻ nhưng việc tiền bạc, cam kết phải viết ra. Đừng tin lời hứa lúc đang vui.',
+     m:'Tháng nhiều giao tiếp, tiệc tùng, cơ hội mới và cám dỗ: mua sắm, đầu tư theo hứng, quan hệ khác giới.',
+     ml:'Vui miệng dễ hứa, dễ khoe. Chuyện tiền và chuyện tình tháng này nói ít hơn một nửa.'},
+   'Cự Môn':{n:'Sắc sảo, hay hỏi vặn, lập luận chặt. Người ngoài thấy bạn giỏi nói, khó qua mặt, hơi đa nghi.',
+     t:'Bên trong hay nghi ngờ và phải hiểu tận gốc mới yên. Ấm ức thì giữ rất lâu; thật ra cần được lắng nghe hơn cần thắng.',
+     l:'Lời nói là vũ khí mạnh nhất: thuyết phục giỏi, mà lỡ lời cũng nhanh. Nói có dẫn chứng, tránh mỉa mai và nói sau lưng.',
+     b:'Áp lực thì cãi tới cùng hoặc im lặng đầy trách móc. Dễ dính thị phi vì một câu nói thừa.',
+     h:'Là người kỹ lý lẽ. Nói có căn cứ, nghe họ nói hết; đừng cãi tay đôi lúc họ nóng. Việc quan trọng chốt bằng văn bản.',
+     m:'Tháng dễ có thị phi, tranh cãi, hiểu lầm, giấy tờ trục trặc. Ngược lại rất hợp đàm phán, giảng dạy, bán hàng, viết lách.',
+     ml:'Tháng cần giữ miệng nhất. Không nói về người vắng mặt, không tranh luận trong nhóm chat; việc gì cũng xác nhận lại bằng chữ.'},
+   'Thiên Tướng':{n:'Đàng hoàng, điềm đạm, lịch sự, hay giúp người. Người ngoài thấy bạn có học, công bằng, đáng tin.',
+     t:'Bên trong trọng lẽ phải và hay nhường. Chịu thiệt để giữ hòa khí, gánh việc thay người khác rồi không biết kêu ai.',
+     l:'Nói có trên có dưới, hay đứng ra nói giúp người yếu. Ngại nói điều mất lòng nên đôi khi nói không hết ý.',
+     b:'Áp lực thì nhận hết phần khó về mình; bị ảnh hưởng mạnh bởi người đứng cạnh – gần người tốt thì tốt, gần người rối thì rối.',
+     h:'Là người trọng lẽ phải, hay giúp. Nhờ đàng hoàng thì họ giúp hết lòng; đừng lợi dụng sự nhường của họ, và hãy bênh họ khi họ bị ép.',
+     m:'Tháng của giấy tờ, con dấu, chữ ký, đứng ra bảo lãnh hoặc làm chứng. Có người nhờ giúp, nhờ đỡ lời.',
+     ml:'Đọc kỹ trước khi ký. Giúp thì giúp, nhưng nói rõ phần mình chịu trách nhiệm đến đâu.'},
+   'Thiên Lương':{n:'Chững chạc, hay khuyên bảo, che chở người dưới. Người ngoài thấy bạn như anh chị cả, từng trải, có đạo lý.',
+     t:'Bên trong trọng đạo nghĩa và muốn làm điều đúng. Thích đứng ngoài nhìn rồi góp ý; khó chịu với sự cẩu thả, đôi khi cô độc vì chuẩn mực của mình.',
+     l:'Nói như người đi trước: phân tích, khuyên răn. Đúng nhưng dễ thành dạy đời. Hỏi "em có cần chị góp ý không" trước khi nói.',
+     b:'Áp lực thì phê phán, kể lại lỗi cũ, hoặc rút lui đứng nhìn.',
+     h:'Là người từng trải, thích được hỏi ý. Xin lời khuyên thật lòng; đừng cãi ngay, hãy cảm ơn rồi cân nhắc.',
+     m:'Tháng gặp dữ hóa lành: việc khó có người gỡ, có quý nhân lớn tuổi. Hợp khám sức khỏe, học thêm, làm việc thiện, thăm người lớn.',
+     ml:'Bớt khuyên khi không được hỏi. Lời an ủi đúng lúc của bạn tháng này giá trị hơn lời phân tích.'},
+   'Thất Sát':{n:'Mạnh mẽ, quyết liệt, ánh mắt thẳng, làm việc nhanh và độc lập. Người ngoài thấy bạn bản lĩnh, hơi lạnh, khó ép.',
+     t:'Bên trong không chịu khuất phục, thích thử thách và tự mình vượt. Ít chia sẻ, quen gánh một mình; trọng nghĩa khí hơn lời ngọt.',
+     l:'Nói cộc, thẳng, không vòng vo, ghét giải thích nhiều. Người mềm yếu nghe sẽ sợ. Thêm lý do vào sau mệnh lệnh.',
+     b:'Áp lực thì liều, quyết nhanh, cắt đứt nhanh. Việc hỏng thường vì thiếu một bước hỏi ý.',
+     h:'Là người độc lập, quyết liệt. Giao mục tiêu rồi để họ tự làm; đừng kiểm soát từng bước. Nói thẳng, ngắn, đúng trọng tâm.',
+     m:'Tháng phải quyết nhanh, có thay đổi đột ngột, cạnh tranh, việc nặng. Hợp dứt điểm việc tồn đọng.',
+     ml:'Lời cộc dễ thành mất lòng. Đếm đến ba trước khi trả lời tin nhắn khó chịu; đừng quyết cắt đứt khi đang giận.'},
+   'Phá Quân':{n:'Phóng khoáng, khác người, dám làm, không ngại nói điều người khác kiêng. Người ngoài thấy bạn liều, thật, khó đoán.',
+     t:'Bên trong ghét khuôn cũ, luôn muốn phá cái chưa ổn để làm lại. Chịu được mất mát; trọng tình với người cùng hoạn nạn.',
+     l:'Nói thẳng đến mức sốc, hay phủ định trước. Đúng lúc thì gỡ được bế tắc, sai lúc thì đổ vỡ. Nói điều muốn xây trước điều muốn bỏ.',
+     b:'Áp lực thì đập đi làm lại, bỏ ngang, tiêu mạnh tay.',
+     h:'Là người thích đổi mới. Đừng ép họ theo nếp cũ; cho họ việc cần mở đường, và thỏa thuận trước giới hạn chi phí.',
+     m:'Tháng thay cũ đổi mới: sửa sang, đổi việc, đổi chỗ, bỏ cái không còn hợp. Hao tốn hơn thường lệ – nên là hao có chủ đích.',
+     ml:'Dễ nói lời dứt khoát rồi tiếc. Quyết định bỏ, nghỉ, chia tay nên để qua một đêm.'}
+  };
+  /* Phụ tinh: [nét thêm vào chân dung khi ở Mệnh, điều xảy đến khi tháng đi qua] */
+  const CP={
+   'Tả Phù':['Quanh bạn luôn có người đỡ việc; bạn cũng quen đứng ra đỡ người.','Có người chung tay; việc khó nên rủ thêm người.'],
+   'Hữu Bật':['Hòa đồng, được quý, làm gì cũng có bạn đồng hành.','Được hỗ trợ âm thầm; nên cảm ơn người đã giúp.'],
+   'Văn Xương':['Thích chữ nghĩa, trình bày mạch lạc, trọng học vấn.','Thuận giấy tờ, thi cử, viết lách – nhớ soát lỗi trước khi gửi.'],
+   'Văn Khúc':['Có khiếu ăn nói, nghệ thuật, nhạy với cái đẹp.','Thuận trình bày, thuyết phục; lời nói bay xa, nên chọn lời.'],
+   'Thiên Khôi':['Dễ được người trên để mắt và cất nhắc.','Có quý nhân lớn tuổi hoặc cấp trên giúp – hãy chủ động hỏi.'],
+   'Thiên Việt':['Gặp khó thường có người chìa tay đúng lúc.','Quý nhân đến qua giới thiệu; nên nhận lời gặp.'],
+   'Lộc Tồn':['Cẩn thận, giữ của, làm chắc; hơi cô vì hay phòng thủ.','Có lộc đều, hợp tích lũy; tránh cho vay.'],
+   'Thiên Mã':['Ưa di chuyển, đổi mới, ngồi yên là bứt rứt.','Tháng đi lại nhiều, đổi lịch, công tác – chuẩn bị giấy tờ và sức.'],
+   'Hóa Lộc':['Có duyên với cơ hội và tiền; dễ được lòng người.','Có khoản lợi hoặc cơ hội mở ra; nhận nhưng đừng dàn trải.'],
+   'Hóa Quyền':['Muốn nắm quyền chủ động, nói là muốn được nghe.','Được trao quyền quyết; quyết xong chịu trách nhiệm, tránh lấn phần người khác.'],
+   'Hóa Khoa':['Trọng danh dự, học hỏi, gặp chuyện có người gỡ.','Thuận danh tiếng, học hành; việc rối có người giải.'],
+   'Hóa Kỵ':['Hay lo, dễ vướng điều tiếng; càng cố chấp càng rối.','Tháng dễ vướng mắc, hiểu lầm; việc gì cũng xác nhận lại, đừng ký vội.'],
+   'Kình Dương':['Cương, nóng, dám đối đầu; làm nhanh mà dễ va chạm.','Dễ nóng và va chạm; đi lại, dùng dao kéo máy móc cẩn thận, nhịn một câu.'],
+   'Đà La':['Kỹ, lì, tính toán lâu; ngoài nhận một kiểu, trong nghĩ một kiểu, hay dây dưa.','Việc chậm, dây dưa, bị trì hoãn; kiên nhẫn, đừng thúc ép hay cãi cố.'],
+   'Hỏa Tinh':['Tính nóng như lửa, bùng nhanh tắt nhanh.','Việc đến bất ngờ, dễ nóng giận; cẩn thận lửa điện, đừng trả lời lúc bực.'],
+   'Linh Tinh':['Nóng ngầm, để bụng, căng thẳng kéo dài.','Bực bội âm ỉ, mất ngủ; nói ra sớm với đúng người.'],
+   'Địa Không':['Nghĩ khác người, táo bạo; được mất bất ngờ, coi nhẹ vật chất.','Kế hoạch dễ hụt, tiền ra bất ngờ; không đầu tư theo hứng, không cho vay.'],
+   'Địa Kiếp':['Từng trải qua mất mát nên sâu sắc; dám liều lúc cùng.','Dễ mất mát, va chạm, đổ vỡ do vội; làm chậm, giữ đồ, tránh tranh chấp.'],
+   'Thái Tuế':['Lý lẽ chặt, thích tranh biện, bảo vệ điều mình cho là đúng đến cùng.','Lời nói dễ thành tranh cãi, dính quy định, pháp lý; đúng cũng nói mềm.'],
+   'Tang Môn':['Hay lo xa, mang nỗi buồn riêng ít nói ra.','Tin buồn hoặc việc hiếu, lo nghĩ; giữ sức và ngủ đủ.'],
+   'Bạch Hổ':['Gan, làm việc mạnh tay, có uy; nói dễ gắt.','Công việc mạnh lên nhưng hao sức; cẩn thận va quệt, đừng to tiếng.'],
+   'Thiên Khốc':['Đa cảm, dễ tủi thân, nhớ chuyện buồn.','Dễ buồn tủi, nước mắt; tâm sự với người tin cậy thay vì giữ một mình.'],
+   'Thiên Hư':['Hay thấy thiếu, khó hài lòng với cái đang có.','Dễ hụt hẫng, bất bình; đừng quyết việc lớn lúc chán nản.'],
+   'Thiên Hình':['Nghiêm khắc, nguyên tắc, hợp nghề cần chính xác.','Dính quy định, kỷ luật, có thể phải can thiệp y tế nhỏ; làm đúng luật.'],
+   'Thiên Diêu':['Lãng mạn, có sức hút, tin vào trực giác.','Chuyện tình cảm, mơ mộng nổi lên; giữ ranh giới rõ.'],
+   'Đào Hoa':['Có duyên, dễ được mến, đôi khi thành rắc rối tình cảm.','Thêm duyên, thêm người chú ý; vui nhưng đừng mập mờ.'],
+   'Hồng Loan':['Duyên dáng, trọng tình, dễ xúc động.','Có tin vui, hỷ sự, gặp gỡ; hợp hàn gắn.'],
+   'Thiên Hỷ':['Vui tính, mang tiếng cười đến chỗ đông người.','Có chuyện vui, tiệc mừng.'],
+   'Cô Thần':['Quen một mình, khó mở lòng.','Dễ thấy lẻ loi; chủ động gọi cho người thân.'],
+   'Quả Tú':['Kín, tự lo, ngại làm phiền ai.','Dễ thu mình; đừng từ chối hết lời mời.'],
+   'Hoa Cái':['Tự trọng cao, thích cái đẹp và sự riêng biệt; thân mà không suồng sã.','Muốn ở một mình, làm việc sáng tạo; hợp học và nghiên cứu.'],
+   'Đại Hao':['Tiêu rộng tay, tiền đến rồi đi.','Chi lớn; lập danh sách trước khi tiêu.'],
+   'Tiểu Hao':['Hay tốn những khoản nhỏ.','Chi lặt vặt nhiều; gom lại mà xem.'],
+   'Thiên La':['Hay tự đặt khuôn cho mình, làm gì cũng thấy vướng một tầng.','Việc bị ràng buộc bởi quy định; đi đúng cửa thì thông.'],
+   'Địa Võng':['Cẩn trọng, tự kiềm chế, khó bung hết sức.','Bị giữ chân; chưa phải lúc bứt ra.'],
+   'Phong Cáo':['Trọng danh dự, bằng khen, chữ tín.','Có tin về khen thưởng, giấy chứng nhận.'],
+   'Quốc Ấn':['Có duyên với chức vụ, con dấu, trách nhiệm chính thức.','Việc đóng dấu, bổ nhiệm, xác nhận.'],
+   'Lực Sĩ':['Sức bền tốt, làm việc khỏe.','Có sức làm việc nặng; đừng cậy sức.'],
+   'Thiên Quý':['Được người tốt nâng đỡ, hay gặp may nhỏ.','Có người tử tế giúp.'],
+   'Ân Quang':['Sống có trước có sau, được nhớ ơn.','Được đền đáp việc tốt đã làm.'],
+   'Thiên Giải':['Gặp chuyện thường có lối ra.','Chuyện rối tự gỡ dần.'],
+   'Giải Thần':['Tâm lành, biết buông.','Mâu thuẫn dễ hòa giải.'],
+   'Phượng Các':['Ưa chỉn chu, có gu.','Có hỷ sự, việc trang hoàng.'],
+   'Long Trì':['Điềm đạm, có tài.','Thuận thi cử, công việc cần sự tin cậy.'],
+   'Thiên Không':['Tưởng tượng phong phú, dễ hứa suông với chính mình.','Kế hoạch dễ thành nói suông; làm xong mới nói.'],
+   'Kiếp Sát':['Quyết liệt lúc cần.','Dễ mất của bất ngờ; giữ ví, khóa xe.'],
+   'Đẩu Quân':['Khắt khe, giữ nếp.','Dễ khó tính; bớt xét nét.'],
+   'Thiên Y':['Quan tâm sức khỏe, có duyên với nghề chăm sóc.','Hợp đi khám, chữa trị dứt điểm.']
+  };
+  const CS_THAN={'Mệnh':'Thân Mệnh đồng cung: trong sao ngoài vậy, nghĩ và làm là một; khó giả vờ, cũng khó đổi tính.','Quan Lộc':'Thân cư Quan Lộc: công việc là nơi bạn thấy mình có giá trị. Ốm vẫn nghĩ việc; vui buồn lên xuống theo việc – cần tập nghỉ mà không thấy có lỗi.','Tài Bạch':'Thân cư Tài Bạch: sự an tâm của bạn gắn với việc tự chủ tiền bạc. Thực tế, giỏi xoay; đừng để con số đo hết mọi thứ.','Thiên Di':'Thân cư Thiên Di: càng ra ngoài càng là mình. Ở nhà lâu thì bí; môi trường và người gặp quyết định nhiều.','Phu Thê':'Thân cư Phu Thê: người bạn đời ảnh hưởng rất lớn đến cuộc đời bạn. Chọn người là chọn nửa vận.','Phúc Đức':'Thân cư Phúc Đức: đời sống tinh thần và nếp nhà là gốc. Tâm an thì việc thuận; tâm loạn thì việc gì cũng vướng.'};
+  const ROLE={'Phu Thê':'Người bạn đời','Nô Bộc':'Bạn bè, đồng nghiệp, người dưới','Phụ Mẫu':'Cha mẹ, cấp trên','Huynh Đệ':'Anh chị em, cộng sự ngang hàng','Tử Tức':'Con cái, học trò','Thiên Di':'Người ngoài, đối tác, khách hàng'};
+  const csBorrow=(t,c)=>c.stars.length?[c.stars,false]:[t.cung[T.mod(c.chi+6,12)].stars,true];
+  function chanDung(t,F,L){
+    const C=t.cung, M0=C[t.menh], [ms,mb]=csBorrow(t,M0), di=C[T.mod(t.menh+6,12)], [ds]=csBorrow(t,di), ph=C.find(c=>c.name==='Phúc Đức'), [ps]=csBorrow(t,ph);
+    const li=a=>a.filter(Boolean).map(x=>`<li>${x}</li>`).join('');
+    const stars=(arr,k)=>arr.filter(s=>CS[s]).map(s=>`<b>${s}:</b> ${CS[s][k]}`);
+    const minors=c=>[...new Set(c.minor)].filter(s=>CP[s]);
+    const mm=minors(M0), sat=mm.filter(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Hóa Kỵ','Thái Tuế','Bạch Hổ','Tang Môn','Thiên Khốc','Thiên Hư','Thiên La','Địa Võng','Cô Thần','Quả Tú'].includes(s));
+    const same=ms.some(s=>ds.includes(s));
+    const io=`Mệnh (${ms.join(', ')||'vô chính diệu'}) là con người bên trong; Thiên Di (${ds.join(', ')||'vô chính diệu'}) là cách bạn hiện ra và thứ bạn gặp khi bước ra ngoài. `+(mb?'Mệnh vô chính diệu, mượn sao Thiên Di: bạn uyển chuyển theo môi trường, ở đâu ra nét ở đó – chọn môi trường quan trọng hơn người khác. ':'')+
+      (ds.some(s=>['Phá Quân','Thất Sát','Tham Lang','Liêm Trinh'].includes(s))?'Bên ngoài nhiều biến động, cạnh tranh; ra ngoài bạn phải mạnh hơn lúc ở nhà, người ngoài vì thế thấy bạn cứng hơn con người thật.':ds.some(s=>['Cự Môn','Thiên Cơ'].includes(s))?'Ra ngoài nhiều lời ra tiếng vào và nhiều việc phải tính; bạn học được cách nói và cách nghe từ chính những va chạm đó.':'Môi trường bên ngoài khá thuận, ra ngoài được quý; đừng vì thế mà ngại việc khó.');
+    const who=['Phu Thê','Nô Bộc','Phụ Mẫu','Huynh Đệ','Tử Tức','Thiên Di'].map(n=>{const c=C.find(x=>x.name===n),[ss,b]=csBorrow(t,c);const h=ss.filter(s=>CS[s]).map(s=>`<b>${s}</b> – ${CS[s].h}`);
+      const ky=F.nat.find(e=>e.k===3&&e.to===c), lc=F.nat.find(e=>e.k===0&&e.to===c), sx=minors(c).filter(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp'].includes(s));
+      return `<tr><th>${ROLE[n]}<br><span class="muted">${n}${b?' · mượn sao xung chiếu':''}</span></th><td>${h.join('<br>')||'Không có chính tinh rõ: người ở mảng này thay đổi theo hoàn cảnh, đừng đóng khung họ.'}${lc?`<br><span class="good">Có Hóa Lộc: mảng người này đem lợi cho bạn – nên vun.</span>`:''}${ky?`<br><span class="bad">Có Hóa Kỵ: dễ vướng mắc, nợ nần tình cảm ở đây – rõ ràng từ đầu, đừng im lặng chịu.</span>`:''}${sx.length?`<br><span class="muted">Có ${sx.join(', ')}: quan hệ dễ va chạm hoặc được mất bất ngờ; giữ khoảng cách vừa đủ, tiền bạc viết ra.</span>`:''}</td></tr>`;}).join('');
+    return `<section class="card ha-cs"><h3>Chân dung từ trong ra ngoài</h3>
+      <p class="muted">Đọc theo sao tọa Mệnh, Thân, Phúc Đức và Thiên Di. Đây là thiên hướng theo nghĩa truyền thống của sao; bạn là người biết rõ nhất câu nào đúng với mình.</p>
+      <h4>1. Người ngoài nhìn thấy gì ở bạn</h4><ul>${li([...stars(ms,'n'),...mm.filter(s=>!sat.includes(s)).slice(0,4).map(s=>`<b>${s}:</b> ${CP[s][0]}`)])}</ul>
+      <h4>2. Bên trong bạn thế nào</h4><ul>${li([...stars(ms,'t'),CS_THAN[C[t.than].name],ps.length?`<b>Phúc Đức (${ps.join(', ')}):</b> đời sống tinh thần – ${ps.filter(s=>CS[s]).map(s=>CS[s].t.split('. ')[0].toLowerCase()).join('; ')}.`:''])}</ul>
+      <h4>3. Lời ăn tiếng nói</h4><ul>${li([...stars(ms,'l'),mm.includes('Thái Tuế')?`<b>Thái Tuế:</b> ${CP['Thái Tuế'][0]} Thắng lý mà thua tình thì vẫn là thua.`:'',mm.includes('Hóa Kỵ')?'<b>Hóa Kỵ tại Mệnh:</b> một câu nói thừa dễ thành điều tiếng; viết ra thay vì nói miệng khi việc quan trọng.':''])}</ul>
+      <h4>4. Khi áp lực và điểm mù</h4><ul>${li([...stars(ms,'b'),...sat.filter(s=>s!=='Thái Tuế').map(s=>`<b>${s}:</b> ${CP[s][0]}`)])}</ul>
+      <h4>5. Trong và ngoài tác động nhau</h4><p>${io}${same?'':''}</p>
+      <h4>6. Gặp người nào, hành xử ra sao</h4><div class="scroll"><table class="cs-who">${who}</table></div></section>`;
+  }
+  function thang12(t,method){
+    const C=t.cung,F=field(t),L=t.luu,M=TB2.luuNguyet(t,method);
+    const sx=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Hóa Kỵ','Thái Tuế','Tang Môn','Bạch Hổ','Thiên Khốc','Thiên Hư','Thiên Hình','Kiếp Sát','Đại Hao','Thiên Không'];
+    return `<p class="muted">Phép tháng: <b>${methodName(method)}</b>, năm ${L.Y}. Tháng âm lịch. Sao của cung tháng đi qua cho biết loại việc dễ đến và điều cần giữ trong lời nói; đây là lời nhắc để chủ động, không phải điềm báo.</p>`+M.map(m=>{
+      const c=m.cung,[ss,b]=csBorrow(t,c),mi=[...new Set(c.minor)].filter(s=>CP[s]);
+      const luu=F.yr.filter(e=>e.to===c).map(e=>e.name);
+      const good=mi.filter(s=>!sx.includes(s)).slice(0,4), bad=mi.filter(s=>sx.includes(s));
+      luu.filter(n=>CP[n]&&sx.includes(n)&&!bad.includes(n)).forEach(n=>bad.push(n));
+      const viec=ss.filter(s=>CS[s]).map(s=>`<b>${s}${b?' (xung chiếu)':''}:</b> ${CS[s].m}`), noi=ss.filter(s=>CS[s]).map(s=>CS[s].ml);
+      if(bad.includes('Thái Tuế')||bad.includes('Hóa Kỵ'))noi.push('Có '+bad.filter(s=>['Thái Tuế','Hóa Kỵ'].includes(s)).join(', ')+': tránh tranh luận hơn thua, việc quan trọng xác nhận bằng chữ.');
+      return `<details class="cs-mo" open><summary><b>Tháng ${m.m}</b> · ${c.name} (${T.CHI[c.chi]}) · ${b?'vô chính diệu, mượn ':''}${ss.join(', ')||'vô chính diệu'}${luu.length?` · <span class="muted">L. ${luu.join(', ')}</span>`:''} <span class="chip ${RATE_CLS(m.rate)}">${m.rate}</span></summary>
+        <p><b>Việc dễ đến</b> (mảng ${(CD_S[c.name]||c.name)}): ${viec.join(' ')||'Cung không có chính tinh: việc trong tháng theo hoàn cảnh, ít tự mình định được; nên linh hoạt.'}</p>
+        ${good.length?`<p><b>Thuận:</b> ${good.map(s=>`${s} – ${CP[s][1]}`).join(' ')}</p>`:''}
+        ${bad.length?`<p><b>Cần giữ:</b> ${bad.map(s=>`${s} – ${CP[s][1]}`).join(' ')}</p>`:''}
+        <p><b>Lời ăn tiếng nói:</b> ${noi.join(' ')||'Nói vừa đủ, nghe nhiều hơn.'}</p></details>`;}).join('');
   }
 
   const prompts={
