@@ -5395,7 +5395,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.2.3 · 14/12/2026';
+const APP_VER = 'v7.2.4 · 14/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -7896,7 +7896,7 @@ const HA = (() => {
     return LC.map(([name,cs,gy,by,tip])=>{
       const cc=cs.map(n=>C.find(c=>c.name===n)),base=cc.reduce((a,c,k)=>a+nlPct(c.score)*(k?1:2),0)/(cc.length+1);
       const sg=[],s1=base>=60?1:base<42?-1:0;sg.push([s1,'Lá số gốc',`${cs[0]} ${cc[0].rate.toLowerCase()}`]);
-      let v=0;const hit=[];(L.luuHoa||[]).forEach(h=>{if(cs.includes(h.cung)){if(/Kỵ/.test(h.hoa)){v-=1.5;hit.push('lưu Kỵ vào '+h.cung)}else{v+=1;hit.push('lưu '+h.hoa.replace(/Hóa |Lưu /g,'')+' vào '+h.cung)}}});
+      let v=0;const hit=[];(L.luuHoa||[]).forEach(h=>{if(cs.includes(h.cung)){const main=h.cung===cs[0],k=/Kỵ/.test(h.hoa)?'Kỵ':/Lộc/.test(h.hoa)?'Lộc':/Quyền/.test(h.hoa)?'Quyền':'Khoa';v+=({Kỵ:main?-2:-1,Lộc:main?1.5:1,Quyền:main?.75:.5,Khoa:.5})[k];hit.push('lưu '+k+' vào '+h.cung)}});
       if(cs.includes(L.tieuHan.name)){v+=L.tieuHan.score>=3?.5:L.tieuHan.score<-1?-.5:0;hit.push('tiểu hạn đi vào '+L.tieuHan.name)}
       const s2=v>=1?1:v<=-1?-1:0;sg.push([s2,'Tử vi năm',hit.join(', ')||'không có sao hóa chạm cung liên quan']);
       const s3=!ln?null:ln.rate==='Tốt'?1:ln.rate==='Cẩn trọng'?-1:0;if(s3!==null)sg.push([s3,'Bát tự',`lưu niên ${ln.rate.toLowerCase()}`+(ln.god?` (${ln.god})`:'')]);
@@ -7926,7 +7926,7 @@ const HA = (() => {
   function nlNote(t,p){
     try{const S=nlScores(t,p),D=t.luu.age<=18?[]:lcData(t,p),ic=s=>s>0?'+':s<0?'-':'0';
       return ['TÁM MẢNG NĂNG LỰC (thang 0–100 quy ước, so trong cùng lá số): '+S.map(s=>`${s.name} ${s.v} (${s.why})`).join('; '),
-        'CÂN NHẮC LỰA CHỌN theo năm: '+D.map(y=>y.Y+': '+y.rows.map(r=>`${r.name} = ${r.vd[0]} [${r.sg.map(x=>x[1]+ic(x[0])).join(' ')}]`).join('; ')).join(' | '),
+        'CÂN NHẮC LỰA CHỌN theo năm (app đã tính; mỗi lớp ghi ủng hộ, trung tính hoặc cần giữ và lý do): '+D.map((y,i)=>y.Y+': '+y.rows.map(r=>i?`${r.name} = ${r.vd[0]}`:`${r.name} = ${r.vd[0]} (${r.sg.map(x=>x[1]+' '+(x[0]>0?'ủng hộ':x[0]<0?'cần giữ':'trung tính')+': '+x[2]).join('; ')})`).join('; ')).join(' | ')+'. Khi trích dẫn, viết bằng lời như trên, không dùng ký hiệu.',
         'Dựa vào mảng mạnh để khuyên cách làm, chỉ ra mảng yếu cần ai bù.'].join('\n')}catch(e){return ''}
   }
   /* v7.1 – lớp trình bày: câu mở, hình minh họa số liệu, tóm một câu, dòng căn cứ */
