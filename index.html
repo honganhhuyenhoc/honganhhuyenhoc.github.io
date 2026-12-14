@@ -3413,7 +3413,7 @@ function buildPrompt(role, data, question, opts = {}) {
   question = String(question || '').trim();
   const guide = KhoLuanGiai.tim(role, data, question);
   const instruction = guide.rieng
-    ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, viết đủ từng mục được hỏi. Mở đầu bằng kết quả tra được. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
+    ? 'Chỉ trả lời từng ý của câu hỏi cụ thể, viết đủ từng mục được hỏi. Mở mỗi ý bằng câu mở theo NHỊP TRẢ LỜI, không mở bằng danh sách sao hay câu “kết quả tra cứu”. Chỉ đi sâu thêm khi câu hỏi cần. Kết bằng những việc cụ thể người dùng hỏi. Bỏ khung tổng luận, thơ, vận năm và sức khỏe nếu người dùng không hỏi các phần ấy.'
     : 'Viết bài tổng luận có chọn lọc, theo đúng phạm vi câu hỏi, ưu tiên dẫn chứng cụ thể khi đủ dữ liệu. Ưu tiên 3–5 nhận định có căn cứ và 1–3 việc có thể thực hiện. ' + (opts.extra || 'Theo đúng phạm vi của môn và dữ liệu có mặt.');
   const base = `Bạn là một ${role}. Viết tiếng Việt, xưng “tôi”, gọi người xem là “bạn”. ${instruction}
 Mỗi kết luận cần nêu dữ kiện cụ thể, điều kiện giới hạn, một tình huống có thể đối chiếu và một hành động có cách kiểm tra. Nếu hỏi một cung, tập trung đúng cung đó, chỉ dùng liên hệ thực sự có trong dữ liệu. Tách Tứ Hóa gốc, đại vận, lưu niên và phi nhập. Không quy kết giới tính hay hành vi người khác, không chẩn đoán bệnh, không nêu con số tuổi thọ, không bảo đảm lợi nhuận, không dùng điểm để dự báo xác suất.
@@ -3431,6 +3431,12 @@ QUÁ KHỨ – HIỆN TẠI – SẮP TỚI: bài tổng luận đi theo ba ch�
 KHI PHÂN VÂN GIỮA CÁC LỰA CHỌN: đặt từng phương án cạnh nhau, soi theo từng môn có dữ liệu, nói rõ môn nào ủng hộ, môn nào không và vì sao; kết bằng một trong ba: nên làm, làm thử ở cỡ nhỏ, hoặc chờ đến mốc cụ thể; kèm điều kiện và việc đầu tiên phải làm.
 SỨC KHỎE, TUỔI GIÀ, CHA MẸ, ANH EM: được nói, theo giọng lời nhắn của người đi trước: nền sức khỏe dày hay mỏng, chặng tuổi cần giữ sức, phần cơ thể nên để ý theo ngũ hành, nếp ăn ngủ nên giữ, việc nên làm cho cha mẹ và anh em khi còn làm được. Kèm một câu rằng đây là lời nhắn theo lá số, không thay việc khám bệnh. Không nêu con số tuổi thọ, năm mất hay tên bệnh.
 TỰ SOÁT TRƯỚC KHI TRẢ LỜI: mỗi ý đã đủ bốn bước chưa; có câu nào đem sang lá số khác vẫn đúng không; có con số nào không nằm trong dữ liệu không; có ý nào lặp không; hai câu mở liền nhau có cùng kiểu không. Sai chỗ nào sửa chỗ ấy rồi mới trả lời.
+TRÌNH BÀY: mỗi bước một đoạn, xuống dòng giữa các bước. Không in nhãn bước hay số thứ tự ((1), (2), “Câu mở”, “Lập luận”, “Câu đúc kết”); chỉ riêng dòng căn cứ mới mở bằng chữ “Căn cứ:”. Câu mở không nhắc lại câu hỏi của người xem và không hỏi ngược lại chính điều họ vừa hỏi.
+CĂN CỨ PHẢI GỌI ĐƯỢC TÊN: cấm ghi chung chung kiểu “các dữ liệu của trường phái…”, “theo cấu trúc lá số”. Mỗi mục trong dòng căn cứ là một dữ kiện có tên và vị trí.
+MỨC CHẮC CHẮN: không dùng “sẽ” để khẳng định một sự việc chưa xảy ra; dùng “dễ”, “thường”, “có xu hướng” và nêu điều kiện. Không dựng chuyện quá khứ hay hoàn cảnh gia đình mà dữ liệu không có (ví dụ “tuổi thơ khắc nghiệt”); chặng đã qua chỉ nói theo đại hạn tương ứng và mời người xem tự đối chiếu.
+KHI HỎI VỀ LỰA CHỌN (đổi việc, mở việc riêng, nhà đất, góp vốn, cưới hỏi, đi xa): bắt buộc dùng mục CÂN NHẮC LỰA CHỌN trong dữ liệu. Nêu kết quả của app cho việc được hỏi, đọc lần lượt bốn lớp (lá số gốc, Tử vi năm, Bát tự, Thần số) lớp nào ủng hộ, lớp nào không, rồi so với hai năm kế tiếp để nói năm nào thuận hơn. Nếu kết luận của bạn khác kết quả của app thì nói rõ vì sao.
+KHI HỎI VỀ SỨC KHỎE, TUỔI GIÀ, CHA MẸ, ANH EM: chỉ dựa vào cung Tật Ách, Phúc Đức, Phụ Mẫu, Huynh Đệ và mục LỜI NHẮN trong dữ liệu (phần cơ thể theo ngũ hành của sao ở Tật Ách, nền phúc thọ, chặng cần giữ sức). Không tự suy ra bộ phận cơ thể hay triệu chứng từ Mệnh, Cục hay sao ở cung khác.
+CHỮ CẤM THÊM: đấng sinh thành, khoảng trời mới, dứt áo ra đi, gồng gánh, tôi luyện, xoa dịu, vô hình, âm ỉ và các chữ sáo cùng loại; viết như người từng trải nói với người thân.
 ${guide.question ? 'Câu hỏi của người xem: ' + guide.question + '\n' : ''}[DỮ LIỆU – bộ tính Hồng Anh Huyền Học ${typeof APP_VER !== 'undefined' ? APP_VER : ''}]
 ${guide.data}`;
   const knowledge = KhoLuanGiai.vanBan(guide, Math.min(8500, 60000 - base.length - 2));
@@ -5376,7 +5382,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.2.1 · 14/12/2026';
+const APP_VER = 'v7.2.2 · 14/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -7796,6 +7802,7 @@ const HA = (() => {
       pairOf(ms)||'', ...X.map(s=>`${s} – bên ngoài: ${CS[s].n} Bên trong: ${CS[s].t} Lời nói: ${CS[s].l} Khi áp lực: ${CS[s].b}`),
       CS_THAN[C[t.than].name]||'',
       cur?`Đại hạn hiện tại ở ${cur.name}: ${csBorrow(t,cur)[0].filter(s=>CX[s]).map(s=>CX[s].v).join(' ')}`:'',
+      'LỜI NHẮN (app đã tính): '+['Tật Ách','Phụ Mẫu','Huynh Đệ'].map(n=>{const c=C.find(q=>q.name===n);return c?tbNhan(t,c):''}).join(' '),
       'Sao chỉ là công cụ: mỗi ý phải nói ra con người và đời thật của người xem.'].filter(Boolean).map(plain).join('\n');
   }
   /* v7.0 – Bản đồ năng lực 8 mảng và Cân nhắc lựa chọn (Hồng Anh Huyền Học) */
