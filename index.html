@@ -3195,7 +3195,13 @@ const KhoLuanGiai = (() => {
     [/con cai|sinh con/,'Tử Tức'], [/cong viec|su nghiep|nghe|thang chuc/,'Quan Lộc'],
     [/tai chinh|tien|thu nhap/,'Tài Bạch'], [/nha cua|dat dai|cho o/,'Điền Trạch'],
     [/gia dinh|phuc duc/,'Phúc Đức'], [/cha me/,'Phụ Mẫu'], [/anh chi em/,'Huynh Đệ'],
-    [/ban be|dong nghiep/,'Nô Bộc'], [/di xa|ra ngoai/,'Thiên Di']
+    [/ban be|dong nghiep/,'Nô Bộc'], [/di xa|ra ngoai/,'Thiên Di'],
+    [/suc khoe|benh|om dau|tuoi gia|ve gia|luc gia|tuoi tho|song lau|the luc|giu suc/,'Tật Ách'], [/suc khoe|tuoi gia|ve gia|luc gia|tuoi tho|song lau/,'Phúc Đức'],
+    [/\bbo me\b|\bba me\b|bo toi|me toi|ong ba/,'Phụ Mẫu'], [/anh em|chi em|em trai|em gai|anh trai|chi gai/,'Huynh Đệ'],
+    [/doi viec|nhay viec|chuyen viec|nghi viec|xin viec|o lai cho cu|cho cu|kinh doanh|khoi nghiep|mo cong ty|mo cua hang|viec rieng|lam chu|lam thue/,'Quan Lộc'],
+    [/kinh doanh|khoi nghiep|mo cong ty|mo cua hang|viec rieng|lam chu|dau tu|gop von|vay|no nan/,'Tài Bạch'],
+    [/mua nha|ban nha|xay nha|sua nha|bat dong san|mua dat|ban dat/,'Điền Trạch'], [/gop von|hop tac|bao lanh|cong su|dong sang lap/,'Nô Bộc'],
+    [/cuoi|ket hon|ly hon|chia tay/,'Phu Thê'], [/du hoc|hoc tiep|chuyen nha|dinh cu|xuat ngoai|di lam xa/,'Thiên Di']
   ];
   function thongTinCung(data) {
     return String(data).split('\n').flatMap(line => {
@@ -3229,6 +3235,13 @@ const KhoLuanGiai = (() => {
     const used = links || !relevant.length ? cung : relevant;
     const output = [lines[0], ...lines.filter(l => l.startsWith('Bản mệnh ')), ...lines.filter(l => links && l.startsWith('Cách cục:')), ...used.map(c => c.line)];
     if (year) output.push(...lines.filter(l => l.startsWith('Năm xem ')));
+    { // giữ các khối app đã luận sẵn để AI bám vào (chân dung, tám mảng, lời nhắn, lựa chọn) và phần luận chi tiết của cung liên quan
+      const a = lines.findIndex(l => l.startsWith('CHÂN DUNG')), b = lines.findIndex(l => l.startsWith('Luận chi tiết từng cung'));
+      const health = /\b(suc khoe|benh|om dau|tuoi gia|ve gia|luc gia|tuoi tho|song lau|the luc|giu suc|cha me|bo me|ba me|bo toi|me toi|anh em|chi em|anh chi em|ong ba)\b/.test(q);
+      const choice = /\b(doi viec|nhay viec|chuyen viec|nghi viec|xin viec|o lai|cho cu|kinh doanh|khoi nghiep|mo cong ty|mo cua hang|viec rieng|lam chu|mua|ban nha|ban dat|xay|gop von|hop tac|bao lanh|cuoi|ket hon|sinh con|du hoc|hoc tiep|di xa|chuyen nha|dinh cu|co nen|nen hay|hay la|hay o|lua chon|phan van|thoi diem|luc nao|nam nao)\b/.test(q);
+      if (a >= 0) output.push(...lines.slice(a, b > a ? b : undefined).filter(l => (!l.startsWith('LỜI NHẮN') || health) && (!l.startsWith('CÂN NHẮC LỰA CHỌN') || choice || year)));
+      if (b >= 0) { output.push(lines[b]); const names = used.map(c => c.name); output.push(...lines.slice(b + 1).filter(l => names.some(n => l.startsWith('- ' + n + ': ')))); }
+    }
     if (months) {
       const monthly = lines.find(l => l.startsWith('Hạn 12 tháng'));
       if (monthly) output.push(monthly.split(' [Sức khỏe & thọ')[0]);
@@ -5382,7 +5395,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.2.2 · 14/12/2026';
+const APP_VER = 'v7.2.3 · 14/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
