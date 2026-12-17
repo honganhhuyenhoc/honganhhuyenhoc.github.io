@@ -5398,7 +5398,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.5.0 · 17/12/2026';
+const APP_VER = 'v7.5.1 · 17/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6958,6 +6958,8 @@ V['cai-dat-ai'] = () => {
         if (!first) { await ktLoad(true); ktN(); }
         o.innerHTML = s.text ? `<p class="ok">✓ ${esc(s.text)}</p>` : '';
         if (!s.adminSet) o.innerHTML += '<p class="muted">Máy chủ chưa đặt mã quản trị (KT_ADMIN_CODE) nên nút chưa mở.</p>';
+        o.innerHTML += s.rieng ? '<p class="muted">🔑 Đang đọc bằng khoá Gemini riêng cho kho kiến thức (không ảnh hưởng lượt luận giải của người dùng).</p>'
+          : '<p class="muted">⚠ Đang đọc bằng khoá Gemini chung với phần luận giải. Nên thêm KT_GEMINI_API_KEY (khoá tạo trong một dự án Google mới).</p>';
       }
     } catch (e) {}
   };
