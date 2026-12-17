@@ -388,7 +388,8 @@ function ktChayNen() {
     st = ktSetStatus_({ files: (st.files || 0) + r.files, rules: (st.rules || 0) + r.rules, left: r.left, now: '',
       errors: (st.errors || []).concat(r.errors || []).slice(-10) });
     ktClearChain_();
-    if (r.left > 0) { ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' }); ScriptApp.newTrigger('ktChayNen').timeBased().after(20000).create(); }
+    if (r.paused) ktSetStatus_({ running: false, text: 'Gemini báo đã hết lượt dùng miễn phí lúc này. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại sau vài giờ hoặc ngày mai để đọc tiếp.' });
+    else if (r.left > 0) { ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' }); ScriptApp.newTrigger('ktChayNen').timeBased().after(20000).create(); }
     else ktSetStatus_({ running: false, text: 'Xong: đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận.' + ((st.errors || []).length ? ' Lỗi: ' + st.errors.join('; ') : '') });
   } catch (e) {
     ktSetStatus_({ running: true, text: 'Lượt vừa rồi gặp lỗi (' + e.message + '), máy chủ thử lại sau 1 phút.' });
@@ -401,37 +402,70 @@ function capNhatKienThuc(maxFiles) {
   const p = P(), t0 = Date.now(), limit = Number(maxFiles) || 99;
   const T = ktTodo_(), k = T.k, todo = T.todo;
   let nFile = 0, nRule = 0, errors = [];
-  for (let i = 0; i < todo.length && nFile < limit && Date.now() - t0 < 150000; i++) {
-    const f = todo[i], mt = f.getMimeType(), name = f.getName(), tk = 'KT_TRY_' + f.getId();
-    let rules = null, note = '';
-    const tries = Number(p.getProperty(tk) || 0);
-    p.setProperty(tk, String(tries + 1));   // nếu lượt bị dừng vì quá 6 phút, lần sau biết tệp đã thử
-    ktSetStatus_({ now: name });
-    try {
-      if (tries >= 4) throw new Error('KT_SKIP Đã thử 4 lần chưa đọc xong. Hãy tách tệp ngắn hơn rồi tải lại.');
-      rules = ktExtract_(f, mt, p, t0);
-      if (rules === null) { p.setProperty(tk, String(tries)); break; }   // tệp nặng đang tải dở: để lượt sau làm tiếp, không tính là thử
-      note = rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)';
-    } catch (e) {
-      rules = [];
-      if (/^KT_SKIP /.test(e.message)) { note = 'Bỏ qua: ' + e.message.slice(8); }
-      else { note = 'Lỗi: ' + e.message; errors.push(name + ': ' + e.message.slice(0, 120)); }
-      console.log(name + ': ' + note);
-    }
-    const now = new Date();
+  const think = p.getProperty('KT_NO_THINK_CFG') !== '1';
+  const save = function (f, rules, note) {
+    const now = new Date(), name = f.getName();
     if (rules.length) {
       const rows = rules.map(function (r, j) { return ['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, '']; });
       const r0 = k.sh.getLastRow() + 1;
       k.sh.getRange(r0, 1, rows.length, KT_HEAD.length).setValues(rows);
       k.sh.getRange(r0, 2, rows.length, 1).insertCheckboxes().setValue(true);
     }
-    if (!/^Lỗi/.test(note)) { k.dn.appendRow([f.getId(), name, now, rules.length, note]); p.deleteProperty(tk); ktCleanUpload_(f.getId(), p); }
+    if (!/^Lỗi/.test(note)) { k.dn.appendRow([f.getId(), name, now, rules.length, note]); p.deleteProperty('KT_TRY_' + f.getId()); ktCleanUpload_(f.getId(), p); }
+    else errors.push(name + ': ' + note.slice(5, 125));
+    console.log(name + ': ' + note + (rules.length ? ' (' + rules.length + ')' : ''));
     nFile++; nRule += rules.length;
+  };
+  const okNote = function (rules) { return rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)'; };
+  const errNote = function (e) { return /^KT_SKIP /.test(e.message) ? 'Bỏ qua: ' + e.message.slice(8) : 'Lỗi: ' + e.message; };
+  const tryInc = function (f) { const tk = 'KT_TRY_' + f.getId(), n = Number(p.getProperty(tk) || 0); p.setProperty(tk, String(n + 1)); return n; };
+  let i = 0, paused = false;
+  while (!paused && i < todo.length && nFile < limit && Date.now() - t0 < 150000) {
+    const f0 = todo[i];
+    // Tệp nặng: đọc riêng, tuần tự
+    if (f0.getSize() > KT_INLINE_MAX) {
+      i++;
+      const tries = tryInc(f0);
+      ktSetStatus_({ now: f0.getName() });
+      try {
+        if (tries >= 4) throw new Error('KT_SKIP Đã thử 4 lần chưa đọc xong. Hãy tách tệp ngắn hơn rồi tải lại.');
+        const rules = ktExtract_(f0, f0.getMimeType(), p, t0);
+        if (rules === null) { p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
+        save(f0, rules, okNote(rules));
+      } catch (e) { save(f0, [], errNote(e)); }
+      continue;
+    }
+    // Tệp nhẹ: gom tối đa 6 tệp, gửi Gemini cùng lúc
+    const batch = [];
+    while (i < todo.length && batch.length < 6 && todo[i].getSize() <= KT_INLINE_MAX) {
+      const f = todo[i++], tries = tryInc(f);
+      try {
+        if (tries >= 4) throw new Error('KT_SKIP Đã thử 4 lần chưa đọc xong. Hãy tách tệp ngắn hơn rồi tải lại.');
+        const b = ktParts_(f, f.getMimeType(), p, t0);
+        batch.push({ f: f, req: ktReq_(p, b.parts, b.isVideo, think), b: b });
+      } catch (e) { save(f, [], errNote(e)); }
+    }
+    if (!batch.length) continue;
+    ktSetStatus_({ now: batch.map(function (x) { return x.f.getName(); }).join(', ').slice(0, 200) });
+    const t1 = Date.now(), res = UrlFetchApp.fetchAll(batch.map(function (x) { return x.req; }));
+    console.log('Đọc cùng lúc ' + batch.length + ' tệp sau ' + Math.round((Date.now() - t1) / 1000) + ' giây');
+    res.forEach(function (r, j) {
+      const x = batch[j], st = r.getResponseCode(), body = parse_(r.getContentText());
+      if (st === 200) { try { const rules = ktFilter_(body); save(x.f, rules, okNote(rules)); } catch (e) { save(x.f, [], errNote(e)); } return; }
+      if (st === 429) {   // hết lượt Gemini: dừng, không tính là thử, để bấm lại sau
+        paused = true; p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
+        console.log('Gemini 429: ' + ((body.error || {}).message || '').slice(0, 200)); return;
+      }
+      if (!paused && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
+        try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } } catch (e) { save(x.f, [], errNote(e)); return; }
+      }
+      // để lượt sau (lần thử đã được đếm, quá 4 lần sẽ bỏ qua)
+    });
   }
   CacheService.getScriptCache().remove('KT_RULES');
   const left = ktTodo_().todo.length;
   console.log('Lượt này đọc ' + nFile + ' tệp, thêm ' + nRule + ' cách luận, còn ' + left + ' tệp.');
-  return { ok: true, files: nFile, rules: nRule, left: left, errors: errors,
+  return { ok: true, files: nFile, rules: nRule, left: left, errors: errors, paused: paused,
     text: 'Đã đọc ' + nFile + ' tệp, thêm ' + nRule + ' cách luận.' + (left ? ' Còn ' + left + ' tệp.' : ' Đã đọc hết thư mục.') };
 }
 
@@ -474,7 +508,8 @@ const KT_EXT_MIME = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac:
   mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', avi: 'video/x-msvideo', mkv: 'video/x-matroska', '3gp': 'video/3gpp', mpeg: 'video/mpeg', mpg: 'video/mpeg', pdf: 'application/pdf' };
 
 /** Trả về mảng cách luận; trả null nếu tệp nặng đang tải dở (lượt sau làm tiếp). */
-function ktExtract_(f, mt, p, t0) {
+/** Dựng phần nội dung gửi Gemini cho một tệp. null = tệp nặng đang tải dở. */
+function ktParts_(f, mt, p, t0) {
   const key = p.getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('Máy chủ chưa có GEMINI_API_KEY');
   const ext = (f.getName().split('.').pop() || '').toLowerCase(), size = f.getSize();
@@ -501,20 +536,30 @@ function ktExtract_(f, mt, p, t0) {
   }
   else if (/^text\//.test(mt) || /^(txt|md|csv)$/.test(ext)) parts.push({ text: 'BÀI VIẾT:\n' + f.getBlob().getDataAsString('UTF-8').slice(0, 600000) });
   else throw new Error('KT_SKIP Loại tệp chưa hỗ trợ (' + mt + '). Dùng ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm hoặc video.');
-  if (Date.now() - t0 > 200000) return null;   // không đủ giờ cho lượt gọi dài: để lượt sau
+  return { parts: parts, isVideo: isVideo };
+}
 
-  const model = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
+function ktReq_(p, parts, isVideo, think) {
+  const gc = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 32768 };
+  if (think) gc.thinkingConfig = { thinkingLevel: 'low' };
+  if (isVideo) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';   // video dài: ít điểm ảnh mỗi khung, vẫn nghe đủ tiếng
+  return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash') + ':generateContent',
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': p.getProperty('GEMINI_API_KEY') },
+    payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc }) };
+}
+
+/** Đọc một tệp, tuần tự (dùng cho tệp nặng và khi đọc song song bị lỗi). null = để lượt sau. */
+function ktExtract_(f, mt, p, t0) {
+  const b = ktParts_(f, mt, p, t0);
+  if (!b) return null;
+  if (Date.now() - t0 > 200000) return null;   // không đủ giờ cho lượt gọi dài: để lượt sau
+  let parts = b.parts, isVideo = b.isVideo;
   let body = {}, st = 0, think = p.getProperty('KT_NO_THINK_CFG') !== '1';
   for (let i = 0; i < 3; i++) {
     if (i) Utilities.sleep(3000 * i);
-    const gc = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 32768 };
-    if (think) gc.thinkingConfig = { thinkingLevel: 'low' };
-    if (isVideo) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';   // video dài: ít điểm ảnh mỗi khung, vẫn nghe đủ tiếng
     const t1 = Date.now();
-    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc })
-    });
+    const rq = ktReq_(p, parts, isVideo, think), url = rq.url; delete rq.url;
+    const res = UrlFetchApp.fetch(url, rq);
     st = res.getResponseCode(); body = parse_(res.getContentText());
     console.log(f.getName() + ': Gemini HTTP ' + st + ' sau ' + Math.round((Date.now() - t1) / 1000) + ' giây');
     if (st === 400 && /thinking|mediaResolution|media_resolution/i.test(JSON.stringify(body))) {
@@ -524,6 +569,11 @@ function ktExtract_(f, mt, p, t0) {
     if (st === 200 || !(st === 429 || st >= 500)) break;
   }
   if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
+  return ktFilter_(body);
+}
+
+/** Lọc, chuẩn hoá các cách luận Gemini trả về */
+function ktFilter_(body) {
   const txt = ((((body.candidates || [])[0] || {}).content || {}).parts || []).filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
   let arr = parse_(txt); if (!Array.isArray(arr)) arr = arr.rules || [];
   const seen = {};
