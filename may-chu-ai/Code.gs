@@ -35,6 +35,7 @@ function doPost(e) {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const p = P();
     if (req.app !== 'hahh') throw new Error('Yêu cầu không đến từ app Hồng Anh Huyền Học.');
+    if (req.action === 'kt_update') return json_(ktUpdateFromApp_(req));
     const code = (p.getProperty('ACCESS_CODE') || '').trim();
     if (code && String(req.code || '').trim() !== code) throw new Error('Cần mã truy cập đúng. Vào “Cài đặt AI” trong app để nhập mã tác giả cấp.');
     const order = order_(p);
@@ -73,8 +74,9 @@ function doPost(e) {
 }
 
 /** Mở link /exec trên trình duyệt để xem máy chủ còn sống không */
-function doGet() {
+function doGet(e) {
   const p = P();
+  if (e && e.parameter && e.parameter.kt) return json_(ktRules_());
   return json_({ ok: true, app: 'Hồng Anh Huyền Học – máy chủ AI', order: order_(p), left_today: left_(p) });
 }
 
@@ -277,3 +279,166 @@ function testAI() {
 
 /** Đặt model Gemini đang dùng (chạy 1 lần khi muốn đổi model) */
 function setModel() { P().setProperty('GEMINI_MODEL', 'gemini-3.5-flash'); Logger.log('GEMINI_MODEL = ' + P().getProperty('GEMINI_MODEL')); }
+
+
+/* =====================================================================
+ * KHO KIẾN THỨC – đọc bài trong thư mục Google Drive, rút cách luận, đưa vào app
+ * ---------------------------------------------------------------------
+ * Bạn chỉ cần tải ảnh, PDF, Google Docs hoặc tệp chữ vào thư mục Drive.
+ * Máy chủ đọc bằng Gemini, viết lại thành "cách luận" (điều kiện sao – cung + lời luận),
+ * lưu vào Google Sheet "Kho kiến thức". App lấy danh sách này và đối chiếu với từng lá số.
+ *
+ * CÀI ĐẶT (một lần):
+ *  1. Chọn hàm setupKienThuc → Chạy → cấp quyền (Drive, Sheets). Hàm tạo Sheet và giờ tự chạy.
+ *  2. Thuộc tính tập lệnh KT_ADMIN_CODE: đặt một mã riêng để dùng nút "Cập nhật kiến thức" trong app.
+ *  3. Triển khai → Quản lý bản triển khai → bút chì → Phiên bản: Mới → Triển khai.
+ * CẬP NHẬT: tự chạy mỗi giờ; hoặc bấm nút trong app (Cài đặt AI), hoặc chạy hàm capNhatKienThuc.
+ * Muốn tắt một cách luận: bỏ dấu tích ở cột "Bật" trong Sheet. Muốn sửa lời: sửa thẳng trong Sheet.
+ * ===================================================================== */
+const KT_FOLDER_DEFAULT = '1E5NdBSP65PumEthcxl2FZhxIQVpGQfy2';
+const KT_HEAD = ['Mã', 'Bật', 'Chủ đề', 'Tiêu đề', 'Lời luận', 'Điều kiện (JSON)', 'Tệp nguồn', 'File ID', 'Ngày thêm', 'Ghi chú'];
+const KT_DONE_HEAD = ['File ID', 'Tên tệp', 'Ngày xử lý', 'Số cách luận', 'Kết quả'];
+const KT_TOPICS = ['Con người bạn', 'Tiền bạc và công việc', 'Tình cảm, hôn nhân', 'Gia đình, người thân', 'Nhà cửa, sức khỏe', 'Đời sống tinh thần', 'Năm đang xem'];
+const KT_CUNG = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ', 'Thân', 'Tiểu hạn', 'Đại hạn', 'bất kỳ'];
+const KT_STARS = 'Tử Vi, Thiên Cơ, Thái Dương, Vũ Khúc, Thiên Đồng, Liêm Trinh, Thiên Phủ, Thái Âm, Tham Lang, Cự Môn, Thiên Tướng, Thiên Lương, Thất Sát, Phá Quân, ' +
+  'Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ, Lộc Tồn, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp, Thiên Không, Văn Xương, Văn Khúc, Tả Phù, Hữu Bật, ' +
+  'Thiên Khôi, Thiên Việt, Thiên Mã, Đào Hoa, Hồng Loan, Thiên Hỷ, Thiên Diêu (Thiên Riêu), Thiên Hình, Cô Thần, Quả Tú, Long Trì, Phượng Các, Hoa Cái, Giải Thần, ' +
+  'Ân Quang, Thiên Quý, Tam Thai, Bát Tọa, Thai Phụ, Phong Cáo, Thiên Quan, Thiên Phúc, Thiên Đức, Nguyệt Đức, Quốc Ấn, Đường Phù, Thiên Giải, Địa Giải, Thiên Y, ' +
+  'Thiên Khốc, Thiên Hư, Thiên Tài, Thiên Thọ, Thiên Trù, Phá Toái, Kiếp Sát, Đẩu Quân, Lưu Hà, Thiên La, Địa Võng, Thiên Thương, Thiên Sứ, ' +
+  'vòng Bác sĩ: Bác Sĩ, Lực Sĩ, Thanh Long, Tiểu Hao, Tướng Quân, Tấu Thư, Phi Liêm, Hỷ Thần, Bệnh Phù, Đại Hao, Phục Binh, Quan Phủ; ' +
+  'vòng Thái tuế: Thái Tuế, Thiếu Dương, Tang Môn, Thiếu Âm, Quan Phù, Tử Phù, Tuế Phá, Long Đức, Bạch Hổ, Phúc Đức, Điếu Khách, Trực Phù; ' +
+  'vòng Tràng sinh: Tràng Sinh, Mộc Dục, Quan Đới, Lâm Quan, Đế Vượng, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai, Dưỡng';
+
+function ktSheet_() {
+  const p = P();
+  let ss = null, id = p.getProperty('KT_SHEET_ID');
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) { ss = SpreadsheetApp.create('Hồng Anh Huyền Học – Kho kiến thức'); p.setProperty('KT_SHEET_ID', ss.getId()); }
+  let sh = ss.getSheetByName('Kiến thức');
+  if (!sh) { sh = ss.getSheets()[0]; sh.setName('Kiến thức'); }
+  if (!sh.getRange(1, 1).getValue()) {
+    sh.getRange(1, 1, 1, KT_HEAD.length).setValues([KT_HEAD]).setFontWeight('bold').setBackground('#0b1738').setFontColor('#f0d28a');
+    sh.setFrozenRows(1); sh.setColumnWidths(1, KT_HEAD.length, 130); sh.setColumnWidth(5, 420); sh.setColumnWidth(6, 320);
+  }
+  let dn = ss.getSheetByName('Đã xử lý');
+  if (!dn) { dn = ss.insertSheet('Đã xử lý'); dn.getRange(1, 1, 1, KT_DONE_HEAD.length).setValues([KT_DONE_HEAD]).setFontWeight('bold'); dn.setFrozenRows(1); }
+  return { ss: ss, sh: sh, dn: dn };
+}
+
+/** Chạy 1 lần: tạo Sheet kho kiến thức, gắn thư mục, đặt giờ tự cập nhật mỗi giờ */
+function setupKienThuc() {
+  const p = P();
+  if (!p.getProperty('KT_FOLDER_ID')) p.setProperty('KT_FOLDER_ID', KT_FOLDER_DEFAULT);
+  DriveApp.getFolderById(p.getProperty('KT_FOLDER_ID')).getName(); // kiểm quyền đọc thư mục
+  const k = ktSheet_();
+  if (k.dn.getLastRow() < 2) { // lần đầu: các tệp đang có đã được đưa vào app bản 7.3, chỉ đọc tệp tải lên từ nay
+    const it = DriveApp.getFolderById(p.getProperty('KT_FOLDER_ID')).getFiles(), now = new Date(), rows = [];
+    while (it.hasNext()) { const f = it.next(); rows.push([f.getId(), f.getName(), now, 0, 'Đã có sẵn trong app v7.3']); }
+    if (rows.length) k.dn.getRange(2, 1, rows.length, 5).setValues(rows);
+  }
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'capNhatKienThuc') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('capNhatKienThuc').timeBased().everyHours(1).create();
+  Logger.log('Kho kiến thức: ' + k.ss.getUrl() + ' · Thư mục: ' + p.getProperty('KT_FOLDER_ID') + ' · Đã đặt tự cập nhật mỗi giờ.');
+  return k.ss.getUrl();
+}
+
+/** Đọc các tệp mới trong thư mục, rút cách luận. Gọi tay, theo giờ, hoặc từ nút trong app. */
+function capNhatKienThuc(maxFiles) {
+  const p = P(), lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: 'Đang có một lượt cập nhật khác chạy, thử lại sau ít phút.' };
+  try {
+    const k = ktSheet_(), t0 = Date.now(), limit = Number(maxFiles) || 12;
+    const done = {}; k.dn.getRange(2, 1, Math.max(1, k.dn.getLastRow() - 1), 1).getValues().forEach(function (r) { if (r[0]) done[r[0]] = 1; });
+    const it = DriveApp.getFolderById(p.getProperty('KT_FOLDER_ID') || KT_FOLDER_DEFAULT).getFiles();
+    const todo = [];
+    while (it.hasNext()) { const f = it.next(); if (!done[f.getId()]) todo.push(f); }
+    todo.sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); });
+    let nFile = 0, nRule = 0, skipped = [];
+    for (let i = 0; i < todo.length && nFile < limit && Date.now() - t0 < 240000; i++) {
+      const f = todo[i], mt = f.getMimeType(), name = f.getName();
+      let rules = [], note = '';
+      try {
+        if (/^video\//.test(mt)) { note = 'Video chưa đọc được, hãy chụp màn hình phần chữ rồi tải ảnh lên.'; }
+        else { rules = ktExtract_(f, mt, p); note = rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)'; }
+      } catch (e) { note = 'Lỗi: ' + e.message; skipped.push(name); }
+      const now = new Date();
+      rules.forEach(function (r, j) {
+        k.sh.appendRow(['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, '']);
+      });
+      if (rules.length) k.sh.getRange(k.sh.getLastRow() - rules.length + 1, 2, rules.length, 1).insertCheckboxes();
+      if (!/^Lỗi/.test(note)) k.dn.appendRow([f.getId(), name, now, rules.length, note]);
+      nFile++; nRule += rules.length;
+    }
+    CacheService.getScriptCache().remove('KT_RULES');
+    const left = todo.length - nFile;
+    return { ok: true, text: 'Đã đọc ' + nFile + ' tệp mới, thêm ' + nRule + ' cách luận.' + (left > 0 ? ' Còn ' + left + ' tệp, bấm cập nhật lần nữa (hoặc đợi lượt tự chạy).' : ' Đã đọc hết thư mục.') + (skipped.length ? ' Lỗi: ' + skipped.join(', ') : ''), files: nFile, rules: nRule, left: left };
+  } finally { lock.releaseLock(); }
+}
+
+function ktUpdateFromApp_(req) {
+  const code = (P().getProperty('KT_ADMIN_CODE') || '').trim();
+  if (!code) return { ok: false, error: 'Máy chủ chưa đặt KT_ADMIN_CODE nên chưa mở nút cập nhật.' };
+  if (String(req.admin || '').trim() !== code) return { ok: false, error: 'Mã quản trị không đúng.' };
+  return capNhatKienThuc(8);
+}
+
+/** App gọi GET ?kt=1 để lấy các cách luận đang bật */
+function ktRules_() {
+  const c = CacheService.getScriptCache(), hit = c.get('KT_RULES');
+  if (hit) return JSON.parse(hit);
+  const id = P().getProperty('KT_SHEET_ID');
+  if (!id) return { ok: true, rules: [], ver: 0 };
+  const sh = SpreadsheetApp.openById(id).getSheetByName('Kiến thức'), n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, KT_HEAD.length).getValues() : [];
+  const rules = [];
+  rows.forEach(function (r) {
+    if (r[1] !== true || !r[3] || !r[4]) return;
+    let dk = {}; try { dk = JSON.parse(r[5]); } catch (e) { return; }
+    rules.push({ id: r[0], chu_de: r[2], tieu_de: r[3], loi_luan: r[4], dieu_kien: dk });
+  });
+  const out = { ok: true, rules: rules, ver: rows.length, at: new Date().toISOString() };
+  const s = JSON.stringify(out); if (s.length < 95000) c.put('KT_RULES', s, 3600);
+  return out;
+}
+
+function ktExtract_(f, mt, p) {
+  const key = p.getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Máy chủ chưa có GEMINI_API_KEY');
+  const parts = [{ text: ktPrompt_() }];
+  if (/^image\//.test(mt) || mt === 'application/pdf') parts.push({ inlineData: { mimeType: mt, data: Utilities.base64Encode(f.getBlob().getBytes()) } });
+  else if (mt === 'application/vnd.google-apps.document') parts.push({ text: 'BÀI VIẾT:\n' + DocumentApp.openById(f.getId()).getBody().getText().slice(0, 30000) });
+  else if (/^text\//.test(mt)) parts.push({ text: 'BÀI VIẾT:\n' + f.getBlob().getDataAsString('UTF-8').slice(0, 30000) });
+  else throw new Error('Loại tệp chưa hỗ trợ: ' + mt);
+  const model = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
+  let body = {}, st = 0;
+  for (let i = 0; i < 3; i++) {
+    if (i) Utilities.sleep(2000 * i);
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } })
+    });
+    st = res.getResponseCode(); body = parse_(res.getContentText());
+    if (st === 200 || !(st === 429 || st >= 500)) break;
+  }
+  if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
+  const txt = ((((body.candidates || [])[0] || {}).content || {}).parts || []).filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
+  let arr = parse_(txt); if (!Array.isArray(arr)) arr = arr.rules || [];
+  return arr.filter(function (r) {
+    if (!r || !r.tieu_de || !r.loi_luan || !r.dieu_kien) return false;
+    if (KT_TOPICS.indexOf(r.chu_de) < 0) r.chu_de = KT_TOPICS[0];
+    if (KT_CUNG.indexOf(r.dieu_kien.cung) < 0) return false;
+    return (r.dieu_kien.sao_tat_ca || []).length + (r.dieu_kien.sao_mot_trong || []).length + (r.dieu_kien.chi || []).length > 0;
+  }).slice(0, 15);
+}
+
+function ktPrompt_() {
+  return [
+    'Bạn là người biên tập kiến thức Tử vi cho app Hồng Anh Huyền Học. Đọc bài (ảnh, PDF hoặc chữ) kèm theo, rút ra các CÁCH LUẬN cụ thể có thể kiểm trên lá số.',
+    'Trả về DUY NHẤT một mảng JSON. Mỗi phần tử: {"chu_de": một trong ' + JSON.stringify(KT_TOPICS) + ', "tieu_de": "tên ngắn, ví dụ: Địa Kiếp ở Điền Trạch", "loi_luan": "2–4 câu", "dieu_kien": {"cung": một trong ' + JSON.stringify(KT_CUNG) + ', "sao_tat_ca": [sao phải có đủ trong cung], "sao_mot_trong": [có ít nhất "it_nhat" sao trong danh sách], "it_nhat": số, "do_sang": "sáng" | "hãm" | "", "chi": [địa chi của cung nếu bài yêu cầu, ví dụ "Hợi"], "giap": [hai sao kẹp hai bên cung, nếu bài nói "giáp"]}}.',
+    'Tên sao phải viết đúng như danh sách: ' + KT_STARS + '. "Tả Hữu" = Tả Phù, Hữu Bật; "Khôi Việt" = Thiên Khôi, Thiên Việt; "Thiên Riêu" ghi là Thiên Diêu; "Không Kiếp" = Địa Không, Địa Kiếp; "Hỏa Linh" = Hỏa Tinh, Linh Tinh. "Tứ sinh" = chi Dần, Thân, Tỵ, Hợi; "Tứ chính" = Tý, Ngọ, Mão, Dậu; "Tứ mộ" = Thìn, Tuất, Sửu, Mùi.',
+    'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
+    'LỜI LUẬN: viết lại hoàn toàn bằng lời của bạn, không chép câu chữ gốc; giọng người từng trải khuyên người thân; nói cả cái được và cái cần giữ, kèm một việc nên làm. Mở bằng điều về con người hoặc đời sống, không mở bằng tên sao.',
+    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn. Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
+    'Không thêm chữ nào ngoài mảng JSON.'
+  ].join('\n');
+}
