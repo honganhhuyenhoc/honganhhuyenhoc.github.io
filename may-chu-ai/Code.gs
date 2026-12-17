@@ -438,14 +438,14 @@ function capNhatKienThuc(maxFiles) {
         if (rules === null) { p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
         save(f0, rules, okNote(rules));
       } catch (e) {
-        if (/^KT_QUOTA/.test(e.message)) { paused = true; p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
+        if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message)) paused = true; else busy = true; p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
         save(f0, [], errNote(e));
       }
       continue;
     }
-    // Tệp nhẹ: gom tối đa 8 tệp, gửi Gemini cùng lúc
+    // Tệp nhẹ: gom tối đa 4 tệp (vừa giới hạn số lượt mỗi phút của gói miễn phí), gửi Gemini cùng lúc
     const batch = [];
-    while (i < todo.length && batch.length < 8 && todo[i].getSize() <= KT_INLINE_MAX) {
+    while (i < todo.length && batch.length < 4 && todo[i].getSize() <= KT_INLINE_MAX) {
       const f = todo[i++], tries = tryInc(f);
       try {
         if (tries >= 4) throw new Error('KT_SKIP Đã thử 4 lần chưa đọc xong. Hãy tách tệp ngắn hơn rồi tải lại.');
@@ -461,14 +461,17 @@ function capNhatKienThuc(maxFiles) {
       const x = batch[j], st = r.getResponseCode(), body = parse_(r.getContentText());
       if (st === 200) { try { const rules = ktFilter_(body); save(x.f, rules, okNote(rules)); } catch (e) { save(x.f, [], errNote(e)); } return; }
       if (st === 429) {   // Gemini bận: theo phút thì để lượt sau; hết lượt trong ngày thì dừng hẳn. Không tính là thử.
-        const msg = JSON.stringify(body.error || {});
+        const msg = JSON.stringify((body.error || {}).details || []);
         if (KT_QUOTA_RE.test(msg)) paused = true; else busy = true;
         p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
-        console.log('Gemini 429: ' + ((body.error || {}).message || '').slice(0, 200)); return;
+        console.log('Gemini 429 (' + (paused ? 'hết lượt ngày' : 'bận theo phút') + '): ' + msg.slice(0, 300)); return;
       }
       if (!paused && !busy && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
         try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } }
-        catch (e) { if (/^KT_QUOTA/.test(e.message)) { paused = true; return; } save(x.f, [], errNote(e)); return; }
+        catch (e) {
+          if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message)) paused = true; else busy = true; p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1))); return; }
+          save(x.f, [], errNote(e)); return;
+        }
       }
       // để lượt sau (lần thử đã được đếm, quá 4 lần sẽ bỏ qua)
     });
@@ -518,7 +521,8 @@ function ktRules_() {
 /* ---------- Đọc một tệp bằng Gemini ---------- */
 /** Khoá Gemini riêng cho việc đọc kho kiến thức (dự án Google riêng → hạn mức riêng). Chưa có thì dùng khoá chung. */
 function ktKey_(p) { return ((p || P()).getProperty('KT_GEMINI_API_KEY') || '').trim() || (p || P()).getProperty('GEMINI_API_KEY'); }
-const KT_QUOTA_RE = /per ?day|daily|PerDay|current quota|billing|RESOURCE_EXHAUSTED.*free/i;   // hết hạn mức (không phải bận theo phút)
+// Google dùng cùng câu "exceeded your current quota" cho cả giới hạn theo phút và theo ngày; phân biệt bằng quotaId trong details.
+const KT_QUOTA_RE = /PerDay|per day|daily/i;   // hết lượt trong ngày (không phải bận theo phút)
 const KT_INLINE_MAX = 14 * 1024 * 1024;   // nhỏ hơn thì gửi thẳng, lớn hơn thì qua kho tệp Gemini
 const KT_CHUNK = 8 * 1024 * 1024;
 const KT_EXT_MIME = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', amr: 'audio/amr', opus: 'audio/ogg',
@@ -585,7 +589,7 @@ function ktExtract_(f, mt, p, t0) {
     }
     if (st === 200 || !(st === 429 || st >= 500)) break;
   }
-  if (st === 429 && KT_QUOTA_RE.test(JSON.stringify(body.error || {}))) throw new Error('KT_QUOTA Gemini hết hạn mức');
+  if (st === 429) throw new Error(KT_QUOTA_RE.test(JSON.stringify((body.error || {}).details || [])) ? 'KT_QUOTA Gemini hết lượt trong ngày' : 'KT_BUSY Gemini bận theo phút');
   if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
   return ktFilter_(body);
 }
