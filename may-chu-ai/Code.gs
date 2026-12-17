@@ -292,6 +292,9 @@ function setModel() { P().setProperty('GEMINI_MODEL', 'gemini-3.5-flash'); Logge
  * Máy chủ tự đọc hết thư mục, chia nhiều lượt nối nhau (mỗi lượt ≤ 5 phút) cho tới khi xong.
  * Tệp nặng được chuyển từng đoạn 8 MB sang kho tệp của Gemini, nên ghi âm / video dài vẫn đọc được.
  * Không có lịch tự chạy theo giờ.
+ * KHOÁ RIÊNG: thêm Thuộc tính tập lệnh KT_GEMINI_API_KEY = khoá Gemini tạo trong MỘT DỰ ÁN GOOGLE MỚI
+ *   (aistudio.google.com/apikey → Create API key → "in new project"). Hạn mức tính theo dự án, nên việc đọc kho
+ *   không ăn vào lượt luận giải của người dùng app. Chưa có khoá riêng thì dùng chung GEMINI_API_KEY.
  * Muốn tắt một cách luận: bỏ dấu tích ở cột "Bật" trong Sheet. Muốn sửa lời: sửa thẳng trong Sheet.
  * ===================================================================== */
 const KT_FOLDER_DEFAULT = '1E5NdBSP65PumEthcxl2FZhxIQVpGQfy2';
@@ -490,7 +493,7 @@ function ktUpdateFromApp_(req) {
 /** App gọi GET ?kt_status=1 để xem tiến độ (không lộ dữ liệu riêng) */
 function ktStatusPublic_() {
   const s = ktStatus_();
-  return { ok: true, running: !!s.running, text: s.text || '', now: s.now || '', total: s.total || 0, files: s.files || 0, rules: s.rules || 0, left: s.left || 0, at: s.at || '', adminSet: !!(P().getProperty('KT_ADMIN_CODE') || '').trim() };
+  return { ok: true, running: !!s.running, text: s.text || '', now: s.now || '', total: s.total || 0, files: s.files || 0, rules: s.rules || 0, left: s.left || 0, at: s.at || '', adminSet: !!(P().getProperty('KT_ADMIN_CODE') || '').trim(), rieng: !!(P().getProperty('KT_GEMINI_API_KEY') || '').trim() };
 }
 
 /** App gọi GET ?kt=1 để lấy các cách luận đang bật */
@@ -513,6 +516,8 @@ function ktRules_() {
 }
 
 /* ---------- Đọc một tệp bằng Gemini ---------- */
+/** Khoá Gemini riêng cho việc đọc kho kiến thức (dự án Google riêng → hạn mức riêng). Chưa có thì dùng khoá chung. */
+function ktKey_(p) { return ((p || P()).getProperty('KT_GEMINI_API_KEY') || '').trim() || (p || P()).getProperty('GEMINI_API_KEY'); }
 const KT_QUOTA_RE = /per ?day|daily|PerDay|current quota|billing|RESOURCE_EXHAUSTED.*free/i;   // hết hạn mức (không phải bận theo phút)
 const KT_INLINE_MAX = 14 * 1024 * 1024;   // nhỏ hơn thì gửi thẳng, lớn hơn thì qua kho tệp Gemini
 const KT_CHUNK = 8 * 1024 * 1024;
@@ -522,8 +527,8 @@ const KT_EXT_MIME = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac:
 /** Trả về mảng cách luận; trả null nếu tệp nặng đang tải dở (lượt sau làm tiếp). */
 /** Dựng phần nội dung gửi Gemini cho một tệp. null = tệp nặng đang tải dở. */
 function ktParts_(f, mt, p, t0) {
-  const key = p.getProperty('GEMINI_API_KEY');
-  if (!key) throw new Error('Máy chủ chưa có GEMINI_API_KEY');
+  const key = ktKey_(p);
+  if (!key) throw new Error('Máy chủ chưa có khoá Gemini (KT_GEMINI_API_KEY hoặc GEMINI_API_KEY)');
   const ext = (f.getName().split('.').pop() || '').toLowerCase(), size = f.getSize();
   const media = /^(audio|video)\//.test(mt) || /^(m4a|mp3|wav|aac|ogg|oga|flac|amr|opus|mp4|m4v|mov|webm|avi|mkv|3gp|mpeg|mpg)$/.test(ext);
   const parts = [{ text: ktPrompt_() }];
@@ -556,7 +561,7 @@ function ktReq_(p, parts, isVideo, think) {
   if (think) gc.thinkingConfig = { thinkingLevel: 'low' };
   if (isVideo) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';   // video dài: ít điểm ảnh mỗi khung, vẫn nghe đủ tiếng
   return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash') + ':generateContent',
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': p.getProperty('GEMINI_API_KEY') },
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': ktKey_(p) },
     payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc }) };
 }
 
@@ -611,6 +616,7 @@ function ktUploadBig_(f, mime, key, p, t0) {
   const sk = 'KT_UP_' + f.getId(), size = f.getSize();
   let s = {}; try { s = JSON.parse(p.getProperty(sk) || '{}'); } catch (e) { s = {}; }
   if (s.uri && s.exp && Date.now() > s.exp) s = {};   // tệp trên Gemini đã hết hạn 48 giờ
+  if ((s.u || s.uri) && s.k !== key.slice(-6)) s = {};   // đã đổi khoá (dự án khác): tải lại từ đầu
   if (!s.uri) {
     if (!s.u) {
       const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/upload/v1beta/files', {
@@ -622,7 +628,7 @@ function ktUploadBig_(f, mime, key, p, t0) {
       const h = r.getAllHeaders(); let u = '';
       Object.keys(h).forEach(function (k) { if (k.toLowerCase() === 'x-goog-upload-url') u = h[k]; });
       if (!u) throw new Error('Không mở được phiên tải lên Gemini (HTTP ' + r.getResponseCode() + ')');
-      s = { u: u, o: 0 }; p.setProperty(sk, JSON.stringify(s));
+      s = { u: u, o: 0, k: key.slice(-6) }; p.setProperty(sk, JSON.stringify(s));
     }
     const tok = ScriptApp.getOAuthToken();
     while (s.o < size) {
@@ -658,7 +664,7 @@ function ktUploadBig_(f, mime, key, p, t0) {
 function ktCleanUpload_(id, p) {
   const sk = 'KT_UP_' + id, raw = p.getProperty(sk);
   if (!raw) return;
-  try { const s = JSON.parse(raw); if (s.n) UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/' + s.n, { method: 'delete', headers: { 'x-goog-api-key': p.getProperty('GEMINI_API_KEY') }, muteHttpExceptions: true }); } catch (e) {}
+  try { const s = JSON.parse(raw); if (s.n) UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/' + s.n, { method: 'delete', headers: { 'x-goog-api-key': ktKey_(p) }, muteHttpExceptions: true }); } catch (e) {}
   p.deleteProperty(sk);
 }
 
