@@ -354,10 +354,13 @@ function capNhatKienThuc(maxFiles) {
     while (it.hasNext()) { const f = it.next(); if (!done[f.getId()]) todo.push(f); }
     todo.sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); });
     let nFile = 0, nRule = 0, skipped = [];
-    for (let i = 0; i < todo.length && nFile < limit && Date.now() - t0 < 240000; i++) {
-      const f = todo[i], mt = f.getMimeType(), name = f.getName();
+    for (let i = 0; i < todo.length && nFile < limit && Date.now() - t0 < 120000; i++) {
+      const f = todo[i], mt = f.getMimeType(), name = f.getName(), tk = 'KT_TRY_' + f.getId();
       let rules = [], note = '';
+      const tries = Number(p.getProperty(tk) || 0);
+      p.setProperty(tk, String(tries + 1));   // nếu lượt này bị dừng vì quá 6 phút, lần sau biết tệp đã thử
       try {
+        if (tries >= 2) throw new Error('KT_SKIP Tệp đọc quá lâu 2 lần, hãy tách thành tệp ngắn hơn rồi tải lại.');
         rules = ktExtract_(f, mt, p); note = rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)';
       } catch (e) {
         if (/^KT_SKIP /.test(e.message)) { note = 'Bỏ qua: ' + e.message.slice(8); console.log(name + ': ' + note); }
@@ -368,7 +371,7 @@ function capNhatKienThuc(maxFiles) {
         k.sh.appendRow(['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, '']);
       });
       if (rules.length) k.sh.getRange(k.sh.getLastRow() - rules.length + 1, 2, rules.length, 1).insertCheckboxes();
-      if (!/^Lỗi/.test(note)) k.dn.appendRow([f.getId(), name, now, rules.length, note]);
+      if (!/^Lỗi/.test(note)) { k.dn.appendRow([f.getId(), name, now, rules.length, note]); p.deleteProperty(tk); }
       nFile++; nRule += rules.length;
     }
     CacheService.getScriptCache().remove('KT_RULES');
@@ -426,14 +429,19 @@ function ktExtract_(f, mt, p) {
   else if (/^text\//.test(mt)) parts.push({ text: 'BÀI VIẾT:\n' + f.getBlob().getDataAsString('UTF-8').slice(0, 30000) });
   else throw new Error('KT_SKIP Loại tệp chưa hỗ trợ (' + mt + '). Dùng ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm hoặc video ngắn.');
   const model = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
-  let body = {}, st = 0;
+  let body = {}, st = 0, think = p.getProperty('KT_NO_THINK_CFG') !== '1';
   for (let i = 0; i < 3; i++) {
     if (i) Utilities.sleep(2000 * i);
+    const gc = { responseMimeType: 'application/json', temperature: 0.2 };
+    if (think) gc.thinkingConfig = { thinkingLevel: 'low' };   // rút cách luận không cần suy nghĩ sâu → nhanh hơn nhiều
+    const t1 = Date.now();
     const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } })
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc })
     });
     st = res.getResponseCode(); body = parse_(res.getContentText());
+    console.log(f.getName() + ': Gemini HTTP ' + st + ' sau ' + Math.round((Date.now() - t1) / 1000) + ' giây');
+    if (st === 400 && think && /think/i.test(JSON.stringify(body))) { think = false; p.setProperty('KT_NO_THINK_CFG', '1'); i--; continue; }
     if (st === 200 || !(st === 429 || st >= 500)) break;
   }
   if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
