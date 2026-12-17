@@ -358,9 +358,11 @@ function capNhatKienThuc(maxFiles) {
       const f = todo[i], mt = f.getMimeType(), name = f.getName();
       let rules = [], note = '';
       try {
-        if (/^video\//.test(mt)) { note = 'Video chưa đọc được, hãy chụp màn hình phần chữ rồi tải ảnh lên.'; }
-        else { rules = ktExtract_(f, mt, p); note = rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)'; }
-      } catch (e) { note = 'Lỗi: ' + e.message; skipped.push(name); }
+        rules = ktExtract_(f, mt, p); note = rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)';
+      } catch (e) {
+        if (/^KT_SKIP /.test(e.message)) { note = 'Bỏ qua: ' + e.message.slice(8); console.log(name + ': ' + note); }
+        else { note = 'Lỗi: ' + e.message; skipped.push(name); console.log('Lỗi đọc ' + name + ': ' + e.message); }
+      }
       const now = new Date();
       rules.forEach(function (r, j) {
         k.sh.appendRow(['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, '']);
@@ -370,6 +372,7 @@ function capNhatKienThuc(maxFiles) {
       nFile++; nRule += rules.length;
     }
     CacheService.getScriptCache().remove('KT_RULES');
+    console.log('Tệp chờ đọc: ' + todo.length + ' · đã đọc: ' + nFile + ' · cách luận thêm: ' + nRule);
     const left = todo.length - nFile;
     return { ok: true, text: 'Đã đọc ' + nFile + ' tệp mới, thêm ' + nRule + ' cách luận.' + (left > 0 ? ' Còn ' + left + ' tệp, bấm cập nhật lần nữa (hoặc đợi lượt tự chạy).' : ' Đã đọc hết thư mục.') + (skipped.length ? ' Lỗi: ' + skipped.join(', ') : ''), files: nFile, rules: nRule, left: left };
   } finally { lock.releaseLock(); }
@@ -405,10 +408,17 @@ function ktExtract_(f, mt, p) {
   const key = p.getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('Máy chủ chưa có GEMINI_API_KEY');
   const parts = [{ text: ktPrompt_() }];
-  if (/^image\//.test(mt) || mt === 'application/pdf') parts.push({ inlineData: { mimeType: mt, data: Utilities.base64Encode(f.getBlob().getBytes()) } });
+  const ext = (f.getName().split('.').pop() || '').toLowerCase();
+  if (/^(audio|video)\//.test(mt)) {
+    if (f.getSize() > 18 * 1024 * 1024) throw new Error('KT_SKIP Tệp nghe/nhìn quá 18 MB, hãy cắt ngắn hoặc chụp màn hình phần chữ.');
+    const am = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', flac: 'audio/flac', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }[ext] || mt;
+    parts.push({ text: 'Tệp kèm theo là bản ghi âm hoặc video: hãy nghe lời nói (và đọc chữ trên hình nếu có) rồi làm như trên.' });
+    parts.push({ inlineData: { mimeType: am, data: Utilities.base64Encode(f.getBlob().getBytes()) } });
+  }
+  else if (/^image\//.test(mt) || mt === 'application/pdf') parts.push({ inlineData: { mimeType: mt, data: Utilities.base64Encode(f.getBlob().getBytes()) } });
   else if (mt === 'application/vnd.google-apps.document') parts.push({ text: 'BÀI VIẾT:\n' + DocumentApp.openById(f.getId()).getBody().getText().slice(0, 30000) });
   else if (/^text\//.test(mt)) parts.push({ text: 'BÀI VIẾT:\n' + f.getBlob().getDataAsString('UTF-8').slice(0, 30000) });
-  else throw new Error('Loại tệp chưa hỗ trợ: ' + mt);
+  else throw new Error('KT_SKIP Loại tệp chưa hỗ trợ (' + mt + '). Dùng ảnh, PDF, Google Docs, tệp chữ, ghi âm hoặc video ngắn.');
   const model = p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
   let body = {}, st = 0;
   for (let i = 0; i < 3; i++) {
@@ -426,19 +436,26 @@ function ktExtract_(f, mt, p) {
   return arr.filter(function (r) {
     if (!r || !r.tieu_de || !r.loi_luan || !r.dieu_kien) return false;
     if (KT_TOPICS.indexOf(r.chu_de) < 0) r.chu_de = KT_TOPICS[0];
-    if (KT_CUNG.indexOf(r.dieu_kien.cung) < 0) return false;
+    const d = r.dieu_kien;
+    if (KT_CUNG.indexOf(d.cung) < 0) return false;
+    const mo = (d.sao_mot_trong || []).length;
+    d.it_nhat = Math.max(Number(d.it_nhat) || 1, mo >= 6 ? 3 : mo >= 4 ? 2 : 1);
+    if (mo && d.it_nhat > mo) d.it_nhat = mo;
+    if (d.do_sang && !(d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return KT_CHINH.indexOf(x) >= 0; })) d.do_sang = '';
     return (r.dieu_kien.sao_tat_ca || []).length + (r.dieu_kien.sao_mot_trong || []).length + (r.dieu_kien.chi || []).length > 0;
   }).slice(0, 15);
 }
 
+const KT_CHINH = ['Tử Vi','Thiên Cơ','Thái Dương','Vũ Khúc','Thiên Đồng','Liêm Trinh','Thiên Phủ','Thái Âm','Tham Lang','Cự Môn','Thiên Tướng','Thiên Lương','Thất Sát','Phá Quân'];
 function ktPrompt_() {
   return [
     'Bạn là người biên tập kiến thức Tử vi cho app Hồng Anh Huyền Học. Đọc bài (ảnh, PDF hoặc chữ) kèm theo, rút ra các CÁCH LUẬN cụ thể có thể kiểm trên lá số.',
     'Trả về DUY NHẤT một mảng JSON. Mỗi phần tử: {"chu_de": một trong ' + JSON.stringify(KT_TOPICS) + ', "tieu_de": "tên ngắn, ví dụ: Địa Kiếp ở Điền Trạch", "loi_luan": "2–4 câu", "dieu_kien": {"cung": một trong ' + JSON.stringify(KT_CUNG) + ', "sao_tat_ca": [sao phải có đủ trong cung], "sao_mot_trong": [có ít nhất "it_nhat" sao trong danh sách], "it_nhat": số, "do_sang": "sáng" | "hãm" | "", "chi": [địa chi của cung nếu bài yêu cầu, ví dụ "Hợi"], "giap": [hai sao kẹp hai bên cung, nếu bài nói "giáp"]}}.',
     'Tên sao phải viết đúng như danh sách: ' + KT_STARS + '. "Tả Hữu" = Tả Phù, Hữu Bật; "Khôi Việt" = Thiên Khôi, Thiên Việt; "Thiên Riêu" ghi là Thiên Diêu; "Không Kiếp" = Địa Không, Địa Kiếp; "Hỏa Linh" = Hỏa Tinh, Linh Tinh. "Tứ sinh" = chi Dần, Thân, Tỵ, Hợi; "Tứ chính" = Tý, Ngọ, Mão, Dậu; "Tứ mộ" = Thìn, Tuất, Sửu, Mùi.',
+    'ĐIỀU KIỆN phải hẹp đúng như bài: bài nói "nhiều", "hội tụ", "bộ" thì "it_nhat" từ 2–3 trở lên; không gom cả nhóm cát tinh hay hung tinh với it_nhat = 1. "do_sang" chỉ dùng khi bài nói độ sáng của CHÍNH TINH (14 sao chính); sao phụ thì để "".',
     'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
     'LỜI LUẬN: viết lại hoàn toàn bằng lời của bạn, không chép câu chữ gốc; giọng người từng trải khuyên người thân; nói cả cái được và cái cần giữ, kèm một việc nên làm. Mở bằng điều về con người hoặc đời sống, không mở bằng tên sao.',
-    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn. Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
+    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn (dùng "thường", "dễ", "có xu hướng"; không phán hoàn cảnh cụ thể như "nhà bên kia khá giả"). Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
     'Không thêm chữ nào ngoài mảng JSON.'
   ].join('\n');
 }
