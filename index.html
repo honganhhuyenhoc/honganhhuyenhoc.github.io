@@ -836,6 +836,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .r360toc{padding:6mm 10mm!important}.r360toc ol{columns:2}.r360chart{break-before:page;margin-top:0}}
 .pcover{display:none}
 @media print{.pcover{break-after:page;min-height:230mm}.pcover:has(~ .r360cover),.pcover:has(~ * .r360cover){display:none!important}body:has(.ha-solo) .pcover,.r360part .pcover{display:none!important}}
+.ds-new{font-style:normal;font-size:.72em;font-weight:600;color:#fff;background:#b3261e;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 18px;margin:6px 0 14px}.ds-it{border:1px solid var(--line);border-left:4px solid var(--gold,#b8892b);border-radius:0 10px 10px 0;background:var(--panel);padding:10px 14px;break-inside:avoid}.ds-it b{display:block;color:var(--navy);margin-bottom:4px}.ds-it p{margin:0 0 4px;line-height:1.6;max-width:none}.ds h4{margin:14px 0 6px}.ds-mien{margin-top:10px;font-size:.85em}
 @media print{.ds-grid{grid-template-columns:1fr 1fr;gap:3mm 4mm}.ds-it{padding:5px 8px;background:#fff!important}.ds-it p{font-size:9.5pt}}
 .ns-doi{border-left:4px solid var(--gold,#b8892b);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;line-height:1.65}.ns-doi .muted{display:block;margin-top:6px}
@@ -5397,7 +5398,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.3.0 · 17/12/2026';
+const APP_VER = 'v7.4.0 · 17/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6874,6 +6875,18 @@ function aiExternal() {
   };
 }
 
+/* ---------- v7.4 Kho kiến thức: cách luận mới từ thư mục Drive của tác giả ---------- */
+window.HAHH_KT = (() => { try { return JSON.parse(localStorage.getItem('hahh_kt') || 'null'); } catch (e) { return null; } })() || { rules: [] };
+async function ktLoad(force) {
+  let px = ''; try { px = aiProxyURL(aiCfg()); } catch (e) {}
+  if (!px) return;
+  const k = window.HAHH_KT || {}; if (!force && k.got && Date.now() - k.got < 3 * 3600e3) return;
+  try {
+    const r = await fetch(px + '?kt=1&t=' + Math.floor(Date.now() / (force ? 1 : 600000)), { cache: 'no-store' }).then(x => x.json());
+    if (r && r.ok && Array.isArray(r.rules)) { r.got = Date.now(); window.HAHH_KT = r; try { localStorage.setItem('hahh_kt', JSON.stringify(r)); } catch (e) {} document.dispatchEvent(new Event('hahh-kt')); }
+  } catch (e) {}
+}
+setTimeout(() => ktLoad(false), 1500);
 /* ---------- Trang Cài đặt AI ---------- */
 V['cai-dat-ai'] = () => {
   const c = aiCfg(), cfgProxy = typeof window.HAHH_AI_PROXY === 'string' ? window.HAHH_AI_PROXY.trim() : '';
@@ -6903,6 +6916,12 @@ V['cai-dat-ai'] = () => {
   <div class="fg"><label class="f c8">Khoá Claude API<input type="text" class="secret" id="aick" name="hahh-claude-k" value="${esc(c.ckey)}" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="sk-ant-…"></label>
   <label class="f c4">Model<input type="text" id="aicm" value="${esc(c.cmodel)}"></label></div></div>
 
+  <div class="card"><h3>📚 Kho kiến thức (dành cho tác giả)</h3>
+  <p class="muted">Tải ảnh, PDF, Google Docs hoặc tệp chữ mới vào thư mục Drive kiến thức. Máy chủ tự đọc mỗi giờ, viết lại thành cách luận và đưa vào mục “Dấu hiệu đời sống”. Muốn có ngay: nhập mã quản trị rồi bấm nút. App đang có <b id="ktn">${((window.HAHH_KT || {}).rules || []).length}</b> cách luận từ kho.</p>
+  <div class="fg"><label class="f c6">Mã quản trị<input type="password" id="ktadm" autocomplete="off" data-lpignore="true" data-1p-ignore></label></div>
+  <div class="cta"><button class="btn p" type="button" id="ktgo">🔄 Cập nhật kiến thức ngay</button><button class="btn" type="button" id="ktre">Tải lại danh sách</button></div>
+  <div id="ktout" class="ai-out" style="margin-top:8px"></div></div>
+
   <div class="card"><div class="cta"><button class="btn p" type="button" id="aisave">Lưu cài đặt</button><button class="btn" type="button" id="aitest">Lưu và thử kết nối</button><button class="btn" type="button" id="aiclear">Xoá khoá trên máy này</button></div>
   <div id="aiout" class="ai-out" style="margin-top:10px"></div>
   <p class="note">🔒 Khoá chỉ lưu trong trình duyệt máy này, không gửi về tác giả. Đừng nhập khoá trên máy dùng chung. Khi luận giải, dữ liệu lá số (ngày giờ sinh, tên nếu có) được gửi tới Google (Gemini) hoặc Anthropic (Claude). Muốn kín hơn thì bỏ trống ô họ tên.</p></div>`;
@@ -6923,6 +6942,20 @@ V['cai-dat-ai'] = () => {
       out.innerHTML = `<p class="ok">✓ ${r.label} trả lời sau ${((Date.now() - t0) / 1000).toFixed(1)} giây: “${esc((res.text || '').trim().slice(0, 120))}”</p>`;
     } catch (e) { out.innerHTML = e && e.text ? e.text : '<p class="err">Không kết nối được. Kiểm tra lại link hoặc khoá.</p>'; }
     finally { btn.disabled = false; }
+  };
+  const ktN = () => { $('#ktn').textContent = ((window.HAHH_KT || {}).rules || []).length; };
+  $('#ktre').onclick = async () => { await ktLoad(true); ktN(); $('#ktout').innerHTML = `<p class="ok">✓ Đã tải lại: ${((window.HAHH_KT || {}).rules || []).length} cách luận.</p>`; };
+  $('#ktgo').onclick = async () => {
+    const px = aiProxyURL(aiCfg()), o = $('#ktout'), b = $('#ktgo');
+    if (!px) { o.innerHTML = '<p class="err">Chưa có link máy chủ.</p>'; return; }
+    if (!$('#ktadm').value.trim()) { o.innerHTML = '<p class="err">Nhập mã quản trị trước.</p>'; return; }
+    b.disabled = true; o.innerHTML = '<p class="muted">Máy chủ đang đọc bài mới, mất khoảng 1–4 phút. Đừng đóng trang…</p>';
+    try {
+      const r = await fetch(px, { method: 'POST', body: JSON.stringify({ app: 'hahh', action: 'kt_update', admin: $('#ktadm').value.trim() }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error || 'Máy chủ báo lỗi.');
+      await ktLoad(true); ktN(); o.innerHTML = `<p class="ok">✓ ${esc(r.text)} App hiện có ${((window.HAHH_KT || {}).rules || []).length} cách luận từ kho.</p>`;
+    } catch (e) { o.innerHTML = `<p class="err">${esc(e.message || 'Không gọi được máy chủ.')}</p>`; }
+    finally { b.disabled = false; }
   };
 };
 (() => { if (!MODS.some(m => m[0] === 'cai-dat-ai')) { const i = MODS.findIndex(m => m[0] === 'huong-dan'); MODS.splice(i + 1, 0, ['cai-dat-ai', '智', 'Cài đặt AI', 'Nối Gemini, Claude hoặc máy chủ của tác giả để luận giải', 'Tổng quan']); } })();
@@ -8123,17 +8156,33 @@ const HA = (() => {
     (L.luuHoa||[]).forEach(h=>{const c=cn(h.cung);if(!c)return;const k=/Kỵ/.test(h.hoa)?'Kỵ':/Lộc/.test(h.hoa)?'Lộc':/Quyền/.test(h.hoa)?'Quyền':'Khoa';
       if(k==='Kỵ'&&[1,4,7,10].includes(c.chi))add(6,`Lưu Hóa Kỵ vào ${h.s} ở ${c.name} (đất Tứ mộ)`,`Năm ${L.Y} Hóa Kỵ rơi vào ${c.name}, nhưng ở đất Tứ mộ (Thìn Tuất Sửu Mùi) Kỵ được coi là đắc địa nên lực xấu nhẹ đi. Nếu đại hạn và tiểu hạn có thêm Tả Hữu, Khoa, Lộc, Quyền thì chính chỗ khó này lại thành động lực.`,`Lưu Hóa Kỵ ${h.s} tại ${c.name} (${T.CHI[c.chi]})`,c);
       if(k==='Quyền'&&h.s==='Thiên Đồng'&&(M.stars.includes('Thiên Đồng')||Th.stars.includes('Thiên Đồng')||c===M))add(6,`Thiên Đồng hóa Quyền năm ${L.Y}`,'Thiên Đồng vốn là phúc tinh của sự an nhàn, có lúc thiếu quyết. Năm nay gặp Hóa Quyền, nó bị đẩy sang chủ động, cạnh tranh, phải cầm việc. Đừng ngại nhận trách nhiệm năm nay.',`Lưu Hóa Quyền Thiên Đồng tại ${c.name}`,c)});
+    /* Cách luận từ kho kiến thức (thư mục Drive) */
+    const KR=((window.HAHH_KT||{}).rules)||[],AL={'Thiên Riêu':'Thiên Diêu','Riêu':'Thiên Diêu'},nm=s=>AL[s]||s;
+    KR.forEach(r=>{try{
+      const d=r.dieu_kien||{},list=(d.cung==='Thân'?[Th]:d.cung==='Tiểu hạn'?[L.tieuHan]:d.cung==='Đại hạn'?[L.daiHan]:d.cung==='bất kỳ'?C:[cn(d.cung)]).filter(Boolean);
+      const A=(d.sao_tat_ca||[]).map(nm),O=(d.sao_mot_trong||[]).map(nm),need=O.length?Math.max(1,+d.it_nhat||1):0,chi=d.chi||[],gp=(d.giap||[]).map(nm);
+      const c=list.find(c=>{if(!A.every(s=>has(c,s)))return false;if(O.filter(s=>has(c,s)).length<need)return false;
+        if(chi.length&&!chi.includes(T.CHI[c.chi]))return false;
+        if(gp.length){const nb=[C[(c.chi+1)%12],C[(c.chi+11)%12]];if(!gp.every(s=>nb.some(x=>has(x,s))))return false}
+        if(d.do_sang){const st=[...A,...O].filter(s=>c.stars.includes(s));if(!st.length||!st.every(s=>d.do_sang==='hãm'?br(c,s)==='H':sang(c,s)))return false}
+        return true});
+      if(!c)return;
+      const f=[...A,...O.filter(s=>has(c,s))];
+      if(R.some(x=>x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase()))return;
+      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}`,c);R[R.length-1].kt=1;
+    }catch(e){}});
     if(H&&(has(H,'Hóa Kỵ')&&any(H,['Kình Dương','Đà La']).length))add(6,'Tiểu hạn gặp Kỵ và Kình Đà','Năm cần giữ lời ăn tiếng nói và giấy tờ; tranh chấp nhỏ dễ kéo dài.',`Tiểu hạn ${H.name} có ${any(H,['Hóa Kỵ','Kình Dương','Đà La']).join(', ')}`,H);
     return R;
   }
   function doiSong(t){
-    let R;try{R=dsRules(t)}catch(e){console.warn(e);return ''}
+    window.__dsT=t;let R;try{R=dsRules(t)}catch(e){console.warn(e);return ''}
     if(!R.length)return '';
     return `<section class="card ha-cs ds"><h3>Dấu hiệu đời sống trên lá số</h3>
       <p class="muted">Những cách luận dân gian và sách Tử vi thường dùng, đối chiếu với đúng lá số này: ${R.length} dấu hiệu khớp. Mỗi dấu hiệu ghi căn cứ để bạn tự kiểm. Lá số như bản đồ thời tiết: biết trước trời mưa để mang ô, không phải để sợ mưa. Phần lớn đời bạn vẫn do ý chí, việc làm và cách sống quyết định.</p>
-      ${DS_TOPIC.map((tp,i)=>{const it=R.filter(r=>r.topic===i);return it.length?`<h4>${tp==='Năm đang xem'?'Năm '+t.luu.Y:tp}</h4><div class="ds-grid">${it.map(r=>`<div class="ds-it"><b>${r.title}</b><p>${r.txt}</p><span class="tb-cc">Căn cứ: ${r.why}</span></div>`).join('')}</div>`:''}).join('')}
+      ${DS_TOPIC.map((tp,i)=>{const it=R.filter(r=>r.topic===i);return it.length?`<h4>${tp==='Năm đang xem'?'Năm '+t.luu.Y:tp}</h4><div class="ds-grid">${it.map(r=>`<div class="ds-it"><b>${esc(r.title)}${r.kt?' <i class="ds-new">bài mới</i>':''}</b><p>${r.kt?esc(r.txt):r.txt}</p><span class="tb-cc">Căn cứ: ${r.why}</span></div>`).join('')}</div>`:''}).join('')}
       <p class="muted ds-mien">Miễn trừ: các dấu hiệu trên là phỏng đoán theo kiến thức Tử vi truyền thống, mang tính tham khảo, không bảo đảm đúng với mọi người và không thay lời khuyên y tế, pháp lý, tài chính.</p></section>`;
   }
+  document.addEventListener('hahh-kt',()=>{const el=document.querySelector('section.ds');if(el&&window.__dsT){const h=doiSong(window.__dsT);if(h)el.outerHTML=h}});
   function dsNote(t){try{const R=dsRules(t);return R.length?'DẤU HIỆU ĐỜI SỐNG (app đã đối chiếu; dùng làm chất liệu, nói bằng lời khuyên, không dọa): '+R.map(r=>`${r.title} [${r.why}]: ${r.txt}`).join(' | '):''}catch(e){return ''}}
   const prompts={
     'Mệnh':['Khi phải tự quyết, bạn ưu tiên điều gì?','Nhìn lại một lựa chọn gần đây. Bạn đã hỏi ý kiến vì cần dữ liệu hay vì sợ chọn sai?','Viết hai tiêu chí trước khi chọn.','Sau bảy ngày, kiểm tra tiêu chí nào thực sự có ích.'],
