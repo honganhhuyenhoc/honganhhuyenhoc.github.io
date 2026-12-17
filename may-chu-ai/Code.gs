@@ -390,7 +390,7 @@ function ktChayNen() {
     const r = capNhatKienThuc(99);
     st = ktSetStatus_({ files: (st.files || 0) + r.files, rules: (st.rules || 0) + r.rules, left: r.left, now: '',
       errors: (st.errors || []).concat(r.errors || []).slice(-10) });
-    if (r.paused) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Gemini báo đã hết hạn mức dùng miễn phí. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại vào ngày mai để đọc tiếp.' }); }
+    if (r.paused) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Gemini đã hết lượt miễn phí trong ngày (cả bản chính và bản nhẹ). Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại vào ngày mai để đọc tiếp.' }); }
     else if (r.left > 0) {
       ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' });
       if (P().getProperty('KT_LOOP') !== '1') ktLoop_();   // giữ đúng một lịch lặp mỗi phút
@@ -411,7 +411,8 @@ function capNhatKienThuc(maxFiles) {
   const save = function (f, rules, note) {
     const now = new Date(), name = f.getName();
     if (rules.length) {
-      const rows = rules.map(function (r, j) { return ['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, '']; });
+      const md = ktModel_(p);
+      const rows = rules.map(function (r, j) { return ['KT-' + f.getId().slice(-6) + '-' + (j + 1), true, r.chu_de, r.tieu_de, r.loi_luan, JSON.stringify(r.dieu_kien), name, f.getId(), now, 'Đọc bằng ' + md]; });
       const r0 = k.sh.getLastRow() + 1;
       k.sh.getRange(r0, 1, rows.length, KT_HEAD.length).setValues(rows);
       k.sh.getRange(r0, 2, rows.length, 1).insertCheckboxes().setValue(true);
@@ -424,7 +425,7 @@ function capNhatKienThuc(maxFiles) {
   const okNote = function (rules) { return rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)'; };
   const errNote = function (e) { return /^KT_SKIP /.test(e.message) ? 'Bỏ qua: ' + e.message.slice(8) : 'Lỗi: ' + e.message; };
   const tryInc = function (f) { const tk = 'KT_TRY_' + f.getId(), n = Number(p.getProperty(tk) || 0); p.setProperty(tk, String(n + 1)); return n; };
-  let i = 0, paused = false, busy = false;
+  let i = 0, paused = false, busy = false, switched = false;
   while (!paused && !busy && i < todo.length && nFile < limit && Date.now() - t0 < 150000) {
     const f0 = todo[i];
     // Tệp nặng: đọc riêng, tuần tự
@@ -438,7 +439,7 @@ function capNhatKienThuc(maxFiles) {
         if (rules === null) { p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
         save(f0, rules, okNote(rules));
       } catch (e) {
-        if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message)) paused = true; else busy = true; p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
+        if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message) && !ktSwitchLite_(p)) paused = true; else busy = true; p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
         save(f0, [], errNote(e));
       }
       continue;
@@ -462,14 +463,14 @@ function capNhatKienThuc(maxFiles) {
       if (st === 200) { try { const rules = ktFilter_(body); save(x.f, rules, okNote(rules)); } catch (e) { save(x.f, [], errNote(e)); } return; }
       if (st === 429) {   // Gemini bận: theo phút thì để lượt sau; hết lượt trong ngày thì dừng hẳn. Không tính là thử.
         const msg = JSON.stringify((body.error || {}).details || []);
-        if (KT_QUOTA_RE.test(msg)) paused = true; else busy = true;
+        if (KT_QUOTA_RE.test(msg)) { if (!switched && ktSwitchLite_(p)) { switched = true; busy = true; } else if (!switched) paused = true; } else busy = true;
         p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
         console.log('Gemini 429 (' + (paused ? 'hết lượt ngày' : 'bận theo phút') + '): ' + msg.slice(0, 300)); return;
       }
       if (!paused && !busy && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
         try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } }
         catch (e) {
-          if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message)) paused = true; else busy = true; p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1))); return; }
+          if (/^KT_(QUOTA|BUSY)/.test(e.message)) { if (/QUOTA/.test(e.message) && !switched && !ktSwitchLite_(p)) paused = true; else { switched = switched || /QUOTA/.test(e.message); busy = true; } p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1))); return; }
           save(x.f, [], errNote(e)); return;
         }
       }
@@ -479,7 +480,7 @@ function capNhatKienThuc(maxFiles) {
   CacheService.getScriptCache().remove('KT_RULES');
   const left = ktTodo_().todo.length;
   console.log('Lượt này đọc ' + nFile + ' tệp, thêm ' + nRule + ' cách luận, còn ' + left + ' tệp.');
-  const nb = busy && !nFile ? Number(p.getProperty('KT_BUSY') || 0) + 1 : 0;
+  const nb = busy && !nFile && !switched ? Number(p.getProperty('KT_BUSY') || 0) + 1 : 0;
   p.setProperty('KT_BUSY', String(nb));
   if (nb >= 5) { paused = true; p.setProperty('KT_BUSY', '0'); }   // Gemini bận 5 lượt liền: coi như hết hạn mức, dừng
   return { ok: true, files: nFile, rules: nRule, left: left, errors: errors, paused: paused,
@@ -520,6 +521,19 @@ function ktRules_() {
 
 /* ---------- Đọc một tệp bằng Gemini ---------- */
 /** Khoá Gemini riêng cho việc đọc kho kiến thức (dự án Google riêng → hạn mức riêng). Chưa có thì dùng khoá chung. */
+/** Model đọc kho: model chính; khi model chính hết lượt trong ngày thì dùng bản nhẹ (hạn mức tính riêng từng model). */
+function ktToday_() { return Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd'); }   // Google làm mới hạn mức theo giờ Thái Bình Dương
+function ktModel_(p) {
+  p = p || P();
+  const main = p.getProperty('KT_GEMINI_MODEL') || p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
+  const lite = p.getProperty('KT_GEMINI_MODEL_LITE') || p.getProperty('GEMINI_FALLBACK') || 'gemini-3.5-flash-lite';
+  return p.getProperty('KT_LITE_DAY') === ktToday_() ? lite : main;
+}
+/** Model hiện tại hết lượt ngày: nếu còn bản nhẹ thì chuyển sang, trả true; nếu đã là bản nhẹ thì trả false (dừng hẳn). */
+function ktSwitchLite_(p) {
+  if (p.getProperty('KT_LITE_DAY') === ktToday_()) return false;
+  p.setProperty('KT_LITE_DAY', ktToday_()); console.log('Model chính hết lượt hôm nay, chuyển sang ' + ktModel_(p)); return true;
+}
 function ktKey_(p) { return ((p || P()).getProperty('KT_GEMINI_API_KEY') || '').trim() || (p || P()).getProperty('GEMINI_API_KEY'); }
 // Google dùng cùng câu "exceeded your current quota" cho cả giới hạn theo phút và theo ngày; phân biệt bằng quotaId trong details.
 const KT_QUOTA_RE = /PerDay|per day|daily/i;   // hết lượt trong ngày (không phải bận theo phút)
@@ -564,7 +578,7 @@ function ktReq_(p, parts, isVideo, think) {
   const gc = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 32768 };
   if (think) gc.thinkingConfig = { thinkingLevel: 'low' };
   if (isVideo) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';   // video dài: ít điểm ảnh mỗi khung, vẫn nghe đủ tiếng
-  return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash') + ':generateContent',
+  return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(ktModel_(p)) + ':generateContent',
     method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': ktKey_(p) },
     payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc }) };
 }
