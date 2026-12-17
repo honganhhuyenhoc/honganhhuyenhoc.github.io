@@ -5398,7 +5398,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.4.2 · 17/12/2026';
+const APP_VER = 'v7.5.0 · 17/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6917,9 +6917,9 @@ V['cai-dat-ai'] = () => {
   <label class="f c4">Model<input type="text" id="aicm" value="${esc(c.cmodel)}"></label></div></div>
 
   <div class="card"><h3>📚 Kho kiến thức (dành cho tác giả)</h3>
-  <p class="muted">Tải ảnh, PDF, Google Docs hoặc tệp chữ mới vào thư mục Drive kiến thức. Máy chủ tự đọc mỗi giờ, viết lại thành cách luận và đưa vào mục “Dấu hiệu đời sống”. Muốn có ngay: nhập mã quản trị rồi bấm nút. App đang có <b id="ktn">${((window.HAHH_KT || {}).rules || []).length}</b> cách luận từ kho.</p>
+  <p class="muted">Tải tài liệu vào thư mục Drive kiến thức (ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm, video – nặng cũng được). Khi đủ tài liệu, nhập mã quản trị rồi bấm nút <b>một lần</b>: máy chủ đọc hết thư mục, viết lại thành cách luận và đưa vào mục “Dấu hiệu đời sống”. Có thể đóng trang trong lúc máy chủ đọc. App đang có <b id="ktn">${((window.HAHH_KT || {}).rules || []).length}</b> cách luận từ kho.</p>
   <div class="fg"><label class="f c6">Mã quản trị<input type="password" id="ktadm" autocomplete="off" data-lpignore="true" data-1p-ignore></label></div>
-  <div class="cta"><button class="btn p" type="button" id="ktgo">🔄 Cập nhật kiến thức ngay</button><button class="btn" type="button" id="ktre">Tải lại danh sách</button></div>
+  <div class="cta"><button class="btn p" type="button" id="ktgo">🔄 Cập nhật kiến thức</button><button class="btn" type="button" id="ktre">Tải lại danh sách</button></div>
   <div id="ktout" class="ai-out" style="margin-top:8px"></div></div>
 
   <div class="card"><div class="cta"><button class="btn p" type="button" id="aisave">Lưu cài đặt</button><button class="btn" type="button" id="aitest">Lưu và thử kết nối</button><button class="btn" type="button" id="aiclear">Xoá khoá trên máy này</button></div>
@@ -6945,15 +6945,33 @@ V['cai-dat-ai'] = () => {
   };
   const ktN = () => { $('#ktn').textContent = ((window.HAHH_KT || {}).rules || []).length; };
   $('#ktre').onclick = async () => { await ktLoad(true); ktN(); $('#ktout').innerHTML = `<p class="ok">✓ Đã tải lại: ${((window.HAHH_KT || {}).rules || []).length} cách luận.</p>`; };
+  let ktTimer = 0;
+  const ktPoll = async (first) => {
+    const px = aiProxyURL(aiCfg()), o = $('#ktout'); if (!px || !o) return;
+    try {
+      const s = await fetch(px + '?kt_status=1&t=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+      if (!s.ok) return;
+      if (s.running) {
+        o.innerHTML = `<p class="muted">⏳ ${esc(s.text)}${s.now ? `<br>Đang đọc: <b>${esc(s.now)}</b>` : ''}</p>`;
+        clearTimeout(ktTimer); ktTimer = setTimeout(() => { if (document.body.contains(o)) ktPoll(); }, 10000);
+      } else if (!first || s.text) {
+        if (!first) { await ktLoad(true); ktN(); }
+        o.innerHTML = s.text ? `<p class="ok">✓ ${esc(s.text)}</p>` : '';
+        if (!s.adminSet) o.innerHTML += '<p class="muted">Máy chủ chưa đặt mã quản trị (KT_ADMIN_CODE) nên nút chưa mở.</p>';
+      }
+    } catch (e) {}
+  };
+  ktPoll(true);
   $('#ktgo').onclick = async () => {
     const px = aiProxyURL(aiCfg()), o = $('#ktout'), b = $('#ktgo');
     if (!px) { o.innerHTML = '<p class="err">Chưa có link máy chủ.</p>'; return; }
     if (!$('#ktadm').value.trim()) { o.innerHTML = '<p class="err">Nhập mã quản trị trước.</p>'; return; }
-    b.disabled = true; o.innerHTML = '<p class="muted">Máy chủ đang đọc bài mới, mất khoảng 1–4 phút. Đừng đóng trang…</p>';
+    b.disabled = true; o.innerHTML = '<p class="muted">Đang gửi lệnh…</p>';
     try {
-      const r = await fetch(px, { method: 'POST', body: JSON.stringify({ app: 'hahh', action: 'kt_update', admin: $('#ktadm').value.trim() }) }).then(x => x.json());
+      const r = await fetch(px, { method: 'POST', body: JSON.stringify({ app: 'hahh', action: 'kt_start', admin: $('#ktadm').value.trim() }) }).then(x => x.json());
       if (!r.ok) throw new Error(r.error || 'Máy chủ báo lỗi.');
-      await ktLoad(true); ktN(); o.innerHTML = `<p class="ok">✓ ${esc(r.text)} App hiện có ${((window.HAHH_KT || {}).rules || []).length} cách luận từ kho.</p>`;
+      o.innerHTML = `<p class="ok">✓ ${esc(r.text)}</p>`;
+      if (r.running) setTimeout(() => ktPoll(), 4000); else { await ktLoad(true); ktN(); }
     } catch (e) { o.innerHTML = `<p class="err">${esc(e.message || 'Không gọi được máy chủ.')}</p>`; }
     finally { b.disabled = false; }
   };
