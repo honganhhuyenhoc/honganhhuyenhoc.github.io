@@ -387,7 +387,7 @@ function ktChayNen() {
     const r = capNhatKienThuc(99);
     st = ktSetStatus_({ files: (st.files || 0) + r.files, rules: (st.rules || 0) + r.rules, left: r.left, now: '',
       errors: (st.errors || []).concat(r.errors || []).slice(-10) });
-    if (r.paused) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Gemini báo đã hết lượt dùng miễn phí trong ngày. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại vào ngày mai để đọc tiếp.' }); }
+    if (r.paused) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Gemini báo đã hết hạn mức dùng miễn phí. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại vào ngày mai để đọc tiếp.' }); }
     else if (r.left > 0) {
       ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' });
       if (P().getProperty('KT_LOOP') !== '1') ktLoop_();   // giữ đúng một lịch lặp mỗi phút
@@ -434,7 +434,10 @@ function capNhatKienThuc(maxFiles) {
         const rules = ktExtract_(f0, f0.getMimeType(), p, t0);
         if (rules === null) { p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
         save(f0, rules, okNote(rules));
-      } catch (e) { save(f0, [], errNote(e)); }
+      } catch (e) {
+        if (/^KT_QUOTA/.test(e.message)) { paused = true; p.setProperty('KT_TRY_' + f0.getId(), String(tries)); break; }
+        save(f0, [], errNote(e));
+      }
       continue;
     }
     // Tệp nhẹ: gom tối đa 8 tệp, gửi Gemini cùng lúc
@@ -456,12 +459,13 @@ function capNhatKienThuc(maxFiles) {
       if (st === 200) { try { const rules = ktFilter_(body); save(x.f, rules, okNote(rules)); } catch (e) { save(x.f, [], errNote(e)); } return; }
       if (st === 429) {   // Gemini bận: theo phút thì để lượt sau; hết lượt trong ngày thì dừng hẳn. Không tính là thử.
         const msg = JSON.stringify(body.error || {});
-        if (/per ?day|daily|PerDay/i.test(msg)) paused = true; else busy = true;
+        if (KT_QUOTA_RE.test(msg)) paused = true; else busy = true;
         p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
         console.log('Gemini 429: ' + ((body.error || {}).message || '').slice(0, 200)); return;
       }
       if (!paused && !busy && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
-        try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } } catch (e) { save(x.f, [], errNote(e)); return; }
+        try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } }
+        catch (e) { if (/^KT_QUOTA/.test(e.message)) { paused = true; return; } save(x.f, [], errNote(e)); return; }
       }
       // để lượt sau (lần thử đã được đếm, quá 4 lần sẽ bỏ qua)
     });
@@ -469,6 +473,9 @@ function capNhatKienThuc(maxFiles) {
   CacheService.getScriptCache().remove('KT_RULES');
   const left = ktTodo_().todo.length;
   console.log('Lượt này đọc ' + nFile + ' tệp, thêm ' + nRule + ' cách luận, còn ' + left + ' tệp.');
+  const nb = busy && !nFile ? Number(p.getProperty('KT_BUSY') || 0) + 1 : 0;
+  p.setProperty('KT_BUSY', String(nb));
+  if (nb >= 5) { paused = true; p.setProperty('KT_BUSY', '0'); }   // Gemini bận 5 lượt liền: coi như hết hạn mức, dừng
   return { ok: true, files: nFile, rules: nRule, left: left, errors: errors, paused: paused,
     text: 'Đã đọc ' + nFile + ' tệp, thêm ' + nRule + ' cách luận.' + (left ? ' Còn ' + left + ' tệp.' : ' Đã đọc hết thư mục.') };
 }
@@ -506,6 +513,7 @@ function ktRules_() {
 }
 
 /* ---------- Đọc một tệp bằng Gemini ---------- */
+const KT_QUOTA_RE = /per ?day|daily|PerDay|current quota|billing|RESOURCE_EXHAUSTED.*free/i;   // hết hạn mức (không phải bận theo phút)
 const KT_INLINE_MAX = 14 * 1024 * 1024;   // nhỏ hơn thì gửi thẳng, lớn hơn thì qua kho tệp Gemini
 const KT_CHUNK = 8 * 1024 * 1024;
 const KT_EXT_MIME = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', amr: 'audio/amr', opus: 'audio/ogg',
@@ -572,6 +580,7 @@ function ktExtract_(f, mt, p, t0) {
     }
     if (st === 200 || !(st === 429 || st >= 500)) break;
   }
+  if (st === 429 && KT_QUOTA_RE.test(JSON.stringify(body.error || {}))) throw new Error('KT_QUOTA Gemini hết hạn mức');
   if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
   return ktFilter_(body);
 }
