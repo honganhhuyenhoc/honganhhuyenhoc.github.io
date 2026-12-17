@@ -5398,7 +5398,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.4.1 · 17/12/2026';
+const APP_VER = 'v7.4.2 · 17/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -8168,8 +8168,8 @@ const HA = (() => {
         return true});
       if(!c)return;
       const f=[...A,...O.filter(s=>has(c,s))];
-      if(R.some(x=>x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase()))return;
-      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}`,c);R[R.length-1].kt=1;
+      const kk=c.name+'|'+[...f].sort().join(',');if(R.some(x=>x.kk===kk||(x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase())))return;
+      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
     }catch(e){}});
     if(H&&(has(H,'Hóa Kỵ')&&any(H,['Kình Dương','Đà La']).length))add(6,'Tiểu hạn gặp Kỵ và Kình Đà','Năm cần giữ lời ăn tiếng nói và giấy tờ; tranh chấp nhỏ dễ kéo dài.',`Tiểu hạn ${H.name} có ${any(H,['Hóa Kỵ','Kình Dương','Đà La']).join(', ')}`,H);
     return R;
