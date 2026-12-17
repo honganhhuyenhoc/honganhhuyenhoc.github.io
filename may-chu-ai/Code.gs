@@ -353,7 +353,8 @@ function capNhatNgay() { const r = ktStart_(); Logger.log(r.text); return r; }
 /* ---------- Trạng thái & nối lượt ---------- */
 function ktStatus_() { try { return JSON.parse(P().getProperty('KT_STATUS') || '{}'); } catch (e) { return {}; } }
 function ktSetStatus_(o) { const s = Object.assign(ktStatus_(), o, { at: new Date().toISOString() }); P().setProperty('KT_STATUS', JSON.stringify(s)); return s; }
-function ktClearChain_() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'ktChayNen') ScriptApp.deleteTrigger(t); }); }
+function ktClearChain_() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'ktChayNen') ScriptApp.deleteTrigger(t); }); P().deleteProperty('KT_LOOP'); }
+function ktLoop_() { ktClearChain_(); ScriptApp.newTrigger('ktChayNen').timeBased().everyMinutes(1).create(); P().setProperty('KT_LOOP', '1'); }
 
 function ktTodo_() {
   const p = P(), k = ktSheet_(), done = {};
@@ -372,28 +373,29 @@ function ktStart_() {
   if (!n) { ktSetStatus_({ running: false, text: 'Không có tệp mới trong thư mục.', left: 0 }); return { ok: true, running: false, text: 'Không có tệp mới trong thư mục.' }; }
   ktClearChain_();
   ktSetStatus_({ running: true, total: n, files: 0, rules: 0, left: n, now: '', text: 'Đã bắt đầu đọc ' + n + ' tệp.', errors: [] });
-  ScriptApp.newTrigger('ktChayNen').timeBased().after(1000).create();
+  ktLoop_();   // lặp mỗi phút trong lúc đọc; xong tự xoá
   return { ok: true, running: true, text: 'Đã bắt đầu đọc ' + n + ' tệp. Máy chủ tự chạy tiếp, chị có thể đóng trang.' };
 }
 
-/** Một lượt chạy nền (do ktStart_ hoặc lượt trước đặt). Không gọi tay. */
+/** Một lượt chạy nền (lặp mỗi phút do ktStart_ đặt; tự xoá khi đọc xong). Không gọi tay. */
 function ktChayNen() {
-  ktClearChain_();
-  ScriptApp.newTrigger('ktChayNen').timeBased().after(7 * 60000).create();   // canh gác: nếu lượt này bị dừng giữa chừng (quá 6 phút) thì vẫn có lượt sau
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) { ScriptApp.newTrigger('ktChayNen').timeBased().after(60000).create(); return; }
+  if (!lock.tryLock(2000)) return;   // lượt trước còn đang chạy
   let st = ktStatus_();
   try {
+    if (!st.running) { ktClearChain_(); return; }
     const r = capNhatKienThuc(99);
     st = ktSetStatus_({ files: (st.files || 0) + r.files, rules: (st.rules || 0) + r.rules, left: r.left, now: '',
       errors: (st.errors || []).concat(r.errors || []).slice(-10) });
-    ktClearChain_();
-    if (r.paused) ktSetStatus_({ running: false, text: 'Gemini báo đã hết lượt dùng miễn phí lúc này. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại sau vài giờ hoặc ngày mai để đọc tiếp.' });
-    else if (r.left > 0) { ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' }); ScriptApp.newTrigger('ktChayNen').timeBased().after(20000).create(); }
-    else ktSetStatus_({ running: false, text: 'Xong: đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận.' + ((st.errors || []).length ? ' Lỗi: ' + st.errors.join('; ') : '') });
+    if (r.paused) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Gemini báo đã hết lượt dùng miễn phí trong ngày. Đã đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận; còn ' + r.left + ' tệp. Bấm "Cập nhật kiến thức" lại vào ngày mai để đọc tiếp.' }); }
+    else if (r.left > 0) {
+      ktSetStatus_({ running: true, text: 'Đã đọc ' + st.files + '/' + st.total + ' tệp, thêm ' + st.rules + ' cách luận. Còn ' + r.left + ' tệp, đang chạy tiếp…' });
+      if (P().getProperty('KT_LOOP') !== '1') ktLoop_();   // giữ đúng một lịch lặp mỗi phút
+    }
+    else { ktClearChain_(); ktSetStatus_({ running: false, text: 'Xong: đọc ' + st.files + ' tệp, thêm ' + st.rules + ' cách luận.' + ((st.errors || []).length ? ' Lỗi: ' + st.errors.join('; ') : '') }); }
   } catch (e) {
-    ktSetStatus_({ running: true, text: 'Lượt vừa rồi gặp lỗi (' + e.message + '), máy chủ thử lại sau 1 phút.' });
-    ktClearChain_(); ScriptApp.newTrigger('ktChayNen').timeBased().after(60000).create();
+    ktSetStatus_({ running: true, text: 'Lượt vừa rồi gặp lỗi (' + e.message + '), máy chủ tự thử lại.' });
+    if (/too much computer time|quá nhiều thời gian|Service invoked too many times/i.test(e.message)) { ktClearChain_(); ktSetStatus_({ running: false, text: 'Google giới hạn thời gian chạy trong ngày. Đã đọc ' + (st.files || 0) + ' tệp. Bấm lại vào ngày mai để đọc tiếp.' }); }
   } finally { lock.releaseLock(); }
 }
 
@@ -419,8 +421,8 @@ function capNhatKienThuc(maxFiles) {
   const okNote = function (rules) { return rules.length ? 'Đã thêm' : 'Không có cách luận cụ thể (ảnh tiêu đề hoặc nội dung chung)'; };
   const errNote = function (e) { return /^KT_SKIP /.test(e.message) ? 'Bỏ qua: ' + e.message.slice(8) : 'Lỗi: ' + e.message; };
   const tryInc = function (f) { const tk = 'KT_TRY_' + f.getId(), n = Number(p.getProperty(tk) || 0); p.setProperty(tk, String(n + 1)); return n; };
-  let i = 0, paused = false;
-  while (!paused && i < todo.length && nFile < limit && Date.now() - t0 < 150000) {
+  let i = 0, paused = false, busy = false;
+  while (!paused && !busy && i < todo.length && nFile < limit && Date.now() - t0 < 150000) {
     const f0 = todo[i];
     // Tệp nặng: đọc riêng, tuần tự
     if (f0.getSize() > KT_INLINE_MAX) {
@@ -435,9 +437,9 @@ function capNhatKienThuc(maxFiles) {
       } catch (e) { save(f0, [], errNote(e)); }
       continue;
     }
-    // Tệp nhẹ: gom tối đa 6 tệp, gửi Gemini cùng lúc
+    // Tệp nhẹ: gom tối đa 8 tệp, gửi Gemini cùng lúc
     const batch = [];
-    while (i < todo.length && batch.length < 6 && todo[i].getSize() <= KT_INLINE_MAX) {
+    while (i < todo.length && batch.length < 8 && todo[i].getSize() <= KT_INLINE_MAX) {
       const f = todo[i++], tries = tryInc(f);
       try {
         if (tries >= 4) throw new Error('KT_SKIP Đã thử 4 lần chưa đọc xong. Hãy tách tệp ngắn hơn rồi tải lại.');
@@ -452,11 +454,13 @@ function capNhatKienThuc(maxFiles) {
     res.forEach(function (r, j) {
       const x = batch[j], st = r.getResponseCode(), body = parse_(r.getContentText());
       if (st === 200) { try { const rules = ktFilter_(body); save(x.f, rules, okNote(rules)); } catch (e) { save(x.f, [], errNote(e)); } return; }
-      if (st === 429) {   // hết lượt Gemini: dừng, không tính là thử, để bấm lại sau
-        paused = true; p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
+      if (st === 429) {   // Gemini bận: theo phút thì để lượt sau; hết lượt trong ngày thì dừng hẳn. Không tính là thử.
+        const msg = JSON.stringify(body.error || {});
+        if (/per ?day|daily|PerDay/i.test(msg)) paused = true; else busy = true;
+        p.setProperty('KT_TRY_' + x.f.getId(), String(Math.max(0, Number(p.getProperty('KT_TRY_' + x.f.getId()) || 1) - 1)));
         console.log('Gemini 429: ' + ((body.error || {}).message || '').slice(0, 200)); return;
       }
-      if (!paused && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
+      if (!paused && !busy && Date.now() - t0 < 200000) {   // lỗi tạm (quá tải, cấu hình): thử lại riêng tệp này
         try { const rules = ktExtract_(x.f, x.f.getMimeType(), p, t0); if (rules !== null) { save(x.f, rules, okNote(rules)); return; } } catch (e) { save(x.f, [], errNote(e)); return; }
       }
       // để lượt sau (lần thử đã được đếm, quá 4 lần sẽ bỏ qua)
