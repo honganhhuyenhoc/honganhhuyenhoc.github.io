@@ -724,6 +724,7 @@ function ktFilter_(body) {
     if (d.do_sang && !(d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return KT_CHINH.indexOf(x) >= 0; })) d.do_sang = '';
     if ((d.sao_tat_ca || []).length + mo + (d.chi || []).length === 0) return false;
     const all = (d.sao_tat_ca || []).concat(d.sao_mot_trong || []);
+    if (d.cung === 'bất kỳ' && !(d.chi || []).length && !(d.giap || []).length && (d.sao_tat_ca || []).length + Math.min(1, (d.sao_mot_trong || []).length) <= 1 && (d.sao_tat_ca || []).length <= 1 && (d.sao_mot_trong || []).length <= 1 && !d.do_sang) return false;   // một sao đơn lẻ ở cung bất kỳ: lá số nào cũng có
     if (d.cung === 'bất kỳ' && !(d.chi || []).length && all.length && all.every(function (x) { return /^(Lưu|Đại vận|Nguyệt) /.test(x); }) && (d.sao_tat_ca || []).length <= 1) return false;   // sao lưu năm nào cũng đóng ở đâu đó: luật luôn đúng, không giúp phân biệt
     if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^(Lưu|Đại vận|Đại hạn|ĐV|Nguyệt|Tháng) /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu / tứ hóa app chưa tính
     const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',');
