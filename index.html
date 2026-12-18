@@ -38,6 +38,7 @@ p{max-width:72ch}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ttn{margin-top:8px;border-top:1px dashed var(--line,#ccc);padding-top:6px}.ttn li.g{color:var(--good,#2e7d32)}.ttn li.b{color:var(--bad,#b23b3b)}.bon-cung td,.sau-tuyen td{vertical-align:top}
 </style>
 </head>
 <body>
@@ -4196,7 +4197,7 @@ function showTuvi(p, Y) {
    <p class="muted">Tam phương tứ chính của Mệnh: ${mc.tpStars.map(x => x.cung + ' (' + (x.stars.join(', ') || 'VCD') + ')').join(' · ')}</p></div></div>
 
 </section>
-  <section class="tp" data-label="Tổng luận">${tuviTongHTML(t, p)}</section>
+  <section class="tp" data-label="Tổng luận">${tuviTongHTML(t, p)}${sauTuyenHTML(t)}</section>
   <section class="tp" data-label="Luận 12 cung"><div class="sec"><h3>Luận giải 12 cung</h3><p>Đọc câu hỏi, hoàn cảnh, sao hỗ trợ và trở ngại. Đối chiếu hạn và tháng trước khi chọn một việc thực hành. Phần dưới mỗi cung ghi căn cứ và kết luận.</p><p class="muted">Thang điểm cung gốc · Tốt từ 8, Khá từ 3 đến dưới 8, Trung bình từ −1 đến dưới 3, Cần lưu ý dưới −1. Điểm xét độ sáng, Tuần Triệt, cát sát tại chỗ và các cung chiếu. Số ý thuận hay nghịch ở phần diễn giải không quyết định nhãn.</p>
   <div class="cds">${order.map((z, i) => cungDeepHTML(t, z, i === 0)).join('')}</div></div>
 </section>
@@ -4206,7 +4207,7 @@ function showTuvi(p, Y) {
   <section class="tp" data-label="Đại hạn & vận năm">${daiHanHTML(t)}  <div class="card sec"><h3>Vận năm ${L.Y} (${L.yG.name}) – tuổi âm ${L.age}</h3>
   <p>Đại hạn tại <b>${L.daiHan ? L.daiHan.name + ' (' + brTxt(L.daiHan) + ')' : '-'}</b> · Tiểu hạn tại <b>${L.tieuHan.name} (${brTxt(L.tieuHan)})</b> · Lưu Thái Tuế ở cung <b>${L.luuThaiTue}</b></p>
   <p>${L.luuHoa.map(h => `<span class="chip ${h.hoa.includes('Kỵ') ? 'bad' : 'good'}">${h.hoa}: ${h.s} → ${h.cung}</span>`).join('')}<span class="chip good">Lưu Lộc Tồn → ${L.luuLocTon}</span><span class="chip bad">Lưu Kình → ${L.luuKinh}</span><span class="chip bad">Lưu Đà → ${L.luuDa}</span></p>
-  <p class="muted">Tìm nhóm sao lưu tại từng cung trong lá số và phần luận tháng. Phân biệt sao lưu với sao cùng tên trên lá số gốc.</p></div>
+  <p class="muted">Tìm nhóm sao lưu tại từng cung trong lá số và phần luận tháng. Phân biệt sao lưu với sao cùng tên trên lá số gốc.</p></div> ${bonCungHTML(t)}
   <div class="sec"><h3>Hạn 12 tháng năm ${L.Y} (${L.yG.name})</h3>
   <p>Phương pháp đang dùng · <b class="ha-method">Phép Việt</b></p>
   <div class="row ha-interactive" style="margin-bottom:10px"><div class="seg" id="mm"><label><input type="radio" name="mmeth" value="viet" checked>Phép Việt (từ tiểu hạn)</label><label><input type="radio" name="mmeth" value="dauquan">Đẩu quân (từ Thái Tuế)</label></div></div>
@@ -4710,6 +4711,73 @@ function tuviTongHTML(t, p) {
   const ds = TONG.tuviDomains(t, p);
   return `<div class="sec"><h3>Tổng luận theo lĩnh vực</h3><p class="lead">Mỗi lĩnh vực ghép cung chủ với các cung liên đới, nêu điểm tốt – xấu, chỉ ra đại hạn và năm nào kích hoạt (qua đại hạn đi vào cung, tứ hóa theo can đại hạn, lưu tứ hóa năm), rồi đối chiếu với Bát tự cùng ngày giờ sinh.</p><div class="doms">${ds.map(domHTML).join('')}</div></div>`;
 }
+
+/* ---------- v7.7: học từ bài giảng vận hạn (đại vận Thiên – Địa – Nhân, bốn cung năm, sáu tuyến) ---------- */
+const TH_HANH = [4, 3, 1, 0];   // tam hợp theo chi: Thân Tý Thìn Thủy, Tỵ Dậu Sửu Kim, Dần Ngọ Tuất Hỏa, Hợi Mão Mùi Mộc
+const thH = (z) => TH_HANH[T.mod(z, 4)];
+const hasS = (c, s) => c.stars.includes(s) || c.minor.includes(s);
+function relNH(a, b) { // a: hoàn cảnh (vận/cung), b: mình (tuổi/mệnh)
+  return a === b ? 0 : T.sinh(a, b) ? 1 : T.sinh(b, a) ? 2 : T.khac(a, b) ? 3 : 4;
+}
+function vanTTN(t, x) {
+  const c = x.c, H = T.HANH, mc = t.cung[t.menh], tp = x.tp, inTp = (s) => tp.some(q => hasS(q, s));
+  const a = thH(c.chi), b = thH(t.yearG.chi), r1 = relNH(a, b);
+  const R1 = ['đồng hành – hợp nhịp, dễ thuận', 'vận sinh tuổi – được hoàn cảnh nâng đỡ', 'tuổi sinh vận – bỏ công nhiều, dễ vất vả', 'vận khắc tuổi – áp lực từ bên ngoài, nên đi chậm', 'tuổi khắc vận – mình phải chủ động gánh, tốn sức hơn'];
+  const mH = T.napAmHanh(t.yearG), g = T.CHI_HANH[c.chi], r2 = relNH(g, mH);
+  const R2 = ['hòa hợp với môi trường', 'đất sinh mệnh – môi trường nuôi mình', 'mệnh sinh đất – hao sức cho môi trường', 'đất khắc mệnh – môi trường gây sức ép', 'mệnh khắc đất – làm chủ được nhưng vất vả'];
+  const nh = [], gd = [];
+  if (mc.stars.includes('Tử Vi')) (inTp('Tả Phù') || inTp('Hữu Bật') ? gd : nh).push(inTp('Tả Phù') || inTp('Hữu Bật') ? 'Mệnh Tử Vi gặp Tả Hữu trong vận: có người phò, việc lớn dễ thành' : 'Mệnh Tử Vi mà vận thiếu Tả Hữu: nên tự tìm người giỏi đỡ tay');
+  if (mc.stars.some(s => s === 'Thái Dương' || s === 'Thái Âm')) {
+    const ok = ['Văn Xương', 'Văn Khúc', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ'].filter(inTp), xau = ['Thiên Diêu', 'Đà La', 'Hóa Kỵ', 'Kình Dương'].filter(s => hasS(c, s));
+    if (ok.length) gd.push('Mệnh Nhật/Nguyệt gặp ' + ok.join(', ') + ': thuận việc giao tiếp, học hành, được quý mến');
+    if (xau.length) nh.push('Mệnh Nhật/Nguyệt gặp ' + xau.join(', ') + ' ở cung vận: dễ bị che lấp, hiểu lầm, nên rõ ràng giấy tờ');
+  }
+  if (mc.stars.includes('Liêm Trinh') && hasS(c, 'Bạch Hổ')) nh.push('Mệnh Liêm Trinh gặp Bạch Hổ ở cung vận: quãng nhiều va chạm, nên giữ nguyên tắc và an toàn');
+  if (inTp('Địa Không') && inTp('Địa Kiếp')) nh.push('Không Kiếp hội trong vận: tránh đầu tư liều, giữ tiền dự phòng');
+  if (['Thất Sát', 'Phá Quân', 'Tham Lang'].every(inTp)) nh.push('Sát – Phá – Tham hội: vận nhiều đổi thay, hợp làm mới nhưng cần kỷ luật');
+  const ky = x.hoa.find(h => h.k === 'Kỵ');
+  if (hasS(c, 'Hóa Kỵ') || (ky && ky.cung === c.name)) nh.push('Hóa Kỵ ngay cung vận: có một chỗ vướng phải gỡ dần');
+  if (ky && ['Mệnh', 'Tật Ách'].includes(ky.cung)) nh.push('Kỵ của vận rơi vào ' + ky.cung + ': giữ nhịp nghỉ ngơi, khám định kỳ, tránh thị phi');
+  if (c.triet && c.stars.some(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s))) nh.push('Cung vận gặp Triệt với ' + c.stars.filter(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s)).join(', ') + ': việc dễ đứt quãng, kể cả sau 30 tuổi');
+  else if (c.triet) nh.push('Cung vận gặp Triệt: việc dễ bị cắt ngang, nên có phương án dự phòng');
+  if (c.tuan) nh.push('Cung vận gặp Tuần: việc dây dưa, lặp lại, cần kiên nhẫn');
+  return `<div class="ttn"><p><b>Thiên thời – Địa lợi – Nhân hòa</b></p><ul class="tight">
+<li><b>Tam hợp vận ${H[a]} với tam hợp tuổi ${H[b]}:</b> ${R1[r1]}.</li>
+<li><b>Nạp âm mệnh ${H[mH]} với cung ${T.CHI[c.chi]} (${H[g]}):</b> ${R2[r2]}.</li>
+${gd.map(s => `<li class="g">${s}.</li>`).join('')}${nh.map(s => `<li class="b">${s}.</li>`).join('')}</ul>
+<p class="muted">Hai phép đầu là hai trường phái khác nhau (có thầy dùng tam hợp tuổi, có thầy chỉ dùng nạp âm với cung); đọc kèm sao trong vận.</p></div>`;
+}
+function bonCungHTML(t) {
+  const L = t.luu, C = t.cung, z = (n) => T.mod(n, 12), y = L.yG, lt = TB2.LOCTON[y.can];
+  const luu = [['Lưu Thái Tuế', y.chi], ['Lưu Tang Môn', y.chi + 2], ['Lưu Bạch Hổ', y.chi + 8], ['Lưu Lộc Tồn', lt], ['Lưu Kình Dương', lt + 1], ['Lưu Đà La', lt - 1], ['Lưu Thiên Mã', [2, 11, 8, 5][T.mod(y.chi, 4)]], ['Lưu Thiên Khốc', 6 - y.chi], ['Lưu Thiên Hư', 6 + y.chi]].map(([n, c]) => ({ n, c: C[z(c)] }));
+  L.luuHoa.forEach(h => { const c = C.find(q => q.name === h.cung); if (c) luu.push({ n: h.hoa + ' (' + h.s + ')', c }); });
+  const tt = C[z(y.chi)];
+  const rows = [['Mệnh gốc', C[t.menh], 'con người và nền tảng của bạn'], ['Đại hạn', L.daiHan, 'nền mười năm đang đi'], ['Lưu Thái Tuế', tt, 'bức tranh chung và kết quả của cả năm'], ['Tiểu hạn', L.tieuHan, 'diễn biến, việc cụ thể trong năm']].filter(r => r[1]);
+  const br = (c) => c.stars.length ? c.bright.map(b => b.s + ' ' + TB2.BNAME[b.b].toLowerCase()).join(', ') : 'vô chính diệu';
+  const tag = (c) => luu.filter(l => l.c === c).map(l => `<span class="chip ${/Kình|Đà|Tang|Hổ|Khốc|Hư|Kỵ/.test(l.n) ? 'bad' : 'good'}">${l.n}</span>`).join('');
+  const goodLT = ['Mệnh', 'Tài Bạch', 'Quan Lộc', 'Điền Trạch'];
+  const lts = luu.find(l => l.n === 'Lưu Lộc Tồn');
+  return `<div class="card sec bon-cung"><h3>Bốn cung trọng yếu năm ${L.Y}</h3>
+<p class="muted">Xem hạn năm phối bốn cung: Mệnh gốc, Đại hạn, cung Lưu Thái Tuế và cung Tiểu hạn. Sao lưu tác động ở cung nó đóng và các cung xung chiếu, tam hợp, giáp; cung không có sao lưu kích thì việc thường chưa động.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Cung</th><th>Vị trí · sao</th><th>Vai trò</th><th>Sao lưu tại đây</th></tr></thead><tbody>
+${rows.map(([k, c, v]) => `<tr><td><b>${k}</b></td><td>${c.name} (${T.CHI[c.chi]}) · ${br(c)}${c.tuan ? ' · Tuần' : ''}${c.triet ? ' · Triệt' : ''}</td><td>${v}</td><td>${tag(c) || '<span class="muted">–</span>'}</td></tr>`).join('')}
+</tbody></table></div>
+<p><b>Lưu Thái Tuế vào ${tt.name}:</b> năm nay chuyện ${CUNG_VIEC[tt.name] || tt.name} dễ là nơi có việc chính, có thay đổi hoặc phải ra mặt; nên chuẩn bị giấy tờ, lời nói rõ ràng ở mảng này.</p>
+${lts ? `<p><b>Lưu Lộc Tồn vào ${lts.c.name}:</b> ${goodLT.includes(lts.c.name) ? 'là chỗ tốt để tích lũy, giữ tiền' : 'lộc đến nhưng dễ tiêu, nên lập quỹ riêng trước khi chi'}.</p>` : ''}
+</div>`;
+}
+const CUNG_VIEC = { 'Mệnh': 'bản thân, cách bạn hành xử', 'Phụ Mẫu': 'cha mẹ, cấp trên, giấy tờ', 'Phúc Đức': 'đời sống tinh thần, dòng họ, sự an yên', 'Điền Trạch': 'nhà cửa, đất đai, tài sản', 'Quan Lộc': 'công việc, vai trò, sự nghiệp', 'Nô Bộc': 'bạn bè, đồng nghiệp, cộng sự', 'Thiên Di': 'đi lại, môi trường bên ngoài', 'Tật Ách': 'sức khỏe, nhịp sinh hoạt', 'Tài Bạch': 'tiền bạc, thu chi', 'Tử Tức': 'con cái, người nhỏ tuổi, sản phẩm mình tạo ra', 'Phu Thê': 'hôn nhân, người bạn đời', 'Huynh Đệ': 'anh chị em, người ngang hàng' };
+const SAU_TUYEN = [['Mệnh', 'Thiên Di', 'trục sinh mệnh: bên trong và môi trường bên ngoài'], ['Phụ Mẫu', 'Tật Ách', 'trục giấy tờ, học hành, nền nhà và sức vóc'], ['Phúc Đức', 'Tài Bạch', 'trục tiền thực tế và sự an yên, cách hưởng thụ'], ['Điền Trạch', 'Tử Tức', 'trục tài sản tích lũy, nơi đi về và đường của con cháu'], ['Quan Lộc', 'Phu Thê', 'trục sự nghiệp và nền hôn nhân, hai bên đỡ nhau'], ['Nô Bộc', 'Huynh Đệ', 'trục quan hệ xã hội, bạn bè, đồng nghiệp']];
+function sauTuyenHTML(t) {
+  const C = t.cung, by = (n) => C.find(c => c.name === n), f = (x) => (x > 0 ? '+' : '') + (Math.round(x * 10) / 10);
+  const m = by('Mệnh'), d = by('Thiên Di'), pm = by('Phụ Mẫu'), pd = by('Phúc Đức');
+  const notes = [];
+  if (Math.abs(m.score - d.score) >= 2) notes.push(m.score > d.score ? 'Mệnh mạnh hơn Thiên Di: hợp gây dựng tại chỗ, phát triển từ nơi quen biết.' : 'Thiên Di mạnh hơn Mệnh: hợp đi xa, làm việc với bên ngoài, nơi mới dễ mở đường hơn.');
+  if (pm.score >= 3 && pd.score >= 3) notes.push('Phụ Mẫu và Phúc Đức cùng tốt: tuổi nhỏ được nâng đỡ, nền nhà là chỗ dựa.');
+  return `<div class="card sec sau-tuyen"><h3>Sáu tuyến đối cung</h3><p class="muted">Mỗi cặp cung đối nhau là hai mặt của một việc, tác động qua lại. Điểm là điểm cung gốc của app.</p>
+<div class="scroll"><table class="stack"><tbody>${SAU_TUYEN.map(([a, b, y]) => `<tr><td><b>${a} – ${b}</b></td><td>${y}</td><td>${f(by(a).score)} / ${f(by(b).score)}</td></tr>`).join('')}</tbody></table></div>
+${notes.map(n => `<p>${n}</p>`).join('')}</div>`;
+}
 function daiHanHTML(t) {
   const L = t.luu, list = TONG.daiHan(t);
   return `<div class="sec"><h3>Mười đại hạn</h3><p class="lead">Mỗi đại hạn 10 năm: cung đại hạn, sao trong cung, tam phương, và tứ hóa sinh ra từ can của cung đại hạn (phép luận đại hạn tứ hóa).</p>
@@ -4717,7 +4785,7 @@ function daiHanHTML(t) {
     return `<div class="yr ${rc} ${cur ? 'cur' : ''}"><div class="ph"><b>${x.from}–${x.to} tuổi</b><span class="muted">${x.c.name} · ${T.CAN[x.c.can]} ${T.CHI[x.c.chi]}</span><span class="chip ${rc}">${x.rate}</span></div>
     <p>${x.c.stars.length ? x.c.bright.map(b => b.s + ' ' + TB2.BNAME[b.b].toLowerCase()).join(', ') : 'Vô chính diệu'} – chủ về ${LUAN.CUNG[x.c.name][0]}.</p>
     <p class="muted">Tứ hóa đại hạn: ${x.hoa.map(h => `${h.k} ${h.s} → ${h.cung}`).join('; ')}.</p>
-    <p class="muted">Tam phương: ${x.tp.slice(1).map(c => c.name + ' (' + (c.stars.join(', ') || 'VCD') + ')').join(' · ')}</p>${cur ? '<p><b>← Đại hạn hiện tại</b></p>' : ''}</div>`; }).join('')}</div></div>`;
+    <p class="muted">Tam phương: ${x.tp.slice(1).map(c => c.name + ' (' + (c.stars.join(', ') || 'VCD') + ')').join(' · ')}</p>${vanTTN(t, x)}${cur ? '<p><b>← Đại hạn hiện tại</b></p>' : ''}</div>`; }).join('')}</div></div>`;
 }
 function huongHTML(kua, title) {
   const hs = TONG.huong(kua.k);
@@ -5398,7 +5466,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.6.1 · 18/12/2026';
+const APP_VER = 'v7.7.0 · 18/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
