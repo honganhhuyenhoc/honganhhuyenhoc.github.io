@@ -295,6 +295,7 @@ function setModel() { P().setProperty('GEMINI_MODEL', 'gemini-3.5-flash'); Logge
  * KHOÁ RIÊNG: thêm Thuộc tính tập lệnh KT_GEMINI_API_KEY = khoá Gemini tạo trong MỘT DỰ ÁN GOOGLE MỚI
  *   (aistudio.google.com/apikey → Create API key → "in new project"). Hạn mức tính theo dự án, nên việc đọc kho
  *   không ăn vào lượt luận giải của người dùng app. Chưa có khoá riêng thì dùng chung GEMINI_API_KEY.
+ * GIỚI HẠN CHI TIÊU: mỗi tháng tối đa KT_MAIN_CAP lượt gọi model chính (mặc định 300); quá thì tự dùng bản nhẹ tới hết tháng.
  * Muốn tắt một cách luận: bỏ dấu tích ở cột "Bật" trong Sheet. Muốn sửa lời: sửa thẳng trong Sheet.
  * ===================================================================== */
 const KT_FOLDER_DEFAULT = '1E5NdBSP65PumEthcxl2FZhxIQVpGQfy2';
@@ -304,7 +305,8 @@ const KT_TOPICS = ['Con người bạn', 'Tiền bạc và công việc', 'Tình
 const KT_CUNG = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ', 'Thân', 'Tiểu hạn', 'Đại hạn', 'bất kỳ'];
 const KT_LUU = ['Lưu Thái Tuế', 'Lưu Tang Môn', 'Lưu Bạch Hổ', 'Lưu Điếu Khách', 'Lưu Tuế Phá', 'Lưu Lộc Tồn', 'Lưu Kình Dương', 'Lưu Đà La',
   'Lưu Hóa Lộc', 'Lưu Hóa Quyền', 'Lưu Hóa Khoa', 'Lưu Hóa Kỵ', 'Lưu Thiên Mã', 'Lưu Đào Hoa', 'Lưu Hồng Loan', 'Lưu Thiên Hỷ', 'Lưu Thiên Khốc', 'Lưu Thiên Hư',
-  'Lưu Thiên Khôi', 'Lưu Thiên Việt', 'Lưu Văn Xương', 'Lưu Văn Khúc'];
+  'Lưu Thiên Khôi', 'Lưu Thiên Việt', 'Lưu Văn Xương', 'Lưu Văn Khúc',
+  'Đại vận Hóa Lộc', 'Đại vận Hóa Quyền', 'Đại vận Hóa Khoa', 'Đại vận Hóa Kỵ'];
 const KT_STARS = 'Tử Vi, Thiên Cơ, Thái Dương, Vũ Khúc, Thiên Đồng, Liêm Trinh, Thiên Phủ, Thái Âm, Tham Lang, Cự Môn, Thiên Tướng, Thiên Lương, Thất Sát, Phá Quân, ' +
   'Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ, Lộc Tồn, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp, Thiên Không, Văn Xương, Văn Khúc, Tả Phù, Hữu Bật, ' +
   'Thiên Khôi, Thiên Việt, Thiên Mã, Đào Hoa, Hồng Loan, Thiên Hỷ, Thiên Diêu (Thiên Riêu), Thiên Hình, Cô Thần, Quả Tú, Long Trì, Phượng Các, Hoa Cái, Giải Thần, ' +
@@ -313,7 +315,8 @@ const KT_STARS = 'Tử Vi, Thiên Cơ, Thái Dương, Vũ Khúc, Thiên Đồng,
   'vòng Bác sĩ: Bác Sĩ, Lực Sĩ, Thanh Long, Tiểu Hao, Tướng Quân, Tấu Thư, Phi Liêm, Hỷ Thần, Bệnh Phù, Đại Hao, Phục Binh, Quan Phủ; ' +
   'vòng Thái tuế: Thái Tuế, Thiếu Dương, Tang Môn, Thiếu Âm, Quan Phù, Tử Phù, Tuế Phá, Long Đức, Bạch Hổ, Phúc Đức, Điếu Khách, Trực Phù; ' +
   'vòng Tràng sinh: Tràng Sinh, Mộc Dục, Quan Đới, Lâm Quan, Đế Vượng, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai, Dưỡng; ' +
-  'SAO LƯU của năm đang xem (chỉ dùng đúng các tên này): ' + KT_LUU.join(', ');
+  'Tuần, Triệt (cung bị Tuần Không / Triệt Lộ án ngữ); ' +
+  'SAO LƯU của năm đang xem và TỨ HÓA ĐẠI VẬN (theo can cung đại hạn 10 năm) – chỉ dùng đúng các tên này: ' + KT_LUU.join(', ');
 const KT_LUU_SET = {}; KT_LUU.forEach(function (x) { KT_LUU_SET[x] = 1; });
 
 function ktSheet_() {
@@ -525,7 +528,8 @@ function ktUpdateFromApp_(req) {
 /** App gọi GET ?kt_status=1 để xem tiến độ (không lộ dữ liệu riêng) */
 function ktStatusPublic_() {
   const s = ktStatus_();
-  return { ok: true, running: !!s.running, text: s.text || '', now: s.now || '', total: s.total || 0, files: s.files || 0, rules: s.rules || 0, left: s.left || 0, at: s.at || '', adminSet: !!(P().getProperty('KT_ADMIN_CODE') || '').trim(), rieng: !!(P().getProperty('KT_GEMINI_API_KEY') || '').trim() };
+  return { ok: true, running: !!s.running, text: s.text || '', now: s.now || '', total: s.total || 0, files: s.files || 0, rules: s.rules || 0, left: s.left || 0, at: s.at || '', adminSet: !!(P().getProperty('KT_ADMIN_CODE') || '').trim(), rieng: !!(P().getProperty('KT_GEMINI_API_KEY') || '').trim(),
+    mainUsed: ktMainUsed_(), mainCap: ktMainCap_(), model: ktModel_() };
 }
 
 /** App gọi GET ?kt=1 để lấy các cách luận đang bật */
@@ -551,11 +555,15 @@ function ktRules_() {
 /** Khoá Gemini riêng cho việc đọc kho kiến thức (dự án Google riêng → hạn mức riêng). Chưa có thì dùng khoá chung. */
 /** Model đọc kho: model chính; khi model chính hết lượt trong ngày thì dùng bản nhẹ (hạn mức tính riêng từng model). */
 function ktToday_() { return Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd'); }   // Google làm mới hạn mức theo giờ Thái Bình Dương
+/** Đếm lượt gọi model chính trong tháng (giờ VN). Quá KT_MAIN_CAP (mặc định 300) thì dùng bản nhẹ tới hết tháng. */
+function ktMonth_() { return Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM'); }
+function ktMainUsed_(p) { let u = {}; try { u = JSON.parse((p || P()).getProperty('KT_MAIN_USED') || '{}'); } catch (e) {} return u.m === ktMonth_() ? Number(u.n) || 0 : 0; }
+function ktMainCap_(p) { return Number((p || P()).getProperty('KT_MAIN_CAP')) || 300; }
 function ktModel_(p) {
   p = p || P();
   const main = p.getProperty('KT_GEMINI_MODEL') || p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
   const lite = p.getProperty('KT_GEMINI_MODEL_LITE') || p.getProperty('GEMINI_FALLBACK') || 'gemini-3.5-flash-lite';
-  return p.getProperty('KT_LITE_DAY') === ktToday_() ? lite : main;
+  return (p.getProperty('KT_LITE_DAY') === ktToday_() || ktMainUsed_(p) >= ktMainCap_(p)) ? lite : main;
 }
 /** Model hiện tại hết lượt ngày: nếu còn bản nhẹ thì chuyển sang, trả true; nếu đã là bản nhẹ thì trả false (dừng hẳn). */
 function ktSwitchLite_(p) {
@@ -618,10 +626,12 @@ function ktLinksOrText_(txt, f) {
 }
 
 function ktReq_(p, parts, isVideo, think) {
+  const md = ktModel_(p);
+  if (md === (p.getProperty('KT_GEMINI_MODEL') || p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash')) p.setProperty('KT_MAIN_USED', JSON.stringify({ m: ktMonth_(), n: ktMainUsed_(p) + 1 }));
   const gc = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 32768 };
   if (think) gc.thinkingConfig = { thinkingLevel: 'low' };
   if (isVideo) gc.mediaResolution = 'MEDIA_RESOLUTION_LOW';   // video dài: ít điểm ảnh mỗi khung, vẫn nghe đủ tiếng
-  return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(ktModel_(p)) + ':generateContent',
+  return { url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(md) + ':generateContent',
     method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': ktKey_(p) },
     payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc }) };
 }
@@ -666,7 +676,7 @@ function ktFilter_(body) {
     if (mo && d.it_nhat > mo) d.it_nhat = mo;
     if (d.do_sang && !(d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return KT_CHINH.indexOf(x) >= 0; })) d.do_sang = '';
     if ((d.sao_tat_ca || []).length + mo + (d.chi || []).length === 0) return false;
-    if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^Lưu /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu app chưa tính
+    if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^(Lưu|Đại vận|Đại hạn|ĐV) /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu / tứ hóa app chưa tính
     const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',');
     if (seen[key2]) return false; seen[key2] = 1;   // trong cùng một tệp, mỗi điều kiện giữ một cách luận
     return true;
@@ -739,6 +749,7 @@ function ktPrompt_() {
     'ĐIỀU KIỆN phải hẹp đúng như bài: bài nói "nhiều", "hội tụ", "bộ" thì "it_nhat" từ 2–3 trở lên; không gom cả nhóm cát tinh hay hung tinh với it_nhat = 1. "do_sang" chỉ dùng khi bài nói độ sáng của CHÍNH TINH (14 sao chính); sao phụ thì để "".',
     'ĐỌC KỸ TOÀN BỘ tài liệu từ đầu đến cuối và rút ra TẤT CẢ cách luận kiểm được, không bỏ sót (bài dài, ghi âm, video có thể có vài chục cách luận). Mỗi ý về một sao/bộ sao ở một cung là một cách luận riêng. Tối đa 80.',
     'VẬN HẠN: cách luận về năm/hạn dùng chủ đề "Năm đang xem" (hoặc chủ đề của mảng đời bị ảnh hưởng). Cung "Tiểu hạn" = cung tiểu hạn của năm đang xem, "Đại hạn" = cung đại hạn 10 năm hiện tại. Sao lưu của năm ghi đúng tên trong danh sách SAO LƯU, ví dụ "Lưu Thái Tuế nhập Mệnh" → cung "Mệnh", sao_tat_ca ["Lưu Thái Tuế"]; "tiểu hạn gặp lưu Kình Đà" → cung "Tiểu hạn", sao_mot_trong ["Lưu Kình Dương","Lưu Đà La"]. Cách luận về phương pháp an sao, đếm cung, tính tháng/ngày/giờ hạn (không phải lời luận cho người xem) thì BỎ, không đưa vào. Các sao lưu khác (lưu Thiên Hình, đại vận tứ hóa…) app chưa tính thì bỏ qua.',
+    'TẦNG TỨ HÓA: tứ hóa gốc (lá số gốc) ghi "Hóa Lộc/Hóa Quyền/Hóa Khoa/Hóa Kỵ"; tứ hóa ĐẠI VẬN (phi theo can cung đại hạn) ghi "Đại vận Hóa Lộc"…; tứ hóa LƯU NIÊN ghi "Lưu Hóa Lộc"…. Ví dụ "đại vận Hóa Kỵ nhập Tài Bạch" → cung "Tài Bạch", sao_tat_ca ["Đại vận Hóa Kỵ"]. TUẦN/TRIỆT: "Mệnh gặp Triệt" → cung "Mệnh", sao_tat_ca ["Triệt"]. Cách luận theo cặp cung xung chiếu (Mệnh–Di, Phúc–Tài, Quan–Phu…) thì ghi theo cung chính đang xét.',
     'BÀI XEM HẠN CHO MỘT NĂM CỤ THỂ (ví dụ "năm 2027 Đinh Mùi"): mọi sao lưu và tứ hóa của năm đó PHẢI ghi tên "Lưu …" (Lưu Hóa Lộc, Lưu Hóa Kỵ, Lưu Lộc Tồn, Lưu Thiên Mã, Lưu Đào Hoa…), KHÔNG ghi như sao gốc ("Thái Âm hóa Lộc" của năm → sao_tat_ca ["Lưu Hóa Lộc"]; "Cự Môn hóa Kỵ" của năm → ["Lưu Hóa Kỵ"]). KHÔNG dùng "chi" để chỉ chỗ đóng của sao lưu năm đó (sai với năm khác); hãy viết theo CUNG mà sao lưu nhập (Mệnh, Tài Bạch, Phu Thê…) để dùng được cho mọi năm. Luận riêng cho từng con giáp/tuổi trong năm đó thì bỏ.',
     'Nếu bài là hồ sơ hay bài luận cho MỘT NGƯỜI CỤ THỂ: chỉ rút ra quy tắc chung (sao nào ở cung nào thì thường ra sao), TUYỆT ĐỐI không ghi tên người, ngày giờ sinh, nơi ở, nghề nghiệp, chuyện riêng của họ vào tiêu đề hay lời luận.',
     'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
