@@ -722,6 +722,8 @@ function ktFilter_(body) {
     if (mo && d.it_nhat > mo) d.it_nhat = mo;
     if (d.do_sang && !(d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return KT_CHINH.indexOf(x) >= 0; })) d.do_sang = '';
     if ((d.sao_tat_ca || []).length + mo + (d.chi || []).length === 0) return false;
+    const all = (d.sao_tat_ca || []).concat(d.sao_mot_trong || []);
+    if (d.cung === 'bất kỳ' && !(d.chi || []).length && all.length && all.every(function (x) { return /^(Lưu|Đại vận) /.test(x); }) && (d.sao_tat_ca || []).length <= 1) return false;   // sao lưu năm nào cũng đóng ở đâu đó: luật luôn đúng, không giúp phân biệt
     if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^(Lưu|Đại vận|Đại hạn|ĐV) /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu / tứ hóa app chưa tính
     const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',');
     if (seen[key2]) return false; seen[key2] = 1;   // trong cùng một tệp, mỗi điều kiện giữ một cách luận
@@ -800,7 +802,8 @@ function ktPrompt_() {
     'Nếu bài là hồ sơ hay bài luận cho MỘT NGƯỜI CỤ THỂ: chỉ rút ra quy tắc chung (sao nào ở cung nào thì thường ra sao), TUYỆT ĐỐI không ghi tên người, ngày giờ sinh, nơi ở, nghề nghiệp, chuyện riêng của họ vào tiêu đề hay lời luận.',
     'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
     'LỜI LUẬN: viết lại hoàn toàn bằng lời của bạn, không chép câu chữ gốc; giọng người từng trải khuyên người thân; nói cả cái được và cái cần giữ, kèm một việc nên làm. Mở bằng điều về con người hoặc đời sống, không mở bằng tên sao.',
-    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn; không nêu tên bệnh hay bộ phận cơ thể cụ thể (xương khớp, huyết áp, gan, thận…), chỉ nói chung về sức khỏe, nghỉ ngơi, khám định kỳ (dùng "thường", "dễ", "có xu hướng"; không phán hoàn cảnh cụ thể như "nhà bên kia khá giả"). Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
+    'Cách luận chỉ nói ý nghĩa chung của MỘT sao lưu ("Lưu Đà La nhập cung nào thì…") phải ghi theo từng cung cụ thể bài nhắc tới (Mệnh, Tiểu hạn, Tài Bạch…); không dùng cung "bất kỳ" cho một sao lưu đơn lẻ vì năm nào nó cũng có mặt.',
+    'KHÔNG được: nêu tuổi thọ, chuyện mang thai/sảy thai, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn; không nêu tên bệnh hay bộ phận cơ thể cụ thể (xương khớp, huyết áp, gan, thận…), chỉ nói chung về sức khỏe, nghỉ ngơi, khám định kỳ (dùng "thường", "dễ", "có xu hướng"; không phán hoàn cảnh cụ thể như "nhà bên kia khá giả"). Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
     'Không thêm chữ nào ngoài mảng JSON.'
   ].join('\n');
 }
