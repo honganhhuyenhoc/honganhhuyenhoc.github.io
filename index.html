@@ -39,6 +39,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ttn{margin-top:8px;border-top:1px dashed var(--line,#ccc);padding-top:6px}.ttn li.g{color:var(--good,#2e7d32)}.ttn li.b{color:var(--bad,#b23b3b)}.bon-cung td,.sau-tuyen td{vertical-align:top}
+.ds-more{margin:6px 0 14px}.ds-more>summary{cursor:pointer;color:var(--son,#b23b3b);font-weight:600;padding:6px 0}
 </style>
 </head>
 <body>
@@ -4722,7 +4723,7 @@ function relNH(a, b) { // a: hoàn cảnh (vận/cung), b: mình (tuổi/mệnh)
 function vanTTN(t, x) {
   const c = x.c, H = T.HANH, mc = t.cung[t.menh], tp = x.tp, inTp = (s) => tp.some(q => hasS(q, s));
   const a = thH(c.chi), b = thH(t.yearG.chi), r1 = relNH(a, b);
-  const R1 = ['đồng hành – hợp nhịp, dễ thuận', 'vận sinh tuổi – được hoàn cảnh nâng đỡ', 'tuổi sinh vận – bỏ công nhiều, dễ vất vả', 'vận khắc tuổi – áp lực từ bên ngoài, nên đi chậm', 'tuổi khắc vận – mình phải chủ động gánh, tốn sức hơn'];
+  const R1 = ['đồng hành – cung vận nằm trong vòng Thái Tuế của tuổi, dễ dựng danh và tạo tài sản', 'vận sinh tuổi – được hoàn cảnh nâng đỡ', 'tuổi sinh vận – bỏ công nhiều, dễ vất vả', 'vận khắc tuổi – áp lực từ bên ngoài, nên đi chậm', 'tuổi khắc vận – mình phải chủ động gánh, tốn sức hơn'];
   const mH = T.napAmHanh(t.yearG), g = T.CHI_HANH[c.chi], r2 = relNH(g, mH);
   const R2 = ['hòa hợp với môi trường', 'đất sinh mệnh – môi trường nuôi mình', 'mệnh sinh đất – hao sức cho môi trường', 'đất khắc mệnh – môi trường gây sức ép', 'mệnh khắc đất – làm chủ được nhưng vất vả'];
   const nh = [], gd = [];
@@ -4738,6 +4739,10 @@ function vanTTN(t, x) {
   const ky = x.hoa.find(h => h.k === 'Kỵ');
   if (hasS(c, 'Hóa Kỵ') || (ky && ky.cung === c.name)) nh.push('Hóa Kỵ ngay cung vận: có một chỗ vướng phải gỡ dần');
   if (ky && ['Mệnh', 'Tật Ách'].includes(ky.cung)) nh.push('Kỵ của vận rơi vào ' + ky.cung + ': giữ nhịp nghỉ ngơi, khám định kỳ, tránh thị phi');
+  const mTT = mc.tuan || mc.triet;
+  if (c !== mc && mTT && (c.tuan || c.triet)) gd.push('Mệnh có Tuần/Triệt, vận lại gặp Tuần/Triệt: thường là lúc gỡ được nút thắt cũ, có bước tiến');
+  else if (c !== mc && !mTT && (c.tuan || c.triet)) nh.push('Mệnh không có Tuần/Triệt mà vận gặp: đánh dấu một lần đổi hướng lớn, nên chuẩn bị trước');
+  if (c === mc && c.triet && x.from < 30) nh.push('Triệt ở Mệnh nặng ở tuổi trẻ, sau 30 tuổi tự lập thì nhẹ dần');
   if (c.triet && c.stars.some(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s))) nh.push('Cung vận gặp Triệt với ' + c.stars.filter(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s)).join(', ') + ': việc dễ đứt quãng, kể cả sau 30 tuổi');
   else if (c.triet) nh.push('Cung vận gặp Triệt: việc dễ bị cắt ngang, nên có phương án dự phòng');
   if (c.tuan) nh.push('Cung vận gặp Tuần: việc dây dưa, lặp lại, cần kiên nhẫn');
@@ -5466,7 +5471,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.7.0 · 18/12/2026';
+const APP_VER = 'v7.7.1 · 18/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -8280,7 +8285,10 @@ const HA = (() => {
     if(!R.length)return '';
     return `<section class="card ha-cs ds"><h3>Dấu hiệu đời sống trên lá số</h3>
       <p class="muted">Những cách luận dân gian và sách Tử vi thường dùng, đối chiếu với đúng lá số này: ${R.length} dấu hiệu khớp. Mỗi dấu hiệu ghi căn cứ để bạn tự kiểm. Lá số như bản đồ thời tiết: biết trước trời mưa để mang ô, không phải để sợ mưa. Phần lớn đời bạn vẫn do ý chí, việc làm và cách sống quyết định.</p>
-      ${DS_TOPIC.map((tp,i)=>{const it=R.filter(r=>r.topic===i);return it.length?`<h4>${tp==='Năm đang xem'?'Năm '+t.luu.Y:tp}</h4><div class="ds-grid">${it.map(r=>`<div class="ds-it"><b>${esc(r.title)}${r.kt?' <i class="ds-new">bài mới</i>':''}</b><p>${r.kt?esc(r.txt):r.txt}</p><span class="tb-cc">Căn cứ: ${r.why}</span></div>`).join('')}</div>`:''}).join('')}
+      ${DS_TOPIC.map((tp,i)=>{const card=r=>`<div class="ds-it"><b>${esc(r.title)}${r.kt?' <i class="ds-new">bài mới</i>':''}</b><p>${r.kt?esc(r.txt):r.txt}</p><span class="tb-cc">Căn cứ: ${r.why}</span></div>`;
+ /* v7.7.1: mỗi chủ đề hiện trước các dấu hiệu chắc nhất (luật gốc của app, rồi luật nhiều điều kiện), phần còn lại gói vào "Xem thêm" */
+ const it=R.map((r,k)=>({r,k})).filter(x=>x.r.topic===i).map(x=>({...x,sc:(x.r.kt?0:10)+String(x.r.why).split(/[,;]/).length})).sort((a,b)=>b.sc-a.sc||a.k-b.k).map(x=>x.r),lim=tp==='Năm đang xem'?6:4,top=it.slice(0,lim),more=it.slice(lim);
+ return it.length?`<h4>${tp==='Năm đang xem'?'Năm '+t.luu.Y:tp}</h4><div class="ds-grid">${top.map(card).join('')}</div>${more.length?`<details class="ds-more"><summary>Xem thêm ${more.length} dấu hiệu</summary><div class="ds-grid">${more.map(card).join('')}</div></details>`:''}`:''}).join('')}
       <p class="muted ds-mien">Miễn trừ: các dấu hiệu trên là phỏng đoán theo kiến thức Tử vi truyền thống, mang tính tham khảo, không bảo đảm đúng với mọi người và không thay lời khuyên y tế, pháp lý, tài chính.</p></section>`;
   }
   document.addEventListener('hahh-kt',()=>{const el=document.querySelector('section.ds');if(el&&window.__dsT){const h=doiSong(window.__dsT);if(h)el.outerHTML=h}});
