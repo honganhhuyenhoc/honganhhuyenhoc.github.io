@@ -577,7 +577,7 @@ function ktParts_(f, mt, p, t0) {
   if (!key) throw new Error('Máy chủ chưa có khoá Gemini (KT_GEMINI_API_KEY hoặc GEMINI_API_KEY)');
   if (f.yt) {
     return { parts: [{ text: ktPrompt_() },
-      { text: 'Tài liệu là một VIDEO YOUTUBE: hãy XEM VÀ NGHE HẾT từ đầu đến cuối, rút ra mọi cách luận kiểm được (nhất là về vận hạn, sao lưu, đại hạn, tiểu hạn). Không chép lời thoại.' },
+      { text: 'Tài liệu là một VIDEO YOUTUBE (bài giảng, nội dung chủ yếu nằm ở LỜI NÓI): hãy NGHE HẾT từ đầu đến cuối, không bỏ đoạn nào, rút ra MỌI cách luận kiểm được (nhất là về vận hạn, sao lưu, đại hạn, tiểu hạn, lưu niên). Một bài giảng 20–40 phút thường có 15–50 cách luận. Không chép lời thoại.' },
       { fileData: { fileUri: f.url } }], isVideo: true };
   }
   const ext = (f.getName().split('.').pop() || '').toLowerCase(), size = f.getSize();
@@ -739,10 +739,11 @@ function ktPrompt_() {
     'ĐIỀU KIỆN phải hẹp đúng như bài: bài nói "nhiều", "hội tụ", "bộ" thì "it_nhat" từ 2–3 trở lên; không gom cả nhóm cát tinh hay hung tinh với it_nhat = 1. "do_sang" chỉ dùng khi bài nói độ sáng của CHÍNH TINH (14 sao chính); sao phụ thì để "".',
     'ĐỌC KỸ TOÀN BỘ tài liệu từ đầu đến cuối và rút ra TẤT CẢ cách luận kiểm được, không bỏ sót (bài dài, ghi âm, video có thể có vài chục cách luận). Mỗi ý về một sao/bộ sao ở một cung là một cách luận riêng. Tối đa 80.',
     'VẬN HẠN: cách luận về năm/hạn dùng chủ đề "Năm đang xem" (hoặc chủ đề của mảng đời bị ảnh hưởng). Cung "Tiểu hạn" = cung tiểu hạn của năm đang xem, "Đại hạn" = cung đại hạn 10 năm hiện tại. Sao lưu của năm ghi đúng tên trong danh sách SAO LƯU, ví dụ "Lưu Thái Tuế nhập Mệnh" → cung "Mệnh", sao_tat_ca ["Lưu Thái Tuế"]; "tiểu hạn gặp lưu Kình Đà" → cung "Tiểu hạn", sao_mot_trong ["Lưu Kình Dương","Lưu Đà La"]. Cách luận về phương pháp an sao, đếm cung, tính tháng/ngày/giờ hạn (không phải lời luận cho người xem) thì BỎ, không đưa vào. Các sao lưu khác (lưu Thiên Hình, đại vận tứ hóa…) app chưa tính thì bỏ qua.',
+    'BÀI XEM HẠN CHO MỘT NĂM CỤ THỂ (ví dụ "năm 2027 Đinh Mùi"): mọi sao lưu và tứ hóa của năm đó PHẢI ghi tên "Lưu …" (Lưu Hóa Lộc, Lưu Hóa Kỵ, Lưu Lộc Tồn, Lưu Thiên Mã, Lưu Đào Hoa…), KHÔNG ghi như sao gốc ("Thái Âm hóa Lộc" của năm → sao_tat_ca ["Lưu Hóa Lộc"]; "Cự Môn hóa Kỵ" của năm → ["Lưu Hóa Kỵ"]). KHÔNG dùng "chi" để chỉ chỗ đóng của sao lưu năm đó (sai với năm khác); hãy viết theo CUNG mà sao lưu nhập (Mệnh, Tài Bạch, Phu Thê…) để dùng được cho mọi năm. Luận riêng cho từng con giáp/tuổi trong năm đó thì bỏ.',
     'Nếu bài là hồ sơ hay bài luận cho MỘT NGƯỜI CỤ THỂ: chỉ rút ra quy tắc chung (sao nào ở cung nào thì thường ra sao), TUYỆT ĐỐI không ghi tên người, ngày giờ sinh, nơi ở, nghề nghiệp, chuyện riêng của họ vào tiêu đề hay lời luận.',
     'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
     'LỜI LUẬN: viết lại hoàn toàn bằng lời của bạn, không chép câu chữ gốc; giọng người từng trải khuyên người thân; nói cả cái được và cái cần giữ, kèm một việc nên làm. Mở bằng điều về con người hoặc đời sống, không mở bằng tên sao.',
-    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn (dùng "thường", "dễ", "có xu hướng"; không phán hoàn cảnh cụ thể như "nhà bên kia khá giả"). Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
+    'KHÔNG được: nêu tuổi thọ, năm mất, "mất trẻ", "tù tội", "trời phạt", "nợ tiền kiếp", "khắc chết"; hạ thấp một giới ("nữ mệnh át chồng" phải viết thành nét tính cách không phân biệt nam nữ); khẳng định chắc chắn; không nêu tên bệnh hay bộ phận cơ thể cụ thể (xương khớp, huyết áp, gan, thận…), chỉ nói chung về sức khỏe, nghỉ ngơi, khám định kỳ (dùng "thường", "dễ", "có xu hướng"; không phán hoàn cảnh cụ thể như "nhà bên kia khá giả"). Chuyện bệnh tật chỉ nói phần cơ thể nên để ý và nếp sống nên giữ.',
     'Không thêm chữ nào ngoài mảng JSON.'
   ].join('\n');
 }
