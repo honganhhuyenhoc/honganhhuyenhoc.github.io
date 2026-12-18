@@ -670,7 +670,10 @@ function ktExtract_(f, mt, p, t0) {
   }
   if (st === 429) throw new Error(KT_QUOTA_RE.test(JSON.stringify((body.error || {}).details || [])) ? 'KT_QUOTA Gemini hết lượt trong ngày' : 'KT_BUSY Gemini bận theo phút');
   if (st !== 200) throw new Error(httpMsg_('Gemini', st, body && body.error && body.error.message));
-  const out = ktFilter_(body); f.tomTat = ktFilter_.tomTat; return out;
+  const out = ktFilter_(body), dg = ktFilter_.diag; f.tomTat = ktFilter_.tomTat;
+  console.log(f.getName() + ': finish=' + dg.finish + ', token vào ' + dg.vao + ', ra ' + dg.ra + ', ' + dg.len + ' ký tự' + (dg.ok ? '' : ' (không đọc được JSON): ' + dg.dau));
+  if (f.yt && !out.length && !(f.tomTat || []).length) throw new Error('Gemini chưa trả kết quả dùng được (finish=' + dg.finish + ', ' + dg.len + ' ký tự). Sẽ thử lại.');
+  return out;
 }
 
 /** Tab "Bài học video": tóm tắt phương pháp luận của từng video/đoạn */
@@ -679,6 +682,15 @@ function ktBaiHoc_() {
   let sh = ss.getSheetByName('Bài học video');
   if (!sh) { sh = ss.insertSheet('Bài học video'); sh.getRange(1, 1, 1, 5).setValues([['File ID', 'Video / đoạn', 'Ngày đọc', 'Số cách luận', 'Ý chính học được']]).setFontWeight('bold'); sh.setFrozenRows(1); sh.setColumnWidth(2, 320); sh.setColumnWidth(5, 700); }
   return sh;
+}
+
+/** Chạy tay để kiểm tra một đoạn video (xem Nhật ký thực thi), không ghi vào Sheet */
+function ktThuDoan() {
+  const p = P(), f = ktYtItem_('PDKYNRKp-I4', 'thử', new Date(), { j: 0, n: 2, a: 0, b: 23, min: 46 });
+  const out = ktExtract_(f, f.getMimeType(), p, Date.now());
+  Logger.log('Số cách luận: ' + (out || []).length + ' · Ý chính: ' + (f.tomTat || []).length);
+  Logger.log(JSON.stringify(ktFilter_.diag));
+  Logger.log(JSON.stringify((out || []).slice(0, 3)));
 }
 
 /** Chạy tay khi đã bật trả phí: bỏ chế độ "bản nhẹ hôm nay", dùng lại model chính (vẫn giữ giới hạn lượt/tháng) */
@@ -691,6 +703,8 @@ function datLaiBanChinh() {
 function ktFilter_(body) {
   const txt = ((((body.candidates || [])[0] || {}).content || {}).parts || []).filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
   let arr = parse_(txt);
+  const c0 = (body.candidates || [])[0] || {}, um = body.usageMetadata || {};
+  ktFilter_.diag = { finish: c0.finishReason || (body.promptFeedback && body.promptFeedback.blockReason) || '?', len: txt.length, ok: !!(arr && (Array.isArray(arr) || Object.keys(arr).length)), vao: um.promptTokenCount || 0, ra: um.candidatesTokenCount || 0, dau: txt.slice(0, 160) };
   ktFilter_.tomTat = (arr && !Array.isArray(arr) && Array.isArray(arr.tom_tat)) ? arr.tom_tat.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 20) : [];
   if (!Array.isArray(arr)) arr = (arr && (arr.rules || arr.cach_luan)) || [];
   const seen = {};
