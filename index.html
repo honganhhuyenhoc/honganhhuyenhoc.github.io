@@ -5398,7 +5398,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.5.1 · 17/12/2026';
+const APP_VER = 'v7.6.0 · 18/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6917,7 +6917,7 @@ V['cai-dat-ai'] = () => {
   <label class="f c4">Model<input type="text" id="aicm" value="${esc(c.cmodel)}"></label></div></div>
 
   <div class="card"><h3>📚 Kho kiến thức (dành cho tác giả)</h3>
-  <p class="muted">Tải tài liệu vào thư mục Drive kiến thức (ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm, video – nặng cũng được). Khi đủ tài liệu, nhập mã quản trị rồi bấm nút <b>một lần</b>: máy chủ đọc hết thư mục, viết lại thành cách luận và đưa vào mục “Dấu hiệu đời sống”. Có thể đóng trang trong lúc máy chủ đọc. App đang có <b id="ktn">${((window.HAHH_KT || {}).rules || []).length}</b> cách luận từ kho.</p>
+  <p class="muted">Tải tài liệu vào thư mục Drive kiến thức (ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm, video – nặng cũng được). Video YouTube: dán link vào tab <b>Link YouTube</b> trong Sheet kho kiến thức, hoặc thả một tệp chữ chứa các link vào thư mục. Khi đủ tài liệu, nhập mã quản trị rồi bấm nút <b>một lần</b>: máy chủ đọc hết thư mục, viết lại thành cách luận và đưa vào mục “Dấu hiệu đời sống”. Có thể đóng trang trong lúc máy chủ đọc. App đang có <b id="ktn">${((window.HAHH_KT || {}).rules || []).length}</b> cách luận từ kho.</p>
   <div class="fg"><label class="f c6">Mã quản trị<input type="password" id="ktadm" autocomplete="off" data-lpignore="true" data-1p-ignore></label></div>
   <div class="cta"><button class="btn p" type="button" id="ktgo">🔄 Cập nhật kiến thức</button><button class="btn" type="button" id="ktre">Tải lại danh sách</button></div>
   <div id="ktout" class="ai-out" style="margin-top:8px"></div></div>
@@ -8177,19 +8177,29 @@ const HA = (() => {
       if(k==='Kỵ'&&[1,4,7,10].includes(c.chi))add(6,`Lưu Hóa Kỵ vào ${h.s} ở ${c.name} (đất Tứ mộ)`,`Năm ${L.Y} Hóa Kỵ rơi vào ${c.name}, nhưng ở đất Tứ mộ (Thìn Tuất Sửu Mùi) Kỵ được coi là đắc địa nên lực xấu nhẹ đi. Nếu đại hạn và tiểu hạn có thêm Tả Hữu, Khoa, Lộc, Quyền thì chính chỗ khó này lại thành động lực.`,`Lưu Hóa Kỵ ${h.s} tại ${c.name} (${T.CHI[c.chi]})`,c);
       if(k==='Quyền'&&h.s==='Thiên Đồng'&&(M.stars.includes('Thiên Đồng')||Th.stars.includes('Thiên Đồng')||c===M))add(6,`Thiên Đồng hóa Quyền năm ${L.Y}`,'Thiên Đồng vốn là phúc tinh của sự an nhàn, có lúc thiếu quyết. Năm nay gặp Hóa Quyền, nó bị đẩy sang chủ động, cạnh tranh, phải cầm việc. Đừng ngại nhận trách nhiệm năm nay.',`Lưu Hóa Quyền Thiên Đồng tại ${c.name}`,c)});
     /* Cách luận từ kho kiến thức (thư mục Drive) */
-    const KR=((window.HAHH_KT||{}).rules)||[],AL={'Thiên Riêu':'Thiên Diêu','Riêu':'Thiên Diêu'},nm=s=>AL[s]||s;
+    const KR=((window.HAHH_KT||{}).rules)||[],AL={'Thiên Riêu':'Thiên Diêu','Riêu':'Thiên Diêu','Lưu Thiên Riêu':'Lưu Thiên Diêu'},nm=s=>AL[s]||s;
+    /* Sao lưu của năm đang xem (cùng quy ước an sao gốc của app) */
+    const LU={};if(L&&L.yG){const yc=L.yG.can,yz=L.yG.chi,put=(z,s)=>{z=((z%12)+12)%12;(LU[z]=LU[z]||[]).push(s)};
+      put(yz,'Lưu Thái Tuế');put(yz+2,'Lưu Tang Môn');put(yz+6,'Lưu Tuế Phá');put(yz+8,'Lưu Bạch Hổ');put(yz+10,'Lưu Điếu Khách');
+      const lt=[2,3,5,6,5,6,8,9,11,0][yc];put(lt,'Lưu Lộc Tồn');put(lt+1,'Lưu Kình Dương');put(lt-1,'Lưu Đà La');
+      put([2,11,8,5][yz%4],'Lưu Thiên Mã');put([9,6,3,0][yz%4],'Lưu Đào Hoa');put(3-yz,'Lưu Hồng Loan');put(9-yz,'Lưu Thiên Hỷ');put(6-yz,'Lưu Thiên Khốc');put(6+yz,'Lưu Thiên Hư');
+      const kv=[[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[6,2],[6,2],[3,5],[3,5]][yc];put(kv[0],'Lưu Thiên Khôi');put(kv[1],'Lưu Thiên Việt');
+      put([5,6,8,9,8,9,11,0,2,3][yc],'Lưu Văn Xương');put([9,8,6,5,6,5,3,2,0,11][yc],'Lưu Văn Khúc');
+      (L.luuHoa||[]).forEach(h=>{const c=cn(h.cung);if(c)put(c.chi,h.hoa)})}
+    const hasK=(c,s)=>/^Lưu /.test(s)?(LU[c.chi]||[]).includes(s):has(c,s);
+    window.__dsLU=LU;
     KR.forEach(r=>{try{
       const d=r.dieu_kien||{},list=(d.cung==='Thân'?[Th]:d.cung==='Tiểu hạn'?[L.tieuHan]:d.cung==='Đại hạn'?[L.daiHan]:d.cung==='bất kỳ'?C:[cn(d.cung)]).filter(Boolean);
       const A=(d.sao_tat_ca||[]).map(nm),O=(d.sao_mot_trong||[]).map(nm),need=O.length?Math.max(1,+d.it_nhat||1):0,chi=d.chi||[],gp=(d.giap||[]).map(nm);
-      const c=list.find(c=>{if(!A.every(s=>has(c,s)))return false;if(O.filter(s=>has(c,s)).length<need)return false;
+      const c=list.find(c=>{if(!A.every(s=>hasK(c,s)))return false;if(O.filter(s=>hasK(c,s)).length<need)return false;
         if(chi.length&&!chi.includes(T.CHI[c.chi]))return false;
-        if(gp.length){const nb=[C[(c.chi+1)%12],C[(c.chi+11)%12]];if(!gp.every(s=>nb.some(x=>has(x,s))))return false}
+        if(gp.length){const nb=[C[(c.chi+1)%12],C[(c.chi+11)%12]];if(!gp.every(s=>nb.some(x=>hasK(x,s))))return false}
         if(d.do_sang){const st=[...A,...O].filter(s=>c.stars.includes(s));if(st.length&&!st.every(s=>d.do_sang==='hãm'?br(c,s)==='H':sang(c,s)))return false}
         return true});
       if(!c)return;
-      const f=[...A,...O.filter(s=>has(c,s))];
+      const f=[...A,...O.filter(s=>hasK(c,s))],yr=f.some(s=>/^Lưu /.test(s))?` (năm ${L.Y})`:'';
       const kk=c.name+'|'+[...f].sort().join(',');if(R.some(x=>x.kk===kk||(x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase())))return;
-      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
+      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}${yr}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
     }catch(e){}});
     if(H&&(has(H,'Hóa Kỵ')&&any(H,['Kình Dương','Đà La']).length))add(6,'Tiểu hạn gặp Kỵ và Kình Đà','Năm cần giữ lời ăn tiếng nói và giấy tờ; tranh chấp nhỏ dễ kéo dài.',`Tiểu hạn ${H.name} có ${any(H,['Hóa Kỵ','Kình Dương','Đà La']).join(', ')}`,H);
     return R;
