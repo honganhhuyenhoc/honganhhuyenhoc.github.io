@@ -703,6 +703,10 @@ function datLaiBanChinh() {
 function ktFilter_(body) {
   const txt = ((((body.candidates || [])[0] || {}).content || {}).parts || []).filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
   let arr = parse_(txt);
+  if (!arr || (!Array.isArray(arr) && !Object.keys(arr).length)) {   // Gemini đôi khi bọc JSON trong ```json … ```
+    const t2 = txt.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''), i = t2.search(/[\[{]/), j = Math.max(t2.lastIndexOf('}'), t2.lastIndexOf(']'));
+    arr = parse_(t2); if ((!arr || !Object.keys(arr).length) && i >= 0 && j > i) arr = parse_(t2.slice(i, j + 1));
+  }
   const c0 = (body.candidates || [])[0] || {}, um = body.usageMetadata || {};
   ktFilter_.diag = { finish: c0.finishReason || (body.promptFeedback && body.promptFeedback.blockReason) || '?', len: txt.length, ok: !!(arr && (Array.isArray(arr) || Object.keys(arr).length)), vao: um.promptTokenCount || 0, ra: um.candidatesTokenCount || 0, dau: txt.slice(0, 160) };
   ktFilter_.tomTat = (arr && !Array.isArray(arr) && Array.isArray(arr.tom_tat)) ? arr.tom_tat.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 20) : [];
