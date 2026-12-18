@@ -4881,6 +4881,22 @@ const hasS = (c, s) => c.stars.includes(s) || c.minor.includes(s);
 function relNH(a, b) { // a: hoàn cảnh (vận/cung), b: mình (tuổi/mệnh)
   return a === b ? 0 : T.sinh(a, b) ? 1 : T.sinh(b, a) ? 2 : T.khac(a, b) ? 3 : 4;
 }
+const HY_KY = {
+  'Tử Vi': [['Tả Phù', 'Hữu Bật'], ['Địa Không', 'Địa Kiếp'], 'có người phò tá, việc lớn dễ thành', 'Tử Vi vốn ưa nề nếp nên gặp sao phá lệ thì bất ổn, tránh quyết định liều', 'Mệnh Tử Vi mà vận thiếu Tả Hữu: nên tự tìm người giỏi đỡ tay'],
+  'Thiên Cơ': [['Hóa Khoa', 'Văn Xương', 'Văn Khúc', 'Tả Phù', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt'], ['Hỏa Tinh', 'Linh Tinh'], 'đầu óc sáng, mưu tính thành', 'dễ lao tâm, căng thẳng; nên bớt ôm việc, ngủ đủ'],
+  'Thái Dương': [['Văn Xương', 'Văn Khúc', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Ân Quang', 'Thiên Quý', 'Tam Thai', 'Bát Tọa'], ['Thiên Diêu', 'Đà La', 'Hóa Kỵ', 'Kình Dương'], 'được tiếng tốt, giao tiếp thuận', 'dễ bị che khuất, hiểu lầm; giữ giấy tờ rõ ràng'],
+  'Thái Âm': [['Văn Xương', 'Văn Khúc', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Ân Quang', 'Thiên Quý', 'Tam Thai', 'Bát Tọa'], ['Thiên Diêu', 'Đà La', 'Hóa Kỵ', 'Kình Dương'], 'được tiếng tốt, quý nhân âm phù', 'dễ bị che khuất, hiểu lầm; giữ giấy tờ rõ ràng'],
+  'Vũ Khúc': [['Lộc Tồn', 'Hóa Lộc', 'Tả Phù', 'Hữu Bật'], ['Linh Tinh', 'Văn Xương', 'Đà La'], 'tiền bạc và việc làm có chỗ dựa', 'bộ Linh – Xương – Đà bất lợi, cẩn trọng tiền bạc và an toàn'],
+  'Thiên Đồng': [['Thiên Lương', 'Tả Phù', 'Hữu Bật', 'Hóa Lộc'], ['Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Đà La'], 'đời sống an vui, có người lo giúp', 'Thiên Đồng hiền nên gặp sát tinh thì dễ chao đảo; cần một kế hoạch chắc chắn'],
+  'Liêm Trinh': [['Lộc Tồn', 'Hóa Lộc', 'Tả Phù', 'Hữu Bật'], ['Hóa Kỵ', 'Thiên Hình', 'Kình Dương', 'Đà La', 'Bạch Hổ'], 'làm việc có nề nếp, được tin cậy', 'dễ vướng chuyện giấy tờ, quy định; giữ nguyên tắc và an toàn'],
+  'Thiên Phủ': [['Lộc Tồn', 'Thanh Long', 'Hóa Lộc'], ['Tuần', 'Triệt', 'Địa Không', 'Địa Kiếp'], 'kho đầy, tích lũy thuận', 'kho dễ hụt, nên giữ quỹ dự phòng, tránh cho vay lớn'],
+  'Tham Lang': [['Tả Phù', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt', 'Hỏa Tinh', 'Linh Tinh'], ['Văn Xương', 'Văn Khúc', 'Đại Hao', 'Tiểu Hao'], 'dễ bứt phá, mở rộng giao thiệp', 'dễ sa vào hưởng thụ, hao tốn; nên đặt giới hạn chi tiêu'],
+  'Cự Môn': [['Đại Hao', 'Tiểu Hao', 'Hóa Quyền', 'Hóa Lộc'], ['Lộc Tồn', 'Hóa Kỵ', 'Kình Dương', 'Đà La'], 'lời nói có trọng lượng, nghề nói năng thuận', 'dễ thị phi, cố chấp; nói ít, ghi rõ thỏa thuận'],
+  'Thiên Tướng': [['Tả Phù', 'Hữu Bật', 'Lộc Tồn'], ['Triệt', 'Thiên Hình', 'Kình Dương'], 'được giao quyền điều hành', 'dễ mất quyền chủ động hoặc vướng tranh chấp; làm đúng quy trình'],
+  'Thiên Lương': [['Lộc Tồn', 'Hóa Lộc', 'Thiên Khôi', 'Thiên Việt'], ['Tang Môn', 'Bạch Hổ'], 'được che chở, việc thiện gặp lành', 'nhiều chuyện phải lo cho người khác; giữ sức và tinh thần'],
+  'Thất Sát': [['Kình Dương', 'Đà La', 'Lộc Tồn'], ['Triệt', 'Thiên Hình'], 'có uy, dám làm', 'dễ gãy gánh giữa chừng; đi từng bước, có phương án dự phòng'],
+  'Phá Quân': [['Thiên Khôi', 'Thiên Việt', 'Tam Thai', 'Bát Tọa'], ['Văn Xương', 'Văn Khúc'], 'đổi mới thuận, phá cũ dựng mới thành', 'thay đổi dễ thiếu tính toán; cân nhắc giấy tờ, hợp đồng']
+};
 function vanTTN(t, x) {
   const c = x.c, H = T.HANH, mc = t.cung[t.menh], tp = x.tp, inTp = (s) => tp.some(q => hasS(q, s));
   const a = thH(c.chi), b = thH(t.yearG.chi), r1 = relNH(a, b);
@@ -4888,30 +4904,46 @@ function vanTTN(t, x) {
   const mH = T.napAmHanh(t.yearG), g = T.CHI_HANH[c.chi], r2 = relNH(g, mH);
   const R2 = ['hòa hợp với môi trường', 'đất sinh mệnh – môi trường nuôi mình', 'mệnh sinh đất – hao sức cho môi trường', 'đất khắc mệnh – môi trường gây sức ép', 'mệnh khắc đất – làm chủ được nhưng vất vả'];
   const nh = [], gd = [];
-  if (mc.stars.includes('Tử Vi')) (inTp('Tả Phù') || inTp('Hữu Bật') ? gd : nh).push(inTp('Tả Phù') || inTp('Hữu Bật') ? 'Mệnh Tử Vi gặp Tả Hữu trong vận: có người phò, việc lớn dễ thành' : 'Mệnh Tử Vi mà vận thiếu Tả Hữu: nên tự tìm người giỏi đỡ tay');
-  if (mc.stars.some(s => s === 'Thái Dương' || s === 'Thái Âm')) {
-    const ok = ['Văn Xương', 'Văn Khúc', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ'].filter(inTp), xau = ['Thiên Diêu', 'Đà La', 'Hóa Kỵ', 'Kình Dương'].filter(s => hasS(c, s));
-    if (ok.length) gd.push('Mệnh Nhật/Nguyệt gặp ' + ok.join(', ') + ': thuận việc giao tiếp, học hành, được quý mến');
-    if (xau.length) nh.push('Mệnh Nhật/Nguyệt gặp ' + xau.join(', ') + ' ở cung vận: dễ bị che lấp, hiểu lầm, nên rõ ràng giấy tờ');
-  }
-  if (mc.stars.includes('Liêm Trinh') && hasS(c, 'Bạch Hổ')) nh.push('Mệnh Liêm Trinh gặp Bạch Hổ ở cung vận: quãng nhiều va chạm, nên giữ nguyên tắc và an toàn');
-  if (inTp('Địa Không') && inTp('Địa Kiếp')) nh.push('Không Kiếp hội trong vận: tránh đầu tư liều, giữ tiền dự phòng');
+  // Hỷ – kỵ của chính tinh Mệnh với sao trong vận (nguyên lý hỷ kỵ từng sao)
+  mc.stars.forEach(ms => { const hk = HY_KY[ms]; if (!hk) return;
+    const ok = hk[0].filter(inTp), xau = hk[1].filter(sx => sx === 'Tuần' ? !!c.tuan : sx === 'Triệt' ? !!c.triet : inTp(sx));
+    if (ok.length) gd.push(`Mệnh ${ms} gặp ${ok.join(', ')} trong vận: ${hk[2]}`);
+    if (xau.length) nh.push(`Mệnh ${ms} gặp ${xau.join(', ')} trong vận: ${hk[3]}`);
+    if (hk[4] && !ok.length) nh.push(hk[4]); });
+  if (inTp('Địa Không') && inTp('Địa Kiếp') && !nh.some(x => /Địa Không, Địa Kiếp/.test(x))) nh.push('Không Kiếp hội trong vận: tránh đầu tư liều, giữ tiền dự phòng');
   if (['Thất Sát', 'Phá Quân', 'Tham Lang'].every(inTp)) nh.push('Sát – Phá – Tham hội: vận nhiều đổi thay, hợp làm mới nhưng cần kỷ luật');
   const ky = x.hoa.find(h => h.k === 'Kỵ');
   if (hasS(c, 'Hóa Kỵ') || (ky && ky.cung === c.name)) nh.push('Hóa Kỵ ngay cung vận: có một chỗ vướng phải gỡ dần');
   if (ky && ['Mệnh', 'Tật Ách'].includes(ky.cung)) nh.push('Kỵ của vận rơi vào ' + ky.cung + ': giữ nhịp nghỉ ngơi, khám định kỳ, tránh thị phi');
   const mTT = mc.tuan || mc.triet;
   if (c !== mc && mTT && (c.tuan || c.triet)) gd.push('Mệnh có Tuần/Triệt, vận lại gặp Tuần/Triệt: thường là lúc gỡ được nút thắt cũ, có bước tiến');
-  else if (c !== mc && !mTT && (c.tuan || c.triet)) nh.push('Mệnh không có Tuần/Triệt mà vận gặp: đánh dấu một lần đổi hướng lớn, nên chuẩn bị trước');
+  else if (c !== mc && !mTT && (c.tuan || c.triet)) nh.push(`Mệnh không có Tuần/Triệt mà vận gặp ${c.triet ? 'Triệt' : 'Tuần'}: đánh dấu một lần đổi hướng lớn, ${c.triet ? 'việc dễ bị cắt ngang' : 'việc dễ dây dưa'}, nên chuẩn bị trước`);
   if (c === mc && c.triet && x.from < 30) nh.push('Triệt ở Mệnh nặng ở tuổi trẻ, sau 30 tuổi tự lập thì nhẹ dần');
   if (c.triet && c.stars.some(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s))) nh.push('Cung vận gặp Triệt với ' + c.stars.filter(s => ['Tử Vi', 'Thiên Tướng', 'Thất Sát'].includes(s)).join(', ') + ': việc dễ đứt quãng, kể cả sau 30 tuổi');
-  else if (c.triet) nh.push('Cung vận gặp Triệt: việc dễ bị cắt ngang, nên có phương án dự phòng');
-  if (c.tuan) nh.push('Cung vận gặp Tuần: việc dây dưa, lặp lại, cần kiên nhẫn');
+  else if (c.triet && !nh.some(x => /vận gặp Triệt/.test(x))) nh.push('Cung vận gặp Triệt: việc dễ bị cắt ngang, nên có phương án dự phòng');
+  if (c.tuan && !nh.some(x => /vận gặp Tuần/.test(x))) nh.push('Cung vận gặp Tuần: việc dây dưa, lặp lại, cần kiên nhẫn');
   return `<div class="ttn"><p><b>Thiên thời – Địa lợi – Nhân hòa</b></p><ul class="tight">
 <li><b>Tam hợp vận ${H[a]} với tam hợp tuổi ${H[b]}:</b> ${R1[r1]}.</li>
 <li><b>Nạp âm mệnh ${H[mH]} với cung ${T.CHI[c.chi]} (${H[g]}):</b> ${R2[r2]}.</li>
 ${gd.map(s => `<li class="g">${s}.</li>`).join('')}${nh.map(s => `<li class="b">${s}.</li>`).join('')}</ul>
 <p class="muted">Hai phép đầu là hai trường phái khác nhau (có thầy dùng tam hợp tuổi, có thầy chỉ dùng nạp âm với cung); đọc kèm sao trong vận.</p></div>`;
+}
+function kyLop(t) { // Song Kỵ / Tam Kỵ: các tầng Hóa Kỵ (gốc, đại vận, lưu niên) trùng cung hoặc xung nhau
+  const L = t.luu, C = t.cung, at = (s) => C.find(c => c.stars.includes(s) || c.minor.includes(s));
+  const ky = [];
+  const g = C.find(c => c.minor.includes('Hóa Kỵ') || c.stars.includes('Hóa Kỵ')); if (g) ky.push(['gốc', g]);
+  if (L.daiHan && TB2.HOA[L.daiHan.can]) { const c = at(TB2.HOA[L.daiHan.can][3]); if (c) ky.push(['đại vận', c]); }
+  const lk = (L.luuHoa || []).find(h => h.hoa === 'Hóa Kỵ' || /Kỵ/.test(h.hoa)); if (lk) { const c = C.find(q => q.name === lk.cung); if (c) ky.push(['năm ' + L.Y, c]); }
+  const hits = [];
+  for (let i = 0; i < ky.length; i++) for (let j = i + 1; j < ky.length; j++) { const a = ky[i][1], b = ky[j][1]; if (a === b) hits.push(`Kỵ ${ky[i][0]} và Kỵ ${ky[j][0]} cùng ở ${a.name}`); else if (T.mod(a.chi - b.chi, 12) === 6) hits.push(`Kỵ ${ky[i][0]} (${a.name}) xung Kỵ ${ky[j][0]} (${b.name})`); }
+  return hits.length ? `<p><b>Các tầng Hóa Kỵ chồng lên nhau (${hits.length > 1 ? 'Tam Kỵ' : 'Song Kỵ'}):</b> ${hits.join('; ')}. Bắc phái coi đây là chỗ dễ phát sinh việc trong năm: nên làm chậm, kiểm tra kỹ ở các mảng này.</p>` : '';
+}
+function nhatHan(t) { // hạn ngày, hạn giờ hôm nay: từ cung tháng đếm thuận mỗi cung một ngày, từ cung ngày khởi giờ Tý
+  try { const nw = new Date(), ln = T.solar2lunar(nw.getDate(), nw.getMonth() + 1, nw.getFullYear()); if (ln.year !== t.luu.Y) return '';
+    const mm = TB2.luuNguyet(t, t.method || 'viet')[ln.month - 1]; if (!mm) return '';
+    const dz = T.mod(mm.cung.chi + ln.day - 1, 12), dc = t.cung[dz], hz = T.mod(Math.floor((nw.getHours() + 1) / 2), 12), hc = t.cung[T.mod(dz + hz, 12)];
+    return `<p class="muted"><b>Hôm nay (${ln.day}/${ln.month} âm):</b> tháng hạn ở ${mm.cung.name}, ngày hạn ở <b>${dc.name}</b>, giờ ${T.CHI[hz]} ở ${hc.name}. Hạn ngày, giờ chỉ là lớp chi tiết nhất; luôn đọc sau Mệnh, đại hạn, năm và tháng. Có thầy đếm tháng, ngày nghịch cho Âm Nam, Dương Nữ – app dùng cách đếm thuận phổ biến.</p>`;
+  } catch (e) { return ''; }
 }
 function bonCungHTML(t) {
   const L = t.luu, C = t.cung, z = (n) => T.mod(n, 12), y = L.yG, lt = TB2.LOCTON[y.can];
@@ -4929,7 +4961,8 @@ function bonCungHTML(t) {
 ${rows.map(([k, c, v]) => `<tr><td><b>${k}</b></td><td>${c.name} (${T.CHI[c.chi]}) · ${br(c)}${c.tuan ? ' · Tuần' : ''}${c.triet ? ' · Triệt' : ''}</td><td>${v}</td><td>${tag(c) || '<span class="muted">–</span>'}</td></tr>`).join('')}
 </tbody></table></div>
 <p><b>Lưu Thái Tuế vào ${tt.name}:</b> năm nay chuyện ${CUNG_VIEC[tt.name] || tt.name} dễ là nơi có việc chính, có thay đổi hoặc phải ra mặt; nên chuẩn bị giấy tờ, lời nói rõ ràng ở mảng này.</p>
-${lts ? `<p><b>Lưu Lộc Tồn vào ${lts.c.name}:</b> ${goodLT.includes(lts.c.name) ? 'là chỗ tốt để tích lũy, giữ tiền' : 'lộc đến nhưng dễ tiêu, nên lập quỹ riêng trước khi chi'}.</p>` : ''}
+${lts ? `<p><b>Lưu Lộc Tồn vào ${lts.c.name}:</b> ${goodLT.includes(lts.c.name) ? 'là chỗ tốt để tích lũy, giữ tiền' : 'lộc đến nhưng dễ tiêu, nên lập quỹ riêng trước khi chi'}${hasS(lts.c, 'Lộc Tồn') ? '; lại trùng Lộc Tồn gốc nên dễ có cơ hội tài lộc hoặc người thân, bạn bè giúp' : ''}.</p>` : ''}
+${kyLop(t)}${nhatHan(t)}
 </div>`;
 }
 const CUNG_VIEC = { 'Mệnh': 'bản thân, cách bạn hành xử', 'Phụ Mẫu': 'cha mẹ, cấp trên, giấy tờ', 'Phúc Đức': 'đời sống tinh thần, dòng họ, sự an yên', 'Điền Trạch': 'nhà cửa, đất đai, tài sản', 'Quan Lộc': 'công việc, vai trò, sự nghiệp', 'Nô Bộc': 'bạn bè, đồng nghiệp, cộng sự', 'Thiên Di': 'đi lại, môi trường bên ngoài', 'Tật Ách': 'sức khỏe, nhịp sinh hoạt', 'Tài Bạch': 'tiền bạc, thu chi', 'Tử Tức': 'con cái, người nhỏ tuổi, sản phẩm mình tạo ra', 'Phu Thê': 'hôn nhân, người bạn đời', 'Huynh Đệ': 'anh chị em, người ngang hàng' };
@@ -5639,7 +5672,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.8.0 · 18/12/2026';
+const APP_VER = 'v7.8.1 · 18/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
