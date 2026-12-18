@@ -685,6 +685,30 @@ function ktBaiHoc_() {
   return sh;
 }
 
+/** Hỏi riêng một câu về một video YouTube (đọc kỹ phương pháp an sao, cách đếm). Không ghi Sheet; xem Nhật ký thực thi. */
+function ktHoiVideo_(id, q) {
+  const p = P(), key = ktKey_(p);
+  const md = p.getProperty('KT_GEMINI_MODEL') || p.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash';
+  p.setProperty('KT_MAIN_USED', JSON.stringify({ m: ktMonth_(), n: ktMainUsed_(p) + 1 }));
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(md) + ':generateContent', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: q }, { fileData: { fileUri: 'https://www.youtube.com/watch?v=' + id } }] }],
+      generationConfig: { temperature: 0.1, maxOutputTokens: 8192, mediaResolution: 'MEDIA_RESOLUTION_LOW' } }) });
+  const body = parse_(res.getContentText()) || {};
+  const txt = ((((body.candidates || [])[0] || {}).content || {}).parts || []).filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join('');
+  return 'HTTP ' + res.getResponseCode() + '\n' + (txt || JSON.stringify(body).slice(0, 400));
+}
+
+/** Chạy tay: hỏi 3 video cách an Lưu niên đại hạn, in câu trả lời ra Nhật ký thực thi */
+function ktHoiLuuDaiHan() {
+  const q = 'Bạn là người ghi chép kỹ thuật Tử vi. Hãy XEM và NGHE HẾT video này rồi trả lời bằng tiếng Việt, chỉ dựa vào video (nếu video không nói thì ghi "video không nói"):\n' +
+    '1) Cách an Lưu niên đại hạn: liệt kê CHÍNH XÁC từng năm thứ 1 đến thứ 10 của một đại hạn nằm ở cung nào (so với cung đại hạn: cùng cung, xung chiếu, lùi/tiến bao nhiêu cung). Nói rõ "tiến/lùi" là theo chiều kim đồng hồ hay ngược chiều, và có đổi theo Dương Nam/Âm Nữ (đại hạn đi thuận) với Âm Nam/Dương Nữ (đại hạn đi nghịch) hay không.\n' +
+    '2) Chép lại VÍ DỤ lá số mẫu trong video: giới tính, âm dương, cục, đại hạn bắt đầu ở cung/địa chi nào, tuổi nào; rồi từng tuổi → địa chi cung lưu niên đại hạn mà giảng viên đếm.\n' +
+    '3) Năm thứ 10 rơi vào đâu và có kiểm tra gì (ví dụ đếm tiếp phải về cung đại hạn kế tiếp).\n' +
+    '4) Lưu niên đại hạn dùng để luận gì (khác tiểu hạn thế nào), có an thêm sao hay tứ hóa theo cung lưu niên đại hạn không.';
+  ['uoLekT_Gdcw', '8oDCmO3lnyY', 'EbKRCOoOog0'].forEach(function (id) { Logger.log('===== ' + id + ' =====\n' + ktHoiVideo_(id, q)); });
+}
+
 /** Chạy tay để kiểm tra một đoạn video (xem Nhật ký thực thi), không ghi vào Sheet */
 function ktThuDoan() {
   const p = P(), f = ktYtItem_('PDKYNRKp-I4', 'thử', new Date(), { j: 0, n: 2, a: 0, b: 23, min: 46 });
