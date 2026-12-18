@@ -302,6 +302,9 @@ const KT_HEAD = ['Mã', 'Bật', 'Chủ đề', 'Tiêu đề', 'Lời luận', '
 const KT_DONE_HEAD = ['File ID', 'Tên tệp', 'Ngày xử lý', 'Số cách luận', 'Kết quả'];
 const KT_TOPICS = ['Con người bạn', 'Tiền bạc và công việc', 'Tình cảm, hôn nhân', 'Gia đình, người thân', 'Nhà cửa, sức khỏe', 'Đời sống tinh thần', 'Năm đang xem'];
 const KT_CUNG = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ', 'Thân', 'Tiểu hạn', 'Đại hạn', 'bất kỳ'];
+const KT_LUU = ['Lưu Thái Tuế', 'Lưu Tang Môn', 'Lưu Bạch Hổ', 'Lưu Điếu Khách', 'Lưu Tuế Phá', 'Lưu Lộc Tồn', 'Lưu Kình Dương', 'Lưu Đà La',
+  'Lưu Hóa Lộc', 'Lưu Hóa Quyền', 'Lưu Hóa Khoa', 'Lưu Hóa Kỵ', 'Lưu Thiên Mã', 'Lưu Đào Hoa', 'Lưu Hồng Loan', 'Lưu Thiên Hỷ', 'Lưu Thiên Khốc', 'Lưu Thiên Hư',
+  'Lưu Thiên Khôi', 'Lưu Thiên Việt', 'Lưu Văn Xương', 'Lưu Văn Khúc'];
 const KT_STARS = 'Tử Vi, Thiên Cơ, Thái Dương, Vũ Khúc, Thiên Đồng, Liêm Trinh, Thiên Phủ, Thái Âm, Tham Lang, Cự Môn, Thiên Tướng, Thiên Lương, Thất Sát, Phá Quân, ' +
   'Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ, Lộc Tồn, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp, Thiên Không, Văn Xương, Văn Khúc, Tả Phù, Hữu Bật, ' +
   'Thiên Khôi, Thiên Việt, Thiên Mã, Đào Hoa, Hồng Loan, Thiên Hỷ, Thiên Diêu (Thiên Riêu), Thiên Hình, Cô Thần, Quả Tú, Long Trì, Phượng Các, Hoa Cái, Giải Thần, ' +
@@ -309,7 +312,9 @@ const KT_STARS = 'Tử Vi, Thiên Cơ, Thái Dương, Vũ Khúc, Thiên Đồng,
   'Thiên Khốc, Thiên Hư, Thiên Tài, Thiên Thọ, Thiên Trù, Phá Toái, Kiếp Sát, Đẩu Quân, Lưu Hà, Thiên La, Địa Võng, Thiên Thương, Thiên Sứ, ' +
   'vòng Bác sĩ: Bác Sĩ, Lực Sĩ, Thanh Long, Tiểu Hao, Tướng Quân, Tấu Thư, Phi Liêm, Hỷ Thần, Bệnh Phù, Đại Hao, Phục Binh, Quan Phủ; ' +
   'vòng Thái tuế: Thái Tuế, Thiếu Dương, Tang Môn, Thiếu Âm, Quan Phù, Tử Phù, Tuế Phá, Long Đức, Bạch Hổ, Phúc Đức, Điếu Khách, Trực Phù; ' +
-  'vòng Tràng sinh: Tràng Sinh, Mộc Dục, Quan Đới, Lâm Quan, Đế Vượng, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai, Dưỡng';
+  'vòng Tràng sinh: Tràng Sinh, Mộc Dục, Quan Đới, Lâm Quan, Đế Vượng, Suy, Bệnh, Tử, Mộ, Tuyệt, Thai, Dưỡng; ' +
+  'SAO LƯU của năm đang xem (chỉ dùng đúng các tên này): ' + KT_LUU.join(', ');
+const KT_LUU_SET = {}; KT_LUU.forEach(function (x) { KT_LUU_SET[x] = 1; });
 
 function ktSheet_() {
   const p = P();
@@ -322,9 +327,29 @@ function ktSheet_() {
     sh.getRange(1, 1, 1, KT_HEAD.length).setValues([KT_HEAD]).setFontWeight('bold').setBackground('#0b1738').setFontColor('#f0d28a');
     sh.setFrozenRows(1); sh.setColumnWidths(1, KT_HEAD.length, 130); sh.setColumnWidth(5, 420); sh.setColumnWidth(6, 320);
   }
+  let yt = ss.getSheetByName('Link YouTube');
+  if (!yt) { yt = ss.insertSheet('Link YouTube'); yt.getRange(1, 1, 1, 3).setValues([['Link YouTube (dán mỗi dòng một link)', 'Ghi chú', 'Ngày thêm']]).setFontWeight('bold'); yt.setFrozenRows(1); yt.setColumnWidth(1, 420); yt.setColumnWidth(2, 300); }
   let dn = ss.getSheetByName('Đã xử lý');
   if (!dn) { dn = ss.insertSheet('Đã xử lý'); dn.getRange(1, 1, 1, KT_DONE_HEAD.length).setValues([KT_DONE_HEAD]).setFontWeight('bold'); dn.setFrozenRows(1); }
-  return { ss: ss, sh: sh, dn: dn };
+  return { ss: ss, sh: sh, dn: dn, yt: yt };
+}
+
+/** Link YouTube → mã video (11 ký tự), hoặc '' */
+function ktYtId_(u) { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/); return m ? m[1] : ''; }
+function ktYtLinks_(txt) { const out = [], seen = {}; (String(txt).match(/https?:\/\/[^\s"'<>]+/g) || []).forEach(function (u) { const id = ktYtId_(u); if (id && !seen[id]) { seen[id] = 1; out.push(id); } }); return out; }
+/** Thêm link vào tab Link YouTube (bỏ link đã có) */
+function ktAddLinks_(ids, note) {
+  const k = ktSheet_(), have = {};
+  if (k.yt.getLastRow() > 1) k.yt.getRange(2, 1, k.yt.getLastRow() - 1, 1).getValues().forEach(function (r) { const id = ktYtId_(r[0]); if (id) have[id] = 1; });
+  const rows = ids.filter(function (id) { return !have[id]; }).map(function (id) { return ['https://www.youtube.com/watch?v=' + id, note || '', new Date()]; });
+  if (rows.length) k.yt.getRange(k.yt.getLastRow() + 1, 1, rows.length, 3).setValues(rows);
+  return rows.length;
+}
+/** Một link YouTube giả làm "tệp" để đi chung đường đọc với tệp Drive */
+function ktYtItem_(id, note, t) {
+  const url = 'https://www.youtube.com/watch?v=' + id;
+  return { yt: true, url: url, getId: function () { return 'yt:' + id; }, getName: function () { return 'YouTube ' + id + (note ? ' – ' + String(note).slice(0, 60) : ''); },
+    getMimeType: function () { return 'video/youtube'; }, getSize: function () { return 1e12; }, getDateCreated: function () { return t || new Date(); } };
 }
 
 /** Chạy 1 lần: tạo Sheet kho kiến thức, gắn thư mục (không đặt lịch tự chạy) */
@@ -364,6 +389,9 @@ function ktTodo_() {
   if (k.dn.getLastRow() > 1) k.dn.getRange(2, 1, k.dn.getLastRow() - 1, 1).getValues().forEach(function (r) { if (r[0]) done[r[0]] = 1; });
   const it = DriveApp.getFolderById(p.getProperty('KT_FOLDER_ID') || KT_FOLDER_DEFAULT).getFiles(), todo = [];
   while (it.hasNext()) { const f = it.next(); if (!done[f.getId()]) todo.push(f); }
+  if (k.yt && k.yt.getLastRow() > 1) k.yt.getRange(2, 1, k.yt.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    const id = ktYtId_(r[0]); if (id && !done['yt:' + id]) todo.push(ktYtItem_(id, r[1], r[2] instanceof Date ? r[2] : new Date()));
+  });
   todo.sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); });
   return { k: k, todo: todo };
 }
@@ -547,6 +575,11 @@ const KT_EXT_MIME = { m4a: 'audio/mp4', mp3: 'audio/mp3', wav: 'audio/wav', aac:
 function ktParts_(f, mt, p, t0) {
   const key = ktKey_(p);
   if (!key) throw new Error('Máy chủ chưa có khoá Gemini (KT_GEMINI_API_KEY hoặc GEMINI_API_KEY)');
+  if (f.yt) {
+    return { parts: [{ text: ktPrompt_() },
+      { text: 'Tài liệu là một VIDEO YOUTUBE: hãy XEM VÀ NGHE HẾT từ đầu đến cuối, rút ra mọi cách luận kiểm được (nhất là về vận hạn, sao lưu, đại hạn, tiểu hạn). Không chép lời thoại.' },
+      { fileData: { fileUri: f.url } }], isVideo: true };
+  }
   const ext = (f.getName().split('.').pop() || '').toLowerCase(), size = f.getSize();
   const media = /^(audio|video)\//.test(mt) || /^(m4a|mp3|wav|aac|ogg|oga|flac|amr|opus|mp4|m4v|mov|webm|avi|mkv|3gp|mpeg|mpg)$/.test(ext);
   const parts = [{ text: ktPrompt_() }];
@@ -562,16 +595,26 @@ function ktParts_(f, mt, p, t0) {
       parts.push({ fileData: { mimeType: up.mime, fileUri: up.uri } });
     }
   }
-  else if (mt === 'application/vnd.google-apps.document') parts.push({ text: 'BÀI VIẾT:\n' + DocumentApp.openById(f.getId()).getBody().getText().slice(0, 600000) });
+  else if (mt === 'application/vnd.google-apps.document') parts.push({ text: 'BÀI VIẾT:\n' + ktLinksOrText_(DocumentApp.openById(f.getId()).getBody().getText(), f) });
   else if (ext === 'docx' || mt === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
     const z = Utilities.unzip(f.getBlob().setContentType('application/zip')).filter(function (b) { return b.getName() === 'word/document.xml'; })[0];
     if (!z) throw new Error('KT_SKIP Không mở được tệp Word này.');
     const txt = z.getDataAsString('UTF-8').replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n');
     parts.push({ text: 'BÀI VIẾT:\n' + txt.slice(0, 600000) });
   }
-  else if (/^text\//.test(mt) || /^(txt|md|csv)$/.test(ext)) parts.push({ text: 'BÀI VIẾT:\n' + f.getBlob().getDataAsString('UTF-8').slice(0, 600000) });
+  else if (/^text\//.test(mt) || /^(txt|md|csv|url)$/.test(ext)) parts.push({ text: 'BÀI VIẾT:\n' + ktLinksOrText_(f.getBlob().getDataAsString('UTF-8'), f) });
   else throw new Error('KT_SKIP Loại tệp chưa hỗ trợ (' + mt + '). Dùng ảnh, PDF, Word, Google Docs, tệp chữ, ghi âm hoặc video.');
   return { parts: parts, isVideo: isVideo };
+}
+
+/** Tệp chữ / Google Docs chủ yếu là link YouTube → chuyển link sang tab "Link YouTube" để đọc từng video */
+function ktLinksOrText_(txt, f) {
+  const ids = ktYtLinks_(txt);
+  if (ids.length && String(txt).replace(/https?:\/\/[^\s]+/g, '').replace(/\s+/g, ' ').trim().length < 300 + 120 * ids.length) {
+    const n = ktAddLinks_(ids, 'từ tệp ' + f.getName());
+    throw new Error('KT_SKIP Tệp chứa ' + ids.length + ' link YouTube, đã chuyển ' + n + ' link mới sang tab "Link YouTube" để đọc từng video.');
+  }
+  return String(txt).slice(0, 600000);
 }
 
 function ktReq_(p, parts, isVideo, think) {
@@ -623,6 +666,7 @@ function ktFilter_(body) {
     if (mo && d.it_nhat > mo) d.it_nhat = mo;
     if (d.do_sang && !(d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return KT_CHINH.indexOf(x) >= 0; })) d.do_sang = '';
     if ((d.sao_tat_ca || []).length + mo + (d.chi || []).length === 0) return false;
+    if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^Lưu /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu app chưa tính
     const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',');
     if (seen[key2]) return false; seen[key2] = 1;   // trong cùng một tệp, mỗi điều kiện giữ một cách luận
     return true;
@@ -694,6 +738,7 @@ function ktPrompt_() {
     'Tên sao phải viết đúng như danh sách: ' + KT_STARS + '. "Tả Hữu" = Tả Phù, Hữu Bật; "Khôi Việt" = Thiên Khôi, Thiên Việt; "Thiên Riêu" ghi là Thiên Diêu; "Không Kiếp" = Địa Không, Địa Kiếp; "Hỏa Linh" = Hỏa Tinh, Linh Tinh. "Tứ sinh" = chi Dần, Thân, Tỵ, Hợi; "Tứ chính" = Tý, Ngọ, Mão, Dậu; "Tứ mộ" = Thìn, Tuất, Sửu, Mùi.',
     'ĐIỀU KIỆN phải hẹp đúng như bài: bài nói "nhiều", "hội tụ", "bộ" thì "it_nhat" từ 2–3 trở lên; không gom cả nhóm cát tinh hay hung tinh với it_nhat = 1. "do_sang" chỉ dùng khi bài nói độ sáng của CHÍNH TINH (14 sao chính); sao phụ thì để "".',
     'ĐỌC KỸ TOÀN BỘ tài liệu từ đầu đến cuối và rút ra TẤT CẢ cách luận kiểm được, không bỏ sót (bài dài, ghi âm, video có thể có vài chục cách luận). Mỗi ý về một sao/bộ sao ở một cung là một cách luận riêng. Tối đa 80.',
+    'VẬN HẠN: cách luận về năm/hạn dùng chủ đề "Năm đang xem" (hoặc chủ đề của mảng đời bị ảnh hưởng). Cung "Tiểu hạn" = cung tiểu hạn của năm đang xem, "Đại hạn" = cung đại hạn 10 năm hiện tại. Sao lưu của năm ghi đúng tên trong danh sách SAO LƯU, ví dụ "Lưu Thái Tuế nhập Mệnh" → cung "Mệnh", sao_tat_ca ["Lưu Thái Tuế"]; "tiểu hạn gặp lưu Kình Đà" → cung "Tiểu hạn", sao_mot_trong ["Lưu Kình Dương","Lưu Đà La"]. Cách luận về phương pháp an sao, đếm cung, tính tháng/ngày/giờ hạn (không phải lời luận cho người xem) thì BỎ, không đưa vào. Các sao lưu khác (lưu Thiên Hình, đại vận tứ hóa…) app chưa tính thì bỏ qua.',
     'Nếu bài là hồ sơ hay bài luận cho MỘT NGƯỜI CỤ THỂ: chỉ rút ra quy tắc chung (sao nào ở cung nào thì thường ra sao), TUYỆT ĐỐI không ghi tên người, ngày giờ sinh, nơi ở, nghề nghiệp, chuyện riêng của họ vào tiêu đề hay lời luận.',
     'Nếu bài nói một sao ở nhiều cung khác nhau thì tách mỗi cung thành một cách luận. Bài chỉ có tiêu đề, câu hỏi, lời chào hoặc ý chung chung không kiểm được thì trả về [].',
     'LỜI LUẬN: viết lại hoàn toàn bằng lời của bạn, không chép câu chữ gốc; giọng người từng trải khuyên người thân; nói cả cái được và cái cần giữ, kèm một việc nên làm. Mở bằng điều về con người hoặc đời sống, không mở bằng tên sao.',
