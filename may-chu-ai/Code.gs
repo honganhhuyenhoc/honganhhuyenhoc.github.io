@@ -742,6 +742,7 @@ function ktFilter_(body) {
     if (KT_TOPICS.indexOf(r.chu_de) < 0) r.chu_de = KT_TOPICS[0];
     const d = r.dieu_kien;
     if (KT_CUNG.indexOf(d.cung) < 0) return false;
+    d.pham_vi = d.pham_vi === 'tam_phuong' || d.pham_vi === 'xung_chieu' ? d.pham_vi : 'cung';
     const mo = (d.sao_mot_trong || []).length;
     d.it_nhat = Math.max(Number(d.it_nhat) || 1, mo >= 6 ? 3 : mo >= 4 ? 2 : 1);
     if (mo && d.it_nhat > mo) d.it_nhat = mo;
@@ -750,12 +751,14 @@ function ktFilter_(body) {
     const all = (d.sao_tat_ca || []).concat(d.sao_mot_trong || []);
     const CT = ['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'];
     const req = d.sao_tat_ca || [];
-    if (req.filter(function (x) { return CT.indexOf(x) >= 0; }).length > 2) return false;   // một cung có tối đa hai chính tinh
-    if (req.indexOf('Kình Dương') >= 0 && req.indexOf('Đà La') >= 0) return false;          // Kình, Đà luôn kẹp hai bên Lộc Tồn, không đồng cung
+    const nCT = req.filter(function (x) { return CT.indexOf(x) >= 0; }).length;
+    if (d.pham_vi === 'cung' && nCT > 2) return false;   // một cung có tối đa hai chính tinh
+    if (d.pham_vi === 'xung_chieu' && nCT > 4) return false;
+    if (d.pham_vi === 'cung' && req.indexOf('Kình Dương') >= 0 && req.indexOf('Đà La') >= 0) return false;          // Kình, Đà luôn kẹp hai bên Lộc Tồn, không đồng cung
     if (d.cung === 'bất kỳ' && !(d.chi || []).length && !(d.giap || []).length && (d.sao_tat_ca || []).length + Math.min(1, (d.sao_mot_trong || []).length) <= 1 && (d.sao_tat_ca || []).length <= 1 && (d.sao_mot_trong || []).length <= 1 && !d.do_sang) return false;   // một sao đơn lẻ ở cung bất kỳ: lá số nào cũng có
     if (d.cung === 'bất kỳ' && !(d.chi || []).length && all.length && all.every(function (x) { return /^(Lưu|Đại vận|Nguyệt) /.test(x); }) && (d.sao_tat_ca || []).length <= 1) return false;   // sao lưu năm nào cũng đóng ở đâu đó: luật luôn đúng, không giúp phân biệt
     if ((d.sao_tat_ca || []).concat(d.sao_mot_trong || []).some(function (x) { return /^(Lưu|Đại vận|Đại hạn|ĐV|Nguyệt|Tháng) /i.test(x) && !KT_LUU_SET[x]; })) return false;   // sao lưu / tứ hóa app chưa tính
-    const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',');
+    const key2 = d.cung + '|' + (d.sao_tat_ca || []).concat(d.sao_mot_trong || []).sort().join(',') + '|' + (d.chi || []).join(',') + '|' + d.pham_vi;
     if (seen[key2]) return false; seen[key2] = 1;   // trong cùng một tệp, mỗi điều kiện giữ một cách luận
     return true;
   }).slice(0, 80);
@@ -822,7 +825,8 @@ const KT_CHINH = ['Tử Vi','Thiên Cơ','Thái Dương','Vũ Khúc','Thiên Đ�
 function ktPrompt_() {
   return [
     'Bạn là người biên tập kiến thức Tử vi cho app Hồng Anh Huyền Học. Đọc bài (ảnh, PDF hoặc chữ) kèm theo, rút ra các CÁCH LUẬN cụ thể có thể kiểm trên lá số.',
-    'Trả về DUY NHẤT một mảng JSON. Mỗi phần tử: {"chu_de": một trong ' + JSON.stringify(KT_TOPICS) + ', "tieu_de": "tên ngắn, ví dụ: Địa Kiếp ở Điền Trạch", "loi_luan": "2–4 câu", "dieu_kien": {"cung": một trong ' + JSON.stringify(KT_CUNG) + ', "sao_tat_ca": [sao phải có đủ trong cung], "sao_mot_trong": [có ít nhất "it_nhat" sao trong danh sách], "it_nhat": số, "do_sang": "sáng" | "hãm" | "", "chi": [địa chi của cung nếu bài yêu cầu, ví dụ "Hợi"], "giap": [hai sao kẹp hai bên cung, nếu bài nói "giáp"]}}.',
+    'Trả về DUY NHẤT một mảng JSON. Mỗi phần tử: {"chu_de": một trong ' + JSON.stringify(KT_TOPICS) + ', "tieu_de": "tên ngắn, ví dụ: Địa Kiếp ở Điền Trạch", "loi_luan": "2–4 câu", "dieu_kien": {"cung": một trong ' + JSON.stringify(KT_CUNG) + ', "sao_tat_ca": [sao phải có đủ trong cung], "sao_mot_trong": [có ít nhất "it_nhat" sao trong danh sách], "it_nhat": số, "do_sang": "sáng" | "hãm" | "", "chi": [địa chi của cung nếu bài yêu cầu, ví dụ "Hợi"], "giap": [hai sao kẹp hai bên cung, nếu bài nói "giáp"], "pham_vi": "cung" | "tam_phuong" | "xung_chieu"}}.',
+    'PHẠM VI ("pham_vi"): bài nói sao "ở", "tọa", "tại", "nhập", "đồng cung" → "cung" (các sao nằm ngay trong cung). Bài nói "hội", "hội chiếu", "tam phương tứ chính", "tam hợp chiếu về", "gặp bộ …" ở vận hạn → "tam_phuong" (các sao có thể nằm ở cung đó, hai cung tam hợp và cung xung chiếu). Bài nói "xung chiếu", "đối cung chiếu" → "xung_chieu". Các bộ sao KHÔNG BAO GIỜ cùng một cung (Sát Phá Tham, Tử Phủ Vũ Tướng, Cơ Nguyệt Đồng Lương, Kình Dương với Đà La, ba chính tinh trở lên) bắt buộc dùng "tam_phuong".',
     'Tên sao phải viết đúng như danh sách: ' + KT_STARS + '. "Tả Hữu" = Tả Phù, Hữu Bật; "Khôi Việt" = Thiên Khôi, Thiên Việt; "Thiên Riêu" ghi là Thiên Diêu; "Không Kiếp" = Địa Không, Địa Kiếp; "Hỏa Linh" = Hỏa Tinh, Linh Tinh. "Tứ sinh" = chi Dần, Thân, Tỵ, Hợi; "Tứ chính" = Tý, Ngọ, Mão, Dậu; "Tứ mộ" = Thìn, Tuất, Sửu, Mùi.',
     'ĐIỀU KIỆN phải hẹp đúng như bài: bài nói "nhiều", "hội tụ", "bộ" thì "it_nhat" từ 2–3 trở lên; không gom cả nhóm cát tinh hay hung tinh với it_nhat = 1. "do_sang" chỉ dùng khi bài nói độ sáng của CHÍNH TINH (14 sao chính); sao phụ thì để "".',
     'ĐỌC KỸ TOÀN BỘ tài liệu từ đầu đến cuối và rút ra TẤT CẢ cách luận kiểm được, không bỏ sót (bài dài, ghi âm, video có thể có vài chục cách luận). Mỗi ý về một sao/bộ sao ở một cung là một cách luận riêng. Tối đa 80.',
