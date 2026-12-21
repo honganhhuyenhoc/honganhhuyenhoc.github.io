@@ -753,6 +753,10 @@ function ktFilter_(body) {
     const all = (d.sao_tat_ca || []).concat(d.sao_mot_trong || []);
     const CT = ['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'];
     const req = d.sao_tat_ca || [];
+    // sao an cố định: luật chỉ có chúng thì lá số nào cũng khớp, không phân biệt được ai
+    const onlyReq = req.length && !(d.sao_mot_trong || []).length && !(d.chi || []).length && !(d.nhom || []).length;
+    if (onlyReq && req.length === 1 && ((req[0] === 'Thiên Thương' && d.cung === 'Nô Bộc') || (req[0] === 'Thiên Sứ' && d.cung === 'Tật Ách'))) return false;
+    if (onlyReq && d.cung === 'bất kỳ' && req.every(function (x) { return ['Bác Sĩ', 'Lộc Tồn', 'Thái Tuế', 'Thiên Thương', 'Thiên Sứ'].indexOf(x) >= 0; })) return false;
     const nCT = req.filter(function (x) { return CT.indexOf(x) >= 0; }).length;
     if (d.pham_vi === 'cung' && nCT > 2) return false;   // một cung có tối đa hai chính tinh
     if (d.pham_vi === 'xung_chieu' && nCT > 4) return false;
