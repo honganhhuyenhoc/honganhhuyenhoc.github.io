@@ -5701,7 +5701,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.9.0 · 18/12/2026';
+const APP_VER = 'v7.9.1 · 21/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -8499,15 +8499,19 @@ const HA = (() => {
     KR.forEach(r=>{try{
       const d=r.dieu_kien||{},list=(d.cung==='Thân'?[Th]:d.cung==='Tiểu hạn'?[L.tieuHan]:d.cung==='Đại hạn'?[L.daiHan]:d.cung==='Lưu đại hạn'?[L.luuDaiHan]:d.cung==='Nguyệt hạn'?[NH&&NH.cung]:d.cung==='bất kỳ'?C:[cn(d.cung)]).filter(Boolean);
       const A=(d.sao_tat_ca||[]).map(nm),O=(d.sao_mot_trong||[]).map(nm),need=O.length?Math.max(1,+d.it_nhat||1):0,chi=d.chi||[],gp=(d.giap||[]).map(nm);
-      const c=list.find(c=>{if(!A.every(s=>hasK(c,s)))return false;if(O.filter(s=>hasK(c,s)).length<need)return false;
+      /* phạm vi: "cung" = sao nằm trong cung; "tam_phuong" = cung + hai cung tam hợp + cung xung chiếu (hội); "xung_chieu" = cung + cung đối diện */
+      const pv=d.pham_vi==='tam_phuong'||d.pham_vi==='xung_chieu'?d.pham_vi:'cung';
+      const grp=c=>pv==='tam_phuong'?[c,C[(c.chi+4)%12],C[(c.chi+8)%12],C[(c.chi+6)%12]]:pv==='xung_chieu'?[c,C[(c.chi+6)%12]]:[c];
+      const where=(c,s)=>grp(c).find(x=>hasK(x,s)),hasG=(c,s)=>!!where(c,s);
+      const c=list.find(c=>{if(!A.every(s=>hasG(c,s)))return false;if(O.filter(s=>hasG(c,s)).length<need)return false;
         if(chi.length&&!chi.includes(T.CHI[c.chi]))return false;
         if(gp.length){const nb=[C[(c.chi+1)%12],C[(c.chi+11)%12]];if(!gp.every(s=>nb.some(x=>hasK(x,s))))return false}
-        if(d.do_sang){const st=[...A,...O].filter(s=>c.stars.includes(s));if(st.length&&!st.every(s=>d.do_sang==='hãm'?br(c,s)==='H':sang(c,s)))return false}
+        if(d.do_sang){const st=[...A,...O].map(s=>[s,grp(c).find(x=>x.stars.includes(s))]).filter(z=>z[1]);if(st.length&&!st.every(([s,x])=>d.do_sang==='hãm'?br(x,s)==='H':sang(x,s)))return false}
         return true});
       if(!c)return;
-      const f=[...A,...O.filter(s=>hasK(c,s))],yr=f.some(s=>/^Lưu /.test(s))?` (năm ${L.Y})`:f.some(s=>/^Đại vận /.test(s))&&L.daiHan?` (đại vận ${L.daiHan.name})`:d.cung==='Lưu đại hạn'?` (lưu niên đại hạn năm ${L.Y})`:(d.cung==='Nguyệt hạn'||f.some(s=>/^Nguyệt /.test(s)))&&NH?` (${NH.ten.toLowerCase()} âm lịch)`:'';
-      const kk=c.name+'|'+[...f].sort().join(',');if(R.some(x=>x.kk===kk||(x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase())))return;
-      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}: ${f.join(', ')}${gp.length?'; giáp '+gp.join(', '):''}${yr}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
+      const f=[...A,...O.filter(s=>hasG(c,s))],loc=s=>{const x=where(c,s);return pv!=='cung'&&x&&x!==c?`${s} (${x.name})`:s},yr=f.some(s=>/^Lưu /.test(s))?` (năm ${L.Y})`:f.some(s=>/^Đại vận /.test(s))&&L.daiHan?` (đại vận ${L.daiHan.name})`:d.cung==='Lưu đại hạn'?` (lưu niên đại hạn năm ${L.Y})`:(d.cung==='Nguyệt hạn'||f.some(s=>/^Nguyệt /.test(s)))&&NH?` (${NH.ten.toLowerCase()} âm lịch)`:'';
+      const kk=c.name+'|'+[...f].sort().join(',')+'|'+pv;if(R.some(x=>x.kk===kk||(x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase())))return;
+      const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}${pv==='tam_phuong'?' hội tam phương':pv==='xung_chieu'?' và cung xung chiếu':''}: ${f.map(loc).join(', ')}${gp.length?'; giáp '+gp.join(', '):''}${yr}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
     }catch(e){}});
     if(H&&(has(H,'Hóa Kỵ')&&any(H,['Kình Dương','Đà La']).length))add(6,'Tiểu hạn gặp Kỵ và Kình Đà','Năm cần giữ lời ăn tiếng nói và giấy tờ; tranh chấp nhỏ dễ kéo dài.',`Tiểu hạn ${H.name} có ${any(H,['Hóa Kỵ','Kình Dương','Đà La']).join(', ')}`,H);
     return R;
@@ -8523,6 +8527,7 @@ const HA = (() => {
  return it.length?`<h4>${tp==='Năm đang xem'?'Năm '+t.luu.Y:tp}</h4><div class="ds-grid">${top.map(card).join('')}</div>${more.length?`<details class="ds-more"><summary>Xem thêm ${more.length} dấu hiệu</summary><div class="ds-grid">${more.map(card).join('')}</div></details>`:''}`:''}).join('')}
       <p class="muted ds-mien">Miễn trừ: các dấu hiệu trên là phỏng đoán theo kiến thức Tử vi truyền thống, mang tính tham khảo, không bảo đảm đúng với mọi người và không thay lời khuyên y tế, pháp lý, tài chính.</p></section>`;
   }
+  window.__dsRules=dsRules;
   document.addEventListener('hahh-kt',()=>{const el=document.querySelector('section.ds');if(el&&window.__dsT){const h=doiSong(window.__dsT);if(h)el.outerHTML=h}});
   function dsNote(t){try{const R=dsRules(t);return R.length?'DẤU HIỆU ĐỜI SỐNG (app đã đối chiếu; dùng làm chất liệu, nói bằng lời khuyên, không dọa): '+R.map(r=>`${r.title} [${r.why}]: ${r.txt}`).join(' | '):''}catch(e){return ''}}
   const prompts={
