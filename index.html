@@ -2903,6 +2903,36 @@ const NGAY = (() => {
  };
  BASE.muaxe = BASE.giaodich;
  // Xuất hành quyết pháp: chi ngày tốt theo tháng âm
+ /* Ngọc Hạp Chánh Tông – trang 112 (ngày tốt cưới gả, cất nhà), 124 (ngày xây lò bếp), 125–127 (ngày kỵ làm nhà) */
+ const NH_CUOI = { 'Phước Sanh': [9, 3, 10, 4, 11, 5, 0, 6, 1, 7, 2, 8], 'Kiết Khánh': [9, 2, 11, 4, 1, 6, 3, 8, 5, 10, 7, 0], 'Âm Đức': [9, 7, 5, 3, 1, 11, 9, 7, 5, 3, 1, 11],
+  'Giải Thành': [8, 8, 10, 10, 0, 0, 2, 2, 4, 4, 6, 6], 'Sanh Khí': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'Phổ Hộ': [8, 2, 9, 3, 10, 4, 11, 5, 0, 6, 1, 7], 'Ích Hậu': [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11] };
+ const NH_PHUC_HAU = [2, 5, 8, 11];            // theo mùa: Xuân Dần, Hạ Tỵ, Thu Thân, Đông Hợi
+ const NH_BEP = [10, 1, 5, 3, 2, 5, 4, 7, 6, 9, 8, 11];   // mỗi tháng một ngày rất tốt xây lò, xây bếp
+ const NH_HOA = { 'Thiên Hỏa': [0, 3, 6, 9, 0, 3, 6, 9, 0, 3, 6, 9], 'Địa Hỏa': [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 11], 'Độc Hỏa': [5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 7, 6] };
+ const NH_HOANG_VU = [8, 2, 4, 5];              // Hoàng Vu tứ quý: Xuân Thân, Hạ Dần, Thu Thìn, Đông Tỵ
+ const NH_GIA_OC = [8, 2, 5, 11];               // Giá Ốc: Xuân Thân, Hạ Dần, Thu Tỵ, Đông Hợi
+ const NH_HOA_TINH = ['Ất Sửu,Giáp Tuất', 'Giáp Tý,Tân Mão', 'Nhâm Thân,Tân Tị', 'Quý Mùi,Nhâm Thìn', 'Quý Dậu,Canh Tý', 'Canh Dần,Kỷ Hợi', 'Tân Sửu,Canh Tuất', 'Nhâm Ngọ,Kỷ Dậu', 'Mậu Thân,Đinh Tị', 'Kỷ Mùi', 'Mậu Ngọ', ''];
+ function ngocHap(l, g, key, V) {   // trả [điểm, tốt[], xấu[], loại]
+  const m = l.month - 1, mua = Math.floor(m / 3), good = [], bad = [], out = []; let s = 0;
+  const xay = V.tag === 'xay', bep = key === 'bep';
+  if (key === 'cuoi' || xay) {
+   const sao = Object.keys(NH_CUOI).filter(k => NH_CUOI[k][m] === g.chi); if (NH_PHUC_HAU[mua] === g.chi) sao.push('Phúc Hậu');
+   if (sao.length) { s += Math.min(10, (key === 'cuoi' ? 5 : 3) * sao.length); good.push(`Ngọc Hạp: ngày ${sao.join(', ')} – tốt cho cưới gả, cất nhà`); }
+  }
+  if (key === 'cuoi' && NH_HOA['Thiên Hỏa'][m] === g.chi) { s -= 12; bad.push('Ngọc Hạp: ngày Thiên Tai đại họa – kỵ cưới gả và cất nhà'); }
+  const hoa = xay ? Object.keys(NH_HOA).filter(k => NH_HOA[k][m] === g.chi) : [];
+  if (xay) {
+   hoa.forEach(k => { s -= bep ? 20 : 12; bad.push(`Ngọc Hạp: ngày ${k}${k === 'Thiên Hỏa' ? ' (cũng là ngày Thiên Tai đại họa)' : ''} – đại kỵ ${bep ? 'xây lò, đặt bếp' : 'làm nhà cửa'}`); if (bep) out.push(k); });
+   if (NH_HOANG_VU[mua] === g.chi) { s -= 10; bad.push('Ngọc Hạp: ngày Hoàng Vu tứ quý – đại kỵ làm nhà cửa'); }
+   if (NH_GIA_OC[mua] === g.chi) { s -= 8; bad.push('Ngọc Hạp: ngày Giá Ốc – kỵ cất nhà'); }
+   if (NH_HOA_TINH[m] && DAYN(NH_HOA_TINH[m]).includes(g.name)) { s -= 12; bad.push(`Ngọc Hạp: ngày Hỏa Tinh (${g.name}) – kỵ làm nhà cửa`); }
+  }
+  if (bep && NH_BEP[m] === g.chi) {
+   if (hoa.length) bad.push(`Ngọc Hạp ghi ngày ${T.CHI[g.chi]} là ngày tốt xây bếp của tháng ${l.month}, nhưng chính sách này lại xếp ngày ${T.CHI[g.chi]} tháng ${l.month} vào ngày ${hoa.join(', ')} – hai bảng mâu thuẫn, nên chọn ngày khác cho chắc`);
+   else { s += 14; good.push(`Ngọc Hạp: ngày ${T.CHI[g.chi]} là ngày rất tốt duy nhất trong tháng ${l.month} để xây lò, đặt bếp`); }
+  }
+  return [s, good, bad, out];
+ }
  const XH_THANG = { 1: 'Tý,Ngọ', 2: 'Sửu,Thìn,Mùi,Thân', 3: 'Dần', 4: 'Mão', 5: 'Dần,Ngọ,Thân', 6: 'Mùi', 7: 'Ngọ,Thân', 8: 'Mùi,Thân,Dậu,Hợi', 9: 'Tý,Ngọ', 10: 'Tý,Dậu,Hợi', 11: 'Tý,Dần', 12: 'Hợi' };
  // Trường Đoản Tinh (kỵ giao dịch, ký kết) theo ngày âm
  const TRUONG_DOAN = { 1: [7, 21], 2: [4, 19], 3: [1, 16], 4: [9, 25], 5: [15, 25], 6: [10, 20], 7: [8, 22], 8: [4, 5, 18, 19], 9: [3, 4, 16, 17], 10: [1, 14], 11: [12, 22], 12: [9, 25] };
@@ -2930,6 +2960,8 @@ const NGAY = (() => {
       note: 'Ưu tiên trực Định, Thành, Khai, Mãn; xét Kim Lâu, Hoang Ốc, Tam Tai của gia chủ trong năm.' },
     dongtho: { name: 'Động thổ, xây sửa nhà', tag: 'xay', good: [1, 4, 5, 8, 10], ok: [2], badExtra: [0, 3, 9], strictTN: true, ppl: ['Gia chủ'], yr: 'nha', soil: true, kyDays: DAYN('Quý Mùi,Ất Mùi,Mậu Ngọ'),
  note: 'Ưu tiên trực Trừ, Định, Chấp, Thành, Khai; kỵ trực Kiến, Phá, Bình, Thu; tránh Thổ Ôn, Thổ Cấm, Thiên Tặc; ba ngày Quý Mùi, Ất Mùi, Mậu Ngọ đại kỵ động thổ; xét Kim Lâu, Hoang Ốc, Tam Tai của gia chủ – phạm thì nên mượn tuổi.' },
+    bep: { name: 'Xây sửa bếp, đặt bếp mới', tag: 'xay', good: [1, 4, 5, 8, 10], ok: [2], badExtra: [0, 3, 9], strictTN: true, ppl: ['Gia chủ'], yr: 'nha',
+      note: 'Theo Ngọc Hạp Chánh Tông: mỗi tháng âm chỉ có một ngày rất tốt để xây lò, đặt bếp (tháng Giêng Tuất, Hai Sửu, Ba Tỵ, Tư Mão, Năm Dần, Sáu Tỵ, Bảy Thìn, Tám Mùi, Chín Ngọ, Mười Dậu, Một Thân, Chạp Hợi); đại kỵ ngày Thiên Hỏa, Địa Hỏa, Độc Hỏa; tránh Hoàng Vu, Hỏa Tinh; xét tuổi gia chủ như làm nhà.' },
     xuathanh: { name: 'Xuất hành, đi xa', tag: 'xuathanh', good: [0, 10, 8], ok: [2, 1, 3], badExtra: [5, 4], strictTN: true, ppl: ['Người đi'], yr: '',
       note: 'Ưu tiên trực Kiến, Khai, Thành; ngày lục diệu Đại An, Tốc Hỷ, Tiểu Cát; tránh Nguyệt Kỵ ("mùng năm, mười bốn, hai ba – đi chơi cũng lỗ nữa là đi buôn").' },
     giaodich: { name: 'Ký hợp đồng, giao dịch', tag: 'giaodich', good: [5, 8, 4, 10, 2], ok: [9, 3], badExtra: [], strictTN: false, ppl: ['Người ký'], yr: '',
@@ -2996,6 +3028,7 @@ const NGAY = (() => {
    if (n === 'Vãng Vong' && key === 'xuathanh') { s -= 25; bad.push('Vãng Vong – rất kỵ xuất hành'); out.push('Vãng Vong'); return; }
    if (v > 0) { s += v; good.push(`${n} (cát thần)`); } else if (v < 0) { s += v; bad.push(`${n} (hung thần)`); }
   });
+  { const nh = ngocHap(l, g, key, V); s += nh[0]; good.push(...nh[1]); bad.push(...nh[2]); out.push(...nh[3]); }
   if (key === 'cuoi' && ts.batTuong) { s += 6; good.push('Ngày Bất Tương – rất hợp cưới gả'); }
   if (key === 'cuoi') { const tc = thangCuoi(a.yearG.chi, l.month); if (tc === 0) { s += 4; good.push(`Tháng ${l.month} âm là tháng đại lợi cưới gả của năm ${T.CHI[a.yearG.chi]} (tục lệ)`); } else if (tc >= 4) { s -= 4; bad.push(`Tháng ${l.month} âm theo tục lệ không lợi cho ${tc === 4 ? 'chú rể' : 'cô dâu'} trong năm ${T.CHI[a.yearG.chi]}`); } }
   if (key === 'xuathanh') {
@@ -3806,6 +3839,7 @@ ${[...r.haos].reverse().map(h => `- Hào ${h.pos}: ${h.yang ? 'dương' : 'âm'}
   <p class="muted">Cung ${r.palace} · ${r.gen} · Ngày ${r.dayG.name}, tháng ${r.monthG.name} · Tuần không: ${r.khong}</p>
   <div class="scroll"><table class="lh"><thead><tr><th>Lục thần</th><th>Lục thân – nạp giáp</th><th>Hào</th><th></th><th>Biến</th></tr></thead><tbody>${rows}</tbody></table></div>
   ${lhHTML(r, +$('#lt').value)}
+  ${haoViHTML(r.main.lines, mv)}
   ${HA.guide('luc-hao', r.main.full+' · '+(r.changed?'biến thành '+r.changed.full:'quẻ tĩnh')+' · Ngày '+r.dayG.name, r.changed?'Hào động '+r.haos.filter(h=>h.moving).map(h=>h.pos).join(', ')+' là nơi cần đối chiếu.':'Đọc Thế và Ứng ngay trong quẻ chủ.')}
   ${aiBox('chuyên gia Lục hào (Tăng San Bốc Dịch)', () => text, { ph: 'Có thể bổ sung chi tiết câu hỏi', extra: 'Xác định dụng thần theo câu hỏi, xét vượng suy theo nhật nguyệt, hào động và quẻ biến, rồi kết luận cát hung và gợi ý thời điểm ứng.' })}`;
 }
@@ -3826,6 +3860,7 @@ Thể: ${r.the}; Dụng: ${r.dung}. Quan hệ: ${r.rel[0]} – ${r.rel[1]}. ${r.
     $('#out').innerHTML = `<div class="sec hexes">${hexCard('Quẻ chủ', r.main, mv)}${hexCard('Quẻ hỗ', r.ho)}${hexCard('Quẻ biến', r.changed)}</div>
     <div class="card sec"><p style="margin:0">Hào động: <b>${r.move}</b> · Thể: <b>${r.the}</b> · Dụng: <b>${r.dung}</b></p><p><span class="chip ${/hung|hao/.test(r.rel[1]) ? 'bad' : 'good'}">${r.rel[0]}</span> ${r.rel[1]}</p><p class="muted" style="margin:0">${r.bien}. ${how}.</p></div>
     ${mhHTML(r, mc)}
+    ${haoViHTML(r.main.lines, mv)}
   ${HA.guide('mai-hoa', 'Thể '+r.the+' · Dụng '+r.dung+' · Hào '+r.move+' động', r.rel[1])}
     ${aiBox('chuyên gia Mai hoa dịch số', () => text, { extra: 'Luận theo thể dụng sinh khắc, quẻ hỗ là diễn biến, quẻ biến là kết cục.' })}`;
   };
@@ -3911,6 +3946,7 @@ V.tarot = () => {
     $('#out').innerHTML = `<div class="sec deck">${picks.map((p, i) => `<div><div class="tc ${p.rev ? 'rev' : ''}" data-i="${i}"><div class="in"><div class="bk">✶</div><div class="fc"><small>${p.c.major ? ROMAN(p.c.num) : p.c.el}</small>${cardArt(p.c)}<b>${p.c.vn}</b><small>${p.c.en}${p.rev ? ' · ngược' : ''}</small></div></div></div><div class="tcap">${i + 1}. ${p.pos}</div></div>`).join('')}</div>
     <div class="sec scroll"><table class="stack"><thead><tr><th>Vị trí</th><th>Lá</th><th>Ý nghĩa</th></tr></thead><tbody>${picks.map(p => `<tr><td>${p.pos}</td><td><b>${p.c.vn}</b> ${p.rev ? '<span class="chip bad">ngược</span>' : '<span class="chip good">xuôi</span>'}</td><td>${p.rev ? p.c.rev : p.c.up}${p.c.major ? '' : ' <span class="muted">(' + p.c.domain + ')</span>'}</td></tr>`).join('')}</tbody></table></div>
     ${tarotHTML(picks, $('#sp').value)}
+    ${tarotNumHTML(picks)}
   ${HA.guide('tarot', sp[0]+' · '+picks[0].pos+' · '+picks[0].c.vn+(picks[0].rev?' ngược':' xuôi'), 'Từ khóa của vị trí đầu tiên là '+(picks[0].rev?picks[0].c.rev:picks[0].c.up)+'.')}
     ${aiBox('người đọc bài Tarot', () => `Phân tích đã tính: ${strip(tarotHTML(picks, $('#sp').value))}
 Môn: Tarot. Trải bài: ${sp[0]}. Câu hỏi: ${$('#q').value || '(không ghi)'}.
@@ -3947,7 +3983,7 @@ function showAstro(p) {
   <p>Nguyên tố: ${T.SIGN_EL.map((e, i) => `<span class="chip">${e} ${a.elements[i]}</span>`).join('')}</p></div></div>
   ${HA.guide('chiem-tinh', 'Mặt Trời '+fmt(sun)+' · Mặt Trăng '+fmt(moon)+' · Mọc '+fmt(a.asc), a.aspects.length?'Góc có độ lệch nhỏ nhất trong bảng là '+[...a.aspects].sort((x,y)=>x.orb-y.orb).map(x=>x.a+' '+x.type+' '+x.b+' ('+x.orb+'°)')[0]+'.':'')}
   <div class="sec"><h3>Góc chiếu chính</h3><div>${a.aspects.map(x => `<span class="chip ${/Vuông|Đối/.test(x.type) ? 'bad' : 'good'}">${x.a} ${x.type} ${x.b} (${x.orb}°)</span>`).join('') || '<span class="muted">Không có góc chiếu chặt.</span>'}</div></div>
-  </section><section class="tp" data-label="Luận chi tiết">${astroDeepHTML(a)}</section>
+  </section><section class="tp" data-label="Luận chi tiết">${astroDeepHTML(a)}${astroMoreHTML(a)}</section>
   <section class="tp" data-label="Hỏi tôi">${aiBox('nhà chiêm tinh học phương Tây', () => `Phân tích đã tính: ${strip(astroDeepHTML(a))}
 Môn: Chiêm tinh phương Tây (tropical, whole sign). ${p.name ? 'Tên: ' + p.name + '. ' : ''}Sinh ${bornStr(p)} tại ${p.cityName} (${p.lat}, ${p.lon}).${p.tzNote ? ' [' + p.tzNote + ']' : ''}
 ${a.planets.map(pl => `- ${pl.name}: ${fmt(pl)}, nhà ${pl.house}`).join('\n')}
@@ -5101,6 +5137,89 @@ function lhAnalyze(r, typeIdx) {
   if (dung.nguyetPha) ung2.push(`Nguyệt phá: qua tháng ${T.CHI[mz]} sẽ đổi, hoặc ứng tháng hợp ${T.CHI[T.mod(1 - zi, 12)]}`);
   return { tname, target, dung, good, bad, sc, verdict: sc >= 2 ? 'Cát – việc thuận' : sc >= 0 ? 'Bình – thành nhưng chậm' : sc >= -2 ? 'Trở ngại – cần điều chỉnh' : 'Hung – nên hoãn', ung: ung2, phuc };
 }
+/* ===== v8.0 – lớp luận bổ sung: Thần số (đỉnh cao, thử thách, nợ nghiệp, biểu đồ ngày sinh), Kinh Dịch (hào vị), Tarot (số × bộ), Chiêm tinh (Trăng, Kim, Hỏa theo cung; cặp sao trong góc chiếu) ===== */
+
+/* ---- Thần số học ---- */
+const NUM_PIN = { 1: 'tự lập, phải tự đứng ra khởi xướng và quyết định', 2: 'hợp tác, kiên nhẫn; đối tác và người bạn đời là trọng tâm', 3: 'biểu đạt, sáng tạo, mở rộng giao tiếp và quan hệ', 4: 'xây nền móng: làm việc chăm chỉ, kỷ luật, tích lũy', 5: 'thay đổi, dịch chuyển, nhiều trải nghiệm mới, cần giữ chừng mực', 6: 'gia đình, nhà cửa, trách nhiệm chăm sóc người khác', 7: 'học sâu, chuyên môn, chiêm nghiệm, sống hướng nội hơn', 8: 'tiền bạc, quyền hạn, quản lý và thành tựu vật chất', 9: 'hoàn tất, cho đi, phụng sự, buông những gì đã cũ', 11: 'truyền cảm hứng, trực giác mạnh, ảnh hưởng tinh thần tới người khác', 22: 'làm việc lớn, biến tầm nhìn thành công trình cụ thể', 33: 'chữa lành, nâng đỡ, phụng sự bằng tình thương' };
+const NUM_CHAL = ['tự chọn hướng đi: không bị ép theo lối nào, phải tự quyết và tự chịu', 'tự tin, dám đứng ra, không dựa dẫm hay để người khác lấn át', 'nhạy cảm quá mức, dễ tổn thương; học cân bằng giữa cho và nhận', 'phân tán, ngại bày tỏ hoặc nói quá nhiều; học tập trung và nói đúng lúc', 'nề nếp và kiên nhẫn với những việc chậm, lặp lại', 'tự do quá đà, thiếu kiên định, dễ sa vào hưởng thụ', 'cầu toàn, ôm việc của người khác, áp chuẩn của mình lên người thân', 'hoài nghi, khép kín, ngại tin người', 'giữ thăng bằng giữa tham vọng tiền bạc, quyền hạn và lẽ phải'];
+const NUM_DEBT = { 13: 'bài học siêng năng: làm đến nơi đến chốn, tránh đường tắt', 14: 'bài học tiết chế: dùng tự do có trách nhiệm, tránh lạm dụng', 16: 'bài học khiêm tốn: cái tôi dễ bị thử thách, sau đổ vỡ biết xây lại vững hơn', 19: 'bài học tự lập mà không cô lập: biết nhờ giúp và biết giúp người' };
+const NUM_MISS = { 1: 'cần tập nói rõ mong muốn của mình', 2: 'cần luyện cảm nhận người khác', 3: 'cần chăm trí nhớ và sự lạc quan', 4: 'cần nề nếp, ngăn nắp, thực tế', 5: 'cần tập bộc lộ tình cảm, giữ cân bằng cảm xúc', 6: 'cần vun sự sáng tạo và tình cảm gia đình', 7: 'thường học qua trải nghiệm, có khi phải trả giá mới hiểu', 8: 'cần tỉ mỉ trong việc nhỏ', 9: 'cần nuôi lý tưởng và chí hướng' };
+const NUM_ARROW = [['1-2-3', 'Kế hoạch', 'giỏi sắp xếp, nghĩ trước rồi mới làm', null], ['4-5-6', 'Ý chí', 'kiên trì, kỷ luật, bền bỉ trước khó khăn (dễ cứng nhắc)', 'Uất giận: dễ nén bực hoặc ỷ lại, cần mục tiêu rõ ràng'], ['7-8-9', 'Hoạt động', 'thích bắt tay làm, năng động', 'Thụ động: hay chờ thời, cần tự khởi động'], ['1-4-7', 'Thực tế', 'chăm chỉ, tháo vát, thích việc cụ thể', 'Hỗn độn: thiếu nền nếp thực tế, cần lịch làm việc rõ'], ['2-5-8', 'Cân bằng cảm xúc', 'điềm tĩnh, hiểu cảm xúc người khác', 'Nhạy cảm: dễ tổn thương, khó bộc lộ'], ['3-6-9', 'Trí tuệ', 'tư duy tốt, nhớ lâu', 'Trí nhớ ngắn hạn: nên ghi chép, lặp lại'], ['1-5-9', 'Quyết tâm', 'theo đuổi mục tiêu đến cùng', 'Trì hoãn: dễ chần chừ, nên chia việc nhỏ'], ['3-5-7', 'Nhạy bén', 'trực giác tốt, dễ kết nối', 'Hoài nghi: khó tin người, cần thời gian']];
+function numDeepHTML(N, Y) {
+  const one = (x) => reduceN(sumD(x), false), dd = one(N.d), mm = one(N.m), yy = one(N.y), lp1 = reduceN(N.lp, false);
+  const P = [reduceN(mm + dd), reduceN(dd + yy), 0, reduceN(mm + yy)]; P[2] = reduceN(reduceN(P[0], false) + reduceN(P[1], false));
+  const C = [Math.abs(mm - dd), Math.abs(dd - yy), 0, Math.abs(mm - yy)]; C[2] = Math.abs(C[0] - C[1]);
+  const e1 = 36 - lp1, ends = [e1, e1 + 9, e1 + 18, 999], age = Y - N.y, cur = ends.findIndex(e => age <= e);
+  const span = (i) => i === 0 ? `0–${ends[0]} tuổi` : i === 3 ? `từ ${ends[2] + 1} tuổi` : `${ends[i - 1] + 1}–${ends[i]} tuổi`;
+  const debt = new Set(); if (NUM_DEBT[N.d]) debt.add(N.d);
+  let x = sumD(N.d) + sumD(N.m) + sumD(N.y); while (x > 9) { if (NUM_DEBT[x]) debt.add(x); x = sumD(x); }
+  const dig = String(N.d) + N.m + N.y, cnt = {}; for (const ch of dig) if (ch !== '0') cnt[ch] = (cnt[ch] || 0) + 1;
+  const has = (k) => !!cnt[k], miss = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => !has(k));
+  const full = NUM_ARROW.filter(a => a[0].split('-').every(has)), empty = NUM_ARROW.filter(a => a[3] && a[0].split('-').every(k => !has(k)));
+  const grid = [[3, 6, 9], [2, 5, 8], [1, 4, 7]].map(r => `<tr>${r.map(k => `<td style="width:56px;height:44px;text-align:center;font-weight:700">${cnt[k] ? String(k).repeat(cnt[k]) : '<span class="muted">·</span>'}</td>`).join('')}</tr>`).join('');
+  return `<div class="card sec"><h3>Bốn giai đoạn đỉnh cao và bốn thử thách</h3>
+  <div class="scroll"><table class="mat l"><thead><tr><th>Giai đoạn</th><th>Đỉnh cao (chủ đề)</th><th>Thử thách (bài học)</th></tr></thead><tbody>${[0, 1, 2, 3].map(i => `<tr${i === cur ? ' style="background:var(--hl,rgba(201,162,39,.12))"' : ''}><td>${span(i)}${i === cur ? ' <b>← hiện tại</b>' : ''}</td><td><b>${P[i]}</b> – ${NUM_PIN[P[i]] || NUM_PIN[reduceN(P[i], false)]}</td><td><b>${C[i]}</b> – ${NUM_CHAL[C[i]]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted">Cách tính: rút gọn tháng (${mm}), ngày (${dd}), năm sinh (${yy}). Đỉnh 1 = tháng + ngày, đỉnh 2 = ngày + năm, đỉnh 3 = đỉnh 1 + đỉnh 2, đỉnh 4 = tháng + năm; thử thách là hiệu của cùng các cặp. Đỉnh 1 kết thúc ở tuổi 36 trừ số chủ đạo (${lp1}), mỗi đỉnh sau dài 9 năm.</p>
+  ${debt.size ? `<p><b>Số nợ nghiệp:</b> ${[...debt].map(k => `<b>${k}</b> – ${NUM_DEBT[k]}`).join('; ')}. <span class="muted">Hiểu là bài học cần rèn, không phải điều xui.</span></p>` : ''}</div>
+  <div class="card sec"><h3>Biểu đồ ngày sinh</h3><div class="grid2"><div><table class="mat" style="width:auto">${grid}</table><p class="muted">Điền từng chữ số của ngày sinh dương lịch (bỏ số 0) vào lưới 3×3: hàng trên 3-6-9, giữa 2-5-8, dưới 1-4-7.</p></div><div>
+  ${full.length ? `<p><b>Mũi tên có đủ:</b></p><ul class="tight">${full.map(a => `<li><b>${a[0]} ${a[1]}</b>: ${a[2]}.</li>`).join('')}</ul>` : '<p>Không có mũi tên đủ ba số – tính cách cân bằng, không lệch hẳn về một hướng.</p>'}
+  ${empty.length ? `<p><b>Mũi tên trống:</b></p><ul class="tight">${empty.map(a => `<li><b>${a[0]}</b> – ${a[3]}.</li>`).join('')}</ul>` : ''}
+  ${miss.length ? `<p><b>Số vắng:</b> ${miss.map(k => `${k} (${NUM_MISS[k]})`).join('; ')}.</p>` : ''}</div></div>
+  <p class="muted">Mũi tên và số vắng là gợi ý để tự rèn, không phải lời phán định.</p></div>`;
+}
+
+/* ---- Kinh Dịch: hào vị ---- */
+const HAO_VI = ['hào sơ – lúc khởi đầu, còn ở dưới, chưa nên làm việc lớn', 'hào nhị – giữa nội quái, được việc ở vị trí dưới; nên xuất hiện nhưng chưa vội hành động', 'hào tam – cuối nội quái, chỗ chuyển từ trong ra ngoài, dễ quá đà, nên thận trọng', 'hào tứ – đầu ngoại quái, ở sát ngôi cao, làm việc cần khéo và giữ mình', 'hào ngũ – ngôi tôn, lúc có thể làm nên việc lớn', 'hào thượng – cực điểm của quẻ, thịnh quá thì nên biết lui'];
+function haoViHTML(lines, mv) {
+  const L = (lines || []).map(x => x ? 1 : 0); if (L.length !== 6) return '';
+  let idx = (mv || []).map((m, i) => m ? i : -1).filter(i => i >= 0);
+  const tinh = !idx.length; if (tinh) idx = [4, 1];
+  const yy = (i) => L[i] ? 'dương' : 'âm';
+  const item = (i) => {
+    const p = i + 1, chinh = (p % 2 === 1) === (L[i] === 1), trung = p === 2 || p === 5, ung = (i + 3) % 6, uI = i < 3 ? i + 3 : i - 3, coUng = L[i] !== L[uI];
+    const pts = [];
+    pts.push(chinh ? `${yy(i)} ở vị ${p % 2 ? 'lẻ' : 'chẵn'} – <b>đắc chính</b>, làm đúng vai` : `${yy(i)} ở vị ${p % 2 ? 'lẻ' : 'chẵn'} – <b>bất chính</b>, dễ làm trái vai hoặc quá sức`);
+    if (trung) pts.push(chinh ? '<b>trung chính</b> – vị trí lý tưởng, giữ mực thì tốt' : '<b>đắc trung</b> – có mực thước, bù được phần bất chính');
+    pts.push(coUng ? `<b>có ứng</b> với hào ${uI + 1} (một âm một dương) – có người hô ứng, giúp từ xa` : `<b>không ứng</b> với hào ${uI + 1} (cùng ${yy(uI)}) – phải tự lo, ít người hô ứng`);
+    if (i > 0 && L[i] === 0 && L[i - 1] === 1) pts.push('âm cưỡi lên dương ở dưới – thế không thuận, dễ bị phản kháng');
+    if (i < 5 && L[i] === 0 && L[i + 1] === 1) pts.push('âm đỡ dương ở trên – biết thuận theo người dẫn dắt');
+    if (p === 4) pts.push(L[3] === 0 && L[4] === 1 ? 'tứ âm thuận ngũ dương – bề dưới hợp với người đứng đầu, thường tốt' : 'quan hệ hào tứ với ngôi ngũ chưa thuận, cần khéo');
+    if (p === 5 && L[4] === 0 && L[5] === 1) pts.push('ngũ âm có thượng dương ở trên – người đứng đầu mềm mỏng biết nghe người hiền');
+    return `<li><b>Hào ${p} ${tinh ? '(xét làm mẫu)' : 'động'}:</b> ${HAO_VI[i]}. ${pts.join('; ')}.</li>`;
+  };
+  const ung25 = L[1] !== L[4] ? (L[1] === 1 ? 'Hào 2 dương ứng hào 5 âm: người giỏi ở dưới được người trên mềm mỏng dùng – thế tốt.' : 'Hào 2 âm ứng hào 5 dương: người trên mạnh, kẻ dưới thuận theo – vẫn có hô ứng.') : 'Hào 2 và hào 5 cùng ' + yy(1) + ', không ứng nhau: trên dưới khó đồng lòng, việc dễ phải tự gánh.';
+  return `<div class="card sec"><h3>Hào vị – thời và thế của ${tinh ? 'quẻ (không có hào động)' : 'hào động'}</h3><ul class="tight">${idx.map(item).join('')}</ul>
+  <p>${ung25}</p><p class="muted">Quy tắc: hào lẻ là vị dương, hào chẵn là vị âm (đúng vị là chính); hào 2 và 5 là trung; các cặp 1-4, 2-5, 3-6 một âm một dương thì có ứng, cặp 2-5 quan trọng nhất. Theo sách Kinh Dịch – Đạo của người quân tử (Nguyễn Hiến Lê), thời quan trọng hơn trung chính: hào 1, 4 là lúc mới vào; hào 3, 6 là lúc cuối; hào 6 thịnh cực nên rút lui kịp lúc.</p></div>`;
+}
+
+/* ---- Tarot: số × bộ ---- */
+const TAROT_NUM = ['', 'khởi đầu, hạt giống, cơ hội mới', 'cân nhắc, kết đôi, lựa chọn giữa hai', 'phát triển, cộng tác, kết quả đầu tiên', 'ổn định, nền móng, giữ nguyên hiện trạng', 'xáo trộn, va chạm, thử thách hoặc mất mát', 'hòa hợp lại, trao đổi, hồi phục', 'đánh giá, thử thách niềm tin, cân nhắc chiến lược', 'chuyển động, nỗ lực, làm chủ kỹ năng', 'gần trọn vẹn, thành quả cá nhân, đỉnh điểm', 'kết thúc chu kỳ: trọn vẹn hoặc quá tải, sắp bắt đầu vòng mới', 'người trẻ, tin tức, giai đoạn học hỏi', 'hành động, di chuyển, theo đuổi đến cùng', 'nuôi dưỡng, làm chủ từ bên trong', 'làm chủ ra bên ngoài, ra quyết định, gánh trách nhiệm'];
+function tarotNumHTML(picks) {
+  const mi = picks.filter(p => !p.c.major); if (!mi.length) return '';
+  const nums = {}; mi.forEach(p => { nums[p.c.num] = (nums[p.c.num] || 0) + 1; });
+  const rep = Object.keys(nums).filter(k => nums[k] >= 2);
+  return `<div class="card sec"><h3>Đọc theo số và bộ (Ẩn phụ)</h3><ul class="tight">${mi.map(p => `<li><b>${p.c.vn}${p.rev ? ' (ngược)' : ''}</b>: ${p.c.num > 10 ? 'lá hoàng gia – ' : 'số ' + p.c.num + ' – '}${TAROT_NUM[p.c.num]}, đặt trong mảng ${p.c.domain}${p.rev ? '; lá ngược nên năng lượng này đang bị chặn hoặc chậm lại' : ''}.</li>`).join('')}</ul>
+  ${rep.length ? `<p><b>Số lặp lại:</b> ${rep.map(k => `${nums[k]} lá ${+k > 10 ? ['Tiểu Đồng', 'Hiệp Sĩ', 'Hoàng Hậu', 'Vua'][k - 11] : 'số ' + k} – chủ đề "${TAROT_NUM[k].split(',')[0]}" được nhấn mạnh`).join('; ')}.</p>` : ''}
+  <p class="muted">Mỗi lá Ẩn phụ là "số" (giai đoạn của câu chuyện) đặt vào "bộ" (mảng đời: Gậy – hành động, Cốc – cảm xúc, Kiếm – suy nghĩ, Tiền – vật chất).</p></div>`;
+}
+
+/* ---- Chiêm tinh: Trăng, Kim, Hỏa theo cung và cặp sao ---- */
+const MOON_S = ['cảm xúc đến nhanh đi nhanh; dịu lại khi được hành động, được chủ động', 'cần ổn định, bữa ăn ngon, không gian êm; an tâm khi mọi thứ chắc chắn', 'cần nói ra mới hiểu lòng mình; an tâm khi được trò chuyện, có thông tin', 'gắn bó gia đình sâu, nhớ lâu; cần tổ ấm và người thân thuộc', 'cần được ghi nhận; ấm áp, hào phóng khi được trân trọng', 'an tâm nhờ trật tự và việc giúp được cụ thể; lo khi mọi thứ lộn xộn', 'cần hòa khí và người đồng hành; khó chịu với xung đột', 'cảm xúc sâu và kín, cần tin cậy trọn vẹn, khó quên tổn thương', 'cần tự do và niềm vui; dịu lại khi được đi, được học điều mới', 'kiềm chế cảm xúc; an tâm khi kiểm soát được việc và thấy thành quả', 'cần khoảng riêng, nhìn cảm xúc bằng lý trí, quý tình bạn', 'rất nhạy, dễ đồng cảm; cần nghỉ ngơi, nghệ thuật, chỗ yên tĩnh'];
+const VENUS_S = ['yêu thẳng thắn, chủ động theo đuổi, thích sự mới mẻ', 'yêu bền, chung thủy, thể hiện qua chăm sóc và cảm giác dễ chịu', 'yêu qua trò chuyện, cần người hợp ý về suy nghĩ', 'yêu bằng sự chăm sóc, cần cảm giác gia đình, an toàn', 'yêu nồng nhiệt, thích được chiều, thích lãng mạn công khai', 'yêu qua việc làm cụ thể, chu đáo, khá kén chọn', 'yêu hài hòa, coi trọng công bằng và cái đẹp', 'yêu sâu, trọn vẹn, cần lòng tin tuyệt đối', 'yêu tự do, thích người cùng khám phá', 'yêu nghiêm túc, chậm mà chắc, coi trọng cam kết', 'yêu như tình bạn, cần không gian riêng, thích sự độc đáo', 'yêu lãng mạn, dễ hy sinh và dễ lý tưởng hóa người mình yêu'];
+const MARS_S = ['hành động nhanh, thẳng; nóng lên rồi qua nhanh', 'chậm mà bền, khó lay; giận ít nhưng lâu', 'làm nhiều việc cùng lúc, hành động bằng lời nói', 'hăng hái khi bảo vệ người thân; giận hay nén trong lòng', 'tự tin, thích làm việc có người nhìn thấy', 'tỉ mỉ, làm có phương pháp, sửa từng chi tiết', 'cân nhắc rồi mới làm, tránh đối đầu trực diện', 'quyết liệt, bền bỉ, có chiến lược, ít để lộ', 'hăng hái, thích phiêu lưu, làm theo cảm hứng lớn', 'kỷ luật, có mục tiêu dài hạn, chịu khó', 'làm theo cách riêng, vì lý tưởng hoặc tập thể', 'linh hoạt, làm theo cảm hứng, dễ mệt nếu bị ép'];
+const PAIR_Y = { 'Mặt Trời|Mặt Trăng': ['ý chí và cảm xúc', 'điều mình muốn và điều mình cần đi cùng một hướng – tâm lý vững', 'điều mình muốn và điều mình cần hay giằng co – nên tách thời gian cho cả hai'], 'Mặt Trời|Thổ Tinh': ['bản thân và trách nhiệm', 'chín chắn, bền bỉ, thành công đến từ kỷ luật', 'áp lực, hay tự đòi hỏi cao – thành quả đến muộn nhưng chắc'], 'Mặt Trăng|Thổ Tinh': ['cảm xúc và sự kiềm chế', 'tình cảm ổn định, đáng tin', 'hay nén cảm xúc, khó nhờ người – cần cho phép mình nghỉ'], 'Kim Tinh|Hỏa Tinh': ['tình yêu và ham muốn', 'dễ thu hút, biết theo đuổi nhẹ nhàng', 'tình cảm nhiều cảm xúc mạnh, dễ va chạm rồi làm lành'], 'Mặt Trăng|Kim Tinh': ['cảm xúc và tình cảm', 'dịu dàng, dễ mến, biết chăm sóc', 'muốn được yêu nhưng ngại nói, dễ chiều người quá mức'], 'Thủy Tinh|Mộc Tinh': ['suy nghĩ và tầm nhìn', 'học nhanh, nói có sức thuyết phục', 'ý tưởng nhiều, dễ hứa quá sức – cần kiểm tra chi tiết'], 'Thủy Tinh|Thổ Tinh': ['suy nghĩ và kỷ luật', 'tư duy sâu, chặt chẽ, giỏi việc cần chính xác', 'hay lo, nghĩ tiêu cực, nói chậm – cần tin vào mình'], 'Mặt Trời|Mộc Tinh': ['bản thân và sự mở rộng', 'tự tin, lạc quan, hay gặp người giúp', 'dễ quá tự tin, làm lớn vượt sức'], 'Mặt Trời|Hỏa Tinh': ['ý chí và hành động', 'năng lượng dồi dào, dám làm', 'nóng vội, dễ đụng độ – cần xả sức qua vận động'], 'Mặt Trăng|Hỏa Tinh': ['cảm xúc và phản ứng', 'nhiệt tình, bảo vệ người thân', 'phản ứng nhanh khi bị chạm tự ái – cần chậm một nhịp'], 'Kim Tinh|Thổ Tinh': ['tình cảm và cam kết', 'chung thủy, yêu nghiêm túc', 'ngại mở lòng, yêu muộn hoặc hay tự thấy chưa đủ tốt'], 'Hỏa Tinh|Thổ Tinh': ['hành động và giới hạn', 'bền sức, làm việc khó đến cùng', 'vừa đạp ga vừa đạp phanh, dễ bực khi bị cản'], 'Mộc Tinh|Thổ Tinh': ['mở rộng và thu hẹp', 'biết lúc tiến lúc giữ, hợp xây dựng lâu dài', 'giằng co giữa liều và thận trọng']};
+function astroMoreHTML(a) {
+  const pl = (n) => a.planets.find(p => p.name === n);
+  const M = pl('Mặt Trăng'), V = pl('Kim Tinh'), Ma = pl('Hỏa Tinh');
+  const asp = a.aspects.map(x => { const k = [x.a, x.b].join('|'), k2 = [x.b, x.a].join('|'), d = PAIR_Y[k] || PAIR_Y[k2]; if (!d) return ''; const hai = /Tam hợp|Lục hợp/.test(x.type), cang = /Vuông|Đối/.test(x.type); return `<li><b>${x.a} ${x.type} ${x.b}</b> (${d[0]}): ${hai ? d[1] : cang ? d[2] : 'hòa làm một – ' + d[1].split(',')[0] + ', nhưng cũng mang mặt ' + d[2].split(',')[0]}.</li>`; }).filter(Boolean);
+  return `<div class="grid2 sec"><div class="card"><h3>Cảm xúc, tình yêu, hành động</h3><ul class="tight">
+  ${M ? `<li><b>Mặt Trăng ${T.SIGNS[M.sign]}</b> – nhu cầu cảm xúc: ${MOON_S[M.sign]}.</li>` : ''}
+  ${V ? `<li><b>Kim Tinh ${T.SIGNS[V.sign]}</b> – cách yêu và điều mình quý: ${VENUS_S[V.sign]}.</li>` : ''}
+  ${Ma ? `<li><b>Hỏa Tinh ${T.SIGNS[Ma.sign]}</b> – cách hành động và xử lý giận: ${MARS_S[Ma.sign]}.</li>` : ''}</ul>
+  <p class="muted">Mặt Trăng cho biết bạn cần được đối xử thế nào để thấy an toàn; Kim Tinh là cách bạn yêu và quý điều gì; Hỏa Tinh là cách bạn theo đuổi và phản ứng.</p></div>
+  <div class="card"><h3>Ý nghĩa các cặp sao trong góc chiếu</h3>${asp.length ? `<ul class="tight">${asp.join('')}</ul>` : '<p>Không có cặp sao chủ chốt nào tạo góc chiếu chặt.</p>'}</div></div>`;
+}
+
 function lhHTML(r, typeIdx) {
   const a = lhAnalyze(r, typeIdx);
   return `<div class="card sec"><h3>Luận quẻ theo dụng thần</h3>
@@ -5701,7 +5820,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.9.3 · 21/12/2026';
+const APP_VER = 'v8.0.0 · 21/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -6585,7 +6704,7 @@ function thanSoHTML(p, Y, name, method = 'viet') {
     const n = numerology(p, Y, name), py = NUM_PY[n.PY], lp = NUM_LP[n.lp];
     const names = [n.ex && 'Số sứ mệnh ' + n.ex, n.su && 'số linh hồn ' + n.su].filter(Boolean).join(', ');
     const text = `Môn: Kết nối năm ${Y}. Không rõ giờ sinh. Thần số: số chủ đạo ${n.lp}, số ngày sinh ${n.bd}, tổng trước rút gọn của năm ${n.pyRaw}, năm cá nhân ${n.PY} (${py[0]}), tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(', ')}. ${names}.`;
-    return `${HA.guide('than-so', 'Số chủ đạo '+n.lp+' · Năm '+Y+' · Số '+n.PY, py[1])}<div class="card sec"><h3>Năm ${Y} · Năm cá nhân ${n.PY}</h3><p>${py[0]} · ${py[1]}</p><p>Số chủ đạo <b>${n.lp}</b> · ${lp[0]}. Số ngày sinh ${n.bd}. ${names}</p><p>Tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(' · ')}.</p><p>Chu kỳ chín năm: ${n.cycle.map(c => c.Y + ' (' + c.n + ')').join(' · ')}.</p><p class="muted">Chưa rõ giờ sinh nên phần kết nối với cung Tử vi và nhà chiêm tinh đang để ngỏ.</p></div>` + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => text);
+    return `${HA.guide('than-so', 'Số chủ đạo '+n.lp+' · Năm '+Y+' · Số '+n.PY, py[1])}<div class="card sec"><h3>Năm ${Y} · Năm cá nhân ${n.PY}</h3><p>${py[0]} · ${py[1]}</p><p>Số chủ đạo <b>${n.lp}</b> · ${lp[0]}. Số ngày sinh ${n.bd}. ${names}</p><p>Tháng cá nhân từ tháng 1 đến tháng 12: ${n.months.join(' · ')}.</p><p>Chu kỳ chín năm: ${n.cycle.map(c => c.Y + ' (' + c.n + ')').join(' · ')}.</p><p class="muted">Chưa rõ giờ sinh nên phần kết nối với cung Tử vi và nhà chiêm tinh đang để ngỏ.</p></div>` + numDeepHTML(n, Y) + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => text);
   }
   const R = linkYear(p, Y, name), N = R.N, A = R.A, L = R.L, lp = NUM_LP[N.lp], py = NUM_PY[N.PY];
   const meet = R.ranked.filter(x => x.n >= 2);
@@ -6610,7 +6729,7 @@ function thanSoHTML(p, Y, name, method = 'viet') {
   <div class="scroll"><table class="mat l"><thead><tr><th>Tháng dương</th><th>Tháng cá nhân</th><th>Tháng âm</th><th>Hạn tháng Tử vi</th></tr></thead><tbody>${N.months.map((n, i) => `<tr><td>${i + 1}/${Y}</td><td><b>${n}</b> – ${NUM_PY[n][0]}</td>${(() => { const m = lunarOf(i + 1); return m ? `<td>${m.ten}</td><td>${m.cung.name} <span class="chip ${RATE_CLS(m.rate)}">${m.rate}</span></td>` : '<td class="muted">tháng âm năm trước</td><td class="muted">xem năm ' + (Y - 1) + '</td>'; })()}</tr>`).join('')}</tbody></table></div></div>`;
   const cyc = `<div class="card sec"><h3>Chu kỳ 9 năm</h3><div class="row" style="gap:8px">${N.cycle.map(c => `<div style="text-align:center;padding:8px 10px;border:1px solid ${c.Y === Y ? 'var(--gold)' : 'var(--line)'};border-radius:10px;min-width:74px;${c.Y === Y ? 'background:var(--sub)' : ''}"><div class="muted">${c.Y}</div><div style="font-size:24px;font-weight:800;color:var(--son)">${c.n}</div><div style="font-size:12px">${NUM_PY[c.n][0].split(' –')[0]}</div></div>`).join('')}</div>
   <p class="muted">Thần số học là hệ biểu tượng để tự soi xét, chưa có bằng chứng khoa học về khả năng dự báo. App đặt nó cạnh Tử vi và Chiêm tinh để bạn thấy chỗ các hệ cùng gợi ý, không để thay quyết định của bạn.</p></div>`;
-  return head + link + months + cyc + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => `Môn: Kết nối năm ${Y}. Thần số: số chủ đạo ${N.lp}, số ngày sinh ${N.bd}, tổng trước rút gọn của năm ${N.pyRaw}${N.ex ? `, số sứ mệnh ${N.ex}` : ''}${N.su ? `, số linh hồn ${N.su}` : ''}, năm cá nhân ${N.PY} (${py[0]}), tháng cá nhân ${N.months.join(', ')}. Tử vi: tiểu hạn ${L.tieuHan.name} (${L.tieuHan.stars.join(', ') || 'VCD'}), đại hạn ${L.daiHan ? L.daiHan.name : '-'}, vận năm ${R.ys.rate}, ${L.luuHoa.map(h => h.hoa + ' → ' + h.cung).join(', ')}. ${A ? `Chiêm tinh: tiểu hạn nhà ${A.house} (${T.SIGNS[A.sign]}), chủ năm ${A.lord} ở nhà ${A.lordHouse}; Mộc Tinh qua nhà ${A.J.map(A.hs).join('→')}, Thổ Tinh qua nhà ${A.S.map(A.hs).join('→')}; ${A.notes.join('; ')}.` : ''} Mảng giao nhau: ${meet.map(x => AREA[x.k]).join(', ') || 'không'}. Mảng nên giữ: ${R.care.join('; ') || 'không'}.`, { ph: 'VD: Năm nay nên đổi việc không?', extra: 'Nối ba phép thành một định hướng năm, chỉ rõ chỗ ba phép đồng ý và chỗ khác nhau; gợi ý việc làm theo quý.' });
+  return head + numDeepHTML(N, Y) + link + months + cyc + aiBox('chuyên gia thần số học, tử vi và chiêm tinh', () => `Môn: Kết nối năm ${Y}. Thần số: số chủ đạo ${N.lp}, số ngày sinh ${N.bd}, tổng trước rút gọn của năm ${N.pyRaw}${N.ex ? `, số sứ mệnh ${N.ex}` : ''}${N.su ? `, số linh hồn ${N.su}` : ''}, năm cá nhân ${N.PY} (${py[0]}), tháng cá nhân ${N.months.join(', ')}. Tử vi: tiểu hạn ${L.tieuHan.name} (${L.tieuHan.stars.join(', ') || 'VCD'}), đại hạn ${L.daiHan ? L.daiHan.name : '-'}, vận năm ${R.ys.rate}, ${L.luuHoa.map(h => h.hoa + ' → ' + h.cung).join(', ')}. ${A ? `Chiêm tinh: tiểu hạn nhà ${A.house} (${T.SIGNS[A.sign]}), chủ năm ${A.lord} ở nhà ${A.lordHouse}; Mộc Tinh qua nhà ${A.J.map(A.hs).join('→')}, Thổ Tinh qua nhà ${A.S.map(A.hs).join('→')}; ${A.notes.join('; ')}.` : ''} Mảng giao nhau: ${meet.map(x => AREA[x.k]).join(', ') || 'không'}. Mảng nên giữ: ${R.care.join('; ') || 'không'}.`, { ph: 'VD: Năm nay nên đổi việc không?', extra: 'Nối ba phép thành một định hướng năm, chỉ rõ chỗ ba phép đồng ý và chỗ khác nhau; gợi ý việc làm theo quý.' });
 }
 V['than-so'] = () => {
   view.innerHTML = `<h2>Thần số học & định hướng năm</h2>
