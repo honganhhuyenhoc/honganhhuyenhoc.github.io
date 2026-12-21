@@ -5701,7 +5701,7 @@ function showDoGio(base, cand, Y0, evy = {}) {
 
 /* ===== v4: Phương pháp & nguồn sách, kiểm định, xuất báo cáo ===== */
 const AUTHOR = 'Dương Hồng Anh · 0936326983';
-const APP_VER = 'v7.9.2 · 21/12/2026';
+const APP_VER = 'v7.9.3 · 21/12/2026';
 const VAL = { lunarDays: 146828, newMoon: 173, newMoonMax: 2.6, terms: 20, termMax: 0.63, termOld: 8.3, cny: 200, bazi: 22000, baziNear: 2000, tuvi: 12931, tuviItems: 62, tz: 231930, tzGap: 4 };
 const DISCLAIMER = 'Kết quả là tham khảo theo văn hóa – tín ngưỡng truyền thống, không phải lời khẳng định về tương lai. Việc thuốc men, sức khỏe, kiện tụng, tiền bạc lớn hãy hỏi bác sĩ, luật sư hoặc người có chuyên môn. Hỏi ý người khác trước khi nhập thông tin của họ.';
 V['phuong-phap'] = () => {
@@ -8511,7 +8511,7 @@ const HA = (() => {
         if(d.do_sang){const st=[...A,...O].map(s=>[s,grp(c).find(x=>x.stars.includes(s))]).filter(z=>z[1]);if(st.length&&!st.every(([s,x])=>d.do_sang==='hãm'?br(x,s)==='H':sang(x,s)))return false}
         return true});
       if(!c)return;
-      const f=[...A,...O.filter(s=>hasG(c,s)),...GR.flatMap(g=>g.filter(s=>hasG(c,s)))],loc=s=>{const x=where(c,s);return pv!=='cung'&&x&&x!==c?`${s} (${x.name})`:s},yr=f.some(s=>/^Lưu /.test(s))?` (năm ${L.Y})`:f.some(s=>/^Đại vận /.test(s))&&L.daiHan?` (đại vận ${L.daiHan.name})`:d.cung==='Lưu đại hạn'?` (lưu niên đại hạn năm ${L.Y})`:(d.cung==='Nguyệt hạn'||f.some(s=>/^Nguyệt /.test(s)))&&NH?` (${NH.ten.toLowerCase()} âm lịch)`:'';
+      const f=[...new Set([...A,...O.filter(s=>hasG(c,s)),...GR.flatMap(g=>g.filter(s=>hasG(c,s)))])],loc=s=>{const x=where(c,s);return pv!=='cung'&&x&&x!==c?`${s} (${x.name})`:s},yr=f.some(s=>/^Lưu /.test(s))?` (năm ${L.Y})`:f.some(s=>/^Đại vận /.test(s))&&L.daiHan?` (đại vận ${L.daiHan.name})`:d.cung==='Lưu đại hạn'?` (lưu niên đại hạn năm ${L.Y})`:(d.cung==='Nguyệt hạn'||f.some(s=>/^Nguyệt /.test(s)))&&NH?` (${NH.ten.toLowerCase()} âm lịch)`:'';
       const kk=c.name+'|'+[...f].sort().join(',')+'|'+pv;if(R.some(x=>x.kk===kk||(x.cung===c.name&&f.every(s=>x.why.includes(s))&&x.title.toLowerCase()===String(r.tieu_de).toLowerCase())))return;
       const ti=DS_TOPIC.indexOf(r.chu_de);add(ti<0?0:ti,String(r.tieu_de),String(r.loi_luan),`${c.name}${chi.length?' ('+T.CHI[c.chi]+')':''}${pv==='tam_phuong'?' hội tam phương':pv==='xung_chieu'?' và cung xung chiếu':''}: ${f.map(loc).join(', ')}${gp.length?'; giáp '+gp.join(', '):''}${yr}`,c);R[R.length-1].kt=1;R[R.length-1].kk=kk;
     }catch(e){}});
